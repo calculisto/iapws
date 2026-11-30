@@ -285,14 +285,7 @@ detail
             low = 0.99 * exp (-(50. / 49.) * L_ - omega_);
             hig = fmin (1.1 * exp (-L_ - omega_), 0.0101);
         }
-        return brent (f, low, hig, { .converged = [](
-              T best
-            , T other
-            , T f_best
-            , T f_other
-        ){
-            return f_best == 0 || f_other == 0 || fabs (best - other) < 1e-8;
-        }});
+        return brent (f, low, hig);
     }
 
         constexpr auto
@@ -564,18 +557,6 @@ homogeneous_ice_nucleation_limit_temperature_p (auto const& pressure)
           [=](auto t){ return p_H (t) - pressure; }
         , 180.
         , 240.
-        , { .converged = [](
-                  auto best
-                , auto other
-                , auto f_best
-                , auto f_other
-            ){
-                return
-                       f_best == 0
-                    || f_other == 0
-                    || fabs (best - other) < 1e-10
-                ;
-            }}
     );
     /*
     return newton (

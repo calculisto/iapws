@@ -53,12 +53,7 @@ density_pt (
             return (1 + 2 * delta * phi_r_d (delta, tau) + delta * delta * phi_r_dd (delta, tau)) * massic_gas_constant * temperature;
           }
         , initial_guess
-        , { 
-            .converged = [](auto curr, auto prev, auto, auto f)
-            { 
-                return fabs (f) < 1e-8 || fabs ((curr - prev)/curr) < 1e-8; 
-            } 
-          } // options
+        , {}
         , info
     );
 }
@@ -216,19 +211,6 @@ detail
 {
         template <class T>
         auto
-    squared_norm (std::array <T, 3> const& x)
-    {
-        return x[0] * x[0] + x[1] * x[1] + x[2] * x[2];
-    }
-        template <class T>
-        auto
-    euclidean_norm (std::array <T, 3> const& x)
-    {
-            using std::sqrt;
-        return sqrt (squared_norm (x));
-    }
-        template <class T>
-        auto
     f_saturation (std::array <T, 3> const& x, auto const tau)
     {
             using namespace r6::detail;
@@ -370,8 +352,6 @@ saturation_pressure_t (
     auto
 saturation_pressure_t (
       T const& temperature
-    , T const& relative_tolerance = 1e-7
-    , T const& absolute_tolerance = 0.
     , int max_iter = 100
     , info_t <InfoTag> info = info::none
 ){
@@ -382,29 +362,7 @@ saturation_pressure_t (
         , pressure_inital_guess
         , r7::r1::density_pt (pressure_inital_guess, temperature)
         , r7::r2::density_pt (pressure_inital_guess, temperature)
-        , {
-              .max_iter = max_iter
-            , .converged = [&](
-                  std::array <T, 3> const& current
-                , std::array <T, 3> const& past
-                , std::array <T, 3> const&
-                , std::array <T, 3> const& result
-              ){
-                    const auto
-                step = std::array <T, 3> {
-                      past[0] - current[0]
-                    , past[1] - current[1]
-                    , past[2] - current[2]
-                };
-                return
-                       detail::euclidean_norm (step)
-                       / detail::euclidean_norm (current)
-                       <
-                       relative_tolerance
-                    || detail::squared_norm (result) == absolute_tolerance
-                ;
-              }
-          }
+        , { .max_iter = max_iter }
         , info
     );
 }
@@ -417,15 +375,7 @@ saturation_pressure_t (
       T const& temperature
     , info_t <InfoTag> info
 ){
-        const auto
-    pressure_inital_guess = r7::saturation_pressure_t (temperature);
-    return saturation_pressure_t (
-      temperature
-    , 1e-8
-    , 0.
-    , 100
-    , info
-    );
+    return saturation_pressure_t (temperature, 100, info);
 }
 
     constexpr auto
@@ -468,12 +418,7 @@ temperature_pd (
             return -tau * density * massic_gas_constant * (-1 / tau - delta / tau * phi_r_d (delta, tau) + delta * phi_r_dt (delta, tau));
           }
         , initial_guess
-        , { 
-            .converged = [](auto curr, auto prev, auto, auto f)
-            { 
-                return fabs (f) < 1e-8 || fabs ((curr - prev)/curr) < 1e-8; 
-            } 
-          } // options
+        , {}
         , info
     );
 }
