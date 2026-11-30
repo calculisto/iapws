@@ -14,7 +14,12 @@ TEST_CASE("r6.hpp")
 SUBCASE("base functions")
 {
             using namespace r6::detail;
-    CHECK(phi_0    (838.025 / 322., 647.096 / 500.) == Approx {  0.204797734e1 });
+    // Table 6 of R6-95(2018) at 500 K; at 647 K, Table 6.6 of Wagner and
+    // Pruß (2002), whose phi^o comes from the coefficients n^o_1 and n^o_2 of
+    // 1995, which the release of 2018 improved: their phi^o differs by less
+    // than 1e-9 (at 500 K, 0.204 797 734 x 10 in 2002, 0.204 797 733 x 10 in
+    // 2018).
+    CHECK(phi_0    (838.025 / 322., 647.096 / 500.) == Approx {  0.204797733e1 });
     CHECK(phi_r    (838.025 / 322., 647.096 / 500.) == Approx { -0.342693206e1 });
     CHECK(phi_0_d  (838.025 / 322., 647.096 / 500.) == Approx {  0.384236747   });
     CHECK(phi_r_d  (838.025 / 322., 647.096 / 500.) == Approx { -0.364366650   });
@@ -44,7 +49,7 @@ SUBCASE("base functions")
     CHECK(
            massic_helmholtz_free_energy_dt (838.025, 500.)
         == relative_approx (
-                 massic_gas_constant * 500. * (0.204797734e1 - 0.342693206e1)
+                 massic_gas_constant * 500. * (0.204797733e1 - 0.342693206e1)
                , 1e-8
            )
     );
