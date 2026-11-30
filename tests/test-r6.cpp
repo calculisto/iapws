@@ -38,6 +38,20 @@ SUBCASE("base functions")
     //CHECK(phi_0_dt (358.000 / 322., 647.096 / 647.) == Approx {  0.            });
     CHECK(phi_r_dt (358.000 / 322., 647.096 / 647.) == Approx { -0.133214720e1 });
 
+    // The Helmholtz free energy, from the values of Table 6 (within 7.3e-9
+    // relative, their rounding).
+    CHECK(
+           massic_helmholtz_free_energy_dt (838.025, 500.)
+        == Approx {
+               massic_gas_constant * 500. * (0.204797734e1 - 0.342693206e1)
+           }.epsilon (1e-8)
+    );
+    CHECK(
+           massic_helmholtz_free_energy_dt (358., 647.)
+        == Approx {
+               massic_gas_constant * 647. * (-0.156319605e1 - 0.121202657e1)
+           }.epsilon (1e-8)
+    );
 } // SUBCASE("base functions")
 SUBCASE("derivatives, including the third-orders")
 {

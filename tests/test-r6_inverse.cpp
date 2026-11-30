@@ -38,6 +38,16 @@ TEST_CASE("r6_inverse.hpp")
         T_dp = temperature_dp (e.D, e.P);
         CHECK (T_dp == Approx { T_pd });
         CHECK (T_dp == Approx { e.T });
+
+        // Helmholtz free energy (within 1.9e-13 relative of r6's)
+            const auto
+        pressure = r6::pressure_dt (e.D, e.T);
+        CHECK (
+               massic_helmholtz_free_energy_pt (pressure, e.T)
+            == Approx {
+                   r6::massic_helmholtz_free_energy_dt (e.D, e.T)
+               }.epsilon (1e-12)
+        );
     }
     {
             const auto
@@ -122,6 +132,7 @@ TEST_CASE("r6_inverse.hpp")
             CHECK_PROPERTY (massic_isochoric_heat_capacity)
             CHECK_PROPERTY (massic_isobaric_heat_capacity)
             CHECK_PROPERTY (massic_gibbs_free_energy)
+            CHECK_PROPERTY (massic_helmholtz_free_energy)
             CHECK_PROPERTY (speed_of_sound)
             CHECK_PROPERTY (isothermal_stress_coefficient)
             CHECK_PROPERTY (relative_pressure_coefficient)
