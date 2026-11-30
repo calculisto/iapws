@@ -176,6 +176,28 @@ TEST_CASE("r6_inverse.hpp")
             }
         }
     }
+    SUBCASE("Triple point")
+    {
+        // Eqs. (7) and (8) of R6-95(2018): the internal energy and the
+        // entropy of the saturated liquid at the triple point are zero, and
+        // its enthalpy is 0.611 782 J/kg (measured: u = -1.3e-8 J/kg,
+        // s = -2.0e-11 J/(kg K), h = 0.611782 J/kg to 6 digits).
+            const auto
+        temperature = 273.16;
+            const auto
+        [ pressure, density_liquid, density_gas ]
+            = saturation_pressure_t (temperature);
+            const auto
+        internal_energy
+            = r6::massic_internal_energy_dt (density_liquid, temperature);
+            const auto
+        entropy = r6::massic_entropy_dt (density_liquid, temperature);
+            const auto
+        enthalpy = r6::massic_enthalpy_dt (density_liquid, temperature);
+        CHECK (fabs (internal_energy) <= 1e-7);
+        CHECK (fabs (entropy) <= 1e-9);
+        CHECK (enthalpy == relative_approx (0.611782, 1e-6));
+    }
     SUBCASE("Saturation temperature")
     {
         // Table 8 of R6-95(2018): the saturation pressure (here in Pa) and

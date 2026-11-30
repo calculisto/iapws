@@ -301,6 +301,136 @@ SUBCASE("Derivatives needed by the Born functions")
         CHECK(d_D_d_TD_at_PT ==Approx { d_D_d_TD_at_PT_fd  });
     }
 }
+SUBCASE("definitions")
+{
+    // The properties against their definitions (Table 3 of R6-95(2018)),
+    // by central differences of the Helmholtz free energy f and of the
+    // pressure p: within 1e-8 relative (measured: 2.5e-9 for c_v, 7.2e-10
+    // otherwise; the pressure relative to rho R T, 9.3e-11, since in the
+    // liquid it is a small difference of large terms). Not next to the
+    // critical point (647 K, 358 kg/m3), where the derivatives vary too
+    // steeply for central differences.
+    for (const auto& e: r6::detail::table_7)
+    {
+        if (e.T == 647.)
+        {
+            continue;
+        }
+        INFO ("D = ", e.D, ", T = ", e.T);
+            const auto
+        density = e.D;
+            const auto
+        temperature = e.T;
+            const auto
+        f = [] (double const& d, double const& t)
+        {
+            return massic_helmholtz_free_energy_dt (d, t);
+        };
+            const auto
+        p = [] (double const& d, double const& t)
+        {
+            return pressure_dt (d, t);
+        };
+            const auto
+        density_step = 1e-4 * density;
+            const auto
+        temperature_step = 1e-4 * temperature;
+            const auto
+        f_d = central_finite_difference <0, 1, 4> (
+              f
+            , density_step
+            , density
+            , temperature
+        );
+            const auto
+        f_t = central_finite_difference <1, 1, 4> (
+              f
+            , temperature_step
+            , density
+            , temperature
+        );
+            const auto
+        f_tt = central_finite_difference <1, 2, 4> (
+              f
+            , 10 * temperature_step
+            , density
+            , temperature
+        );
+            const auto
+        p_d = central_finite_difference <0, 1, 4> (
+              p
+            , density_step
+            , density
+            , temperature
+        );
+            const auto
+        p_t = central_finite_difference <1, 1, 4> (
+              p
+            , temperature_step
+            , density
+            , temperature
+        );
+            const auto
+        helmholtz = massic_helmholtz_free_energy_dt (density, temperature);
+            const auto
+        pressure = pressure_dt (density, temperature);
+            const auto
+        isochoric_heat_capacity
+            = massic_isochoric_heat_capacity_dt (density, temperature);
+            const auto
+        close = [] (double const& expected)
+        {
+            return relative_approx (expected, 1e-8);
+        };
+        CHECK (
+               pressure
+            == close (density * density * f_d)
+                   .scale (density * massic_gas_constant * temperature)
+        );
+        CHECK (massic_entropy_dt (density, temperature) == close (-f_t));
+        CHECK (
+               massic_internal_energy_dt (density, temperature)
+            == close (helmholtz - temperature * f_t)
+        );
+        CHECK (
+               massic_enthalpy_dt (density, temperature)
+            == close (helmholtz - temperature * f_t + density * f_d)
+        );
+        CHECK (
+               massic_gibbs_free_energy_dt (density, temperature)
+            == close (helmholtz + density * f_d)
+        );
+        CHECK (isochoric_heat_capacity == close (-temperature * f_tt));
+        CHECK (
+               d_pressure_d_density_at_temperature_dt (density, temperature)
+            == close (p_d)
+        );
+        CHECK (
+               relative_pressure_coefficient_dt (density, temperature)
+            == close (p_t / pressure)
+        );
+        CHECK (
+               isothermal_stress_coefficient_dt (density, temperature)
+            == close (density * density * p_d / pressure)
+        );
+        CHECK (
+               isobaric_cubic_expansion_coefficient_dt (density, temperature)
+            == close (p_t / (density * p_d))
+        );
+        CHECK (
+               isothermal_compressibility_dt (density, temperature)
+            == close (1 / (density * p_d))
+        );
+        CHECK (
+               speed_of_sound_dt (density, temperature)
+            == close (sqrt (
+                     p_d
+                   + temperature * p_t * p_t
+                   / (density * density * isochoric_heat_capacity)
+               ))
+        );
+    }
+}
 SUBCASE("isobaric heat capacity")
 {
     // Its definition, c_p = (dh/dT)_p, by central differences (within
