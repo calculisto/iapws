@@ -1,4 +1,5 @@
 #include <doctest/doctest.h>
+#include "test_tools.hpp"
     using doctest::Approx;
 #include <calculisto/iapws/r6.hpp>
 #include <calculisto/iapws/r6_inverse.hpp>
@@ -42,15 +43,17 @@ SUBCASE("base functions")
     // relative, their rounding).
     CHECK(
            massic_helmholtz_free_energy_dt (838.025, 500.)
-        == Approx {
-               massic_gas_constant * 500. * (0.204797734e1 - 0.342693206e1)
-           }.epsilon (1e-8)
+        == relative_approx (
+                 massic_gas_constant * 500. * (0.204797734e1 - 0.342693206e1)
+               , 1e-8
+           )
     );
     CHECK(
            massic_helmholtz_free_energy_dt (358., 647.)
-        == Approx {
-               massic_gas_constant * 647. * (-0.156319605e1 - 0.121202657e1)
-           }.epsilon (1e-8)
+        == relative_approx (
+                 massic_gas_constant * 647. * (-0.156319605e1 - 0.121202657e1)
+               , 1e-8
+           )
     );
 } // SUBCASE("base functions")
 SUBCASE("derivatives, including the third-orders")
@@ -328,7 +331,7 @@ SUBCASE("isobaric heat capacity")
         );
         CHECK (
                massic_isobaric_heat_capacity_dt (e.D, e.T)
-            == Approx { d_enthalpy_d_temperature_at_pressure }.epsilon (1e-8)
+            == relative_approx (d_enthalpy_d_temperature_at_pressure, 1e-8)
         );
     }
 }

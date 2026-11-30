@@ -1,4 +1,5 @@
 #include <doctest/doctest.h>
+#include "test_tools.hpp"
     using doctest::Approx;
 #include <algorithm>
 #include <array>
@@ -44,9 +45,10 @@ TEST_CASE("r6_inverse.hpp")
         pressure = r6::pressure_dt (e.D, e.T);
         CHECK (
                massic_helmholtz_free_energy_pt (pressure, e.T)
-            == Approx {
-                   r6::massic_helmholtz_free_energy_dt (e.D, e.T)
-               }.epsilon (1e-12)
+            == relative_approx (
+                     r6::massic_helmholtz_free_energy_dt (e.D, e.T)
+                   , 1e-12
+               )
         );
     }
     {
@@ -110,10 +112,10 @@ TEST_CASE("r6_inverse.hpp")
                 , auto const& pd_info
                 , auto const& dp_guess
             ){
-                CHECK (pd == Approx { expected }.epsilon (1e-9));
-                CHECK (dp == Approx { expected }.epsilon (1e-9));
-                CHECK (pd_info.first == Approx { expected }.epsilon (1e-9));
-                CHECK (dp_guess == Approx { expected }.epsilon (1e-9));
+                CHECK (pd == relative_approx (expected, 1e-9));
+                CHECK (dp == relative_approx (expected, 1e-9));
+                CHECK (pd_info.first == relative_approx (expected, 1e-9));
+                CHECK (dp_guess == relative_approx (expected, 1e-9));
             };
                 const auto
             guess = 1.01 * e.T;
@@ -203,12 +205,9 @@ TEST_CASE("r6_inverse.hpp")
                 const auto
             [ temperature, density_liquid, density_gas ]
                 = saturation_temperature_p (e.pressure);
-            CHECK (temperature == Approx { e.temperature }.epsilon (5e-9));
-            CHECK (
-                   density_liquid
-                == Approx { e.density_liquid }.epsilon (5e-9)
-            );
-            CHECK (density_gas == Approx { e.density_gas }.epsilon (5e-9));
+            CHECK (temperature == relative_approx (e.temperature, 5e-9));
+            CHECK (density_liquid == relative_approx (e.density_liquid, 5e-9));
+            CHECK (density_gas == relative_approx (e.density_gas, 5e-9));
         }
         // The inverse of saturation_pressure_t, up to near the critical
         // point (within 1.2e-14 relative, measured on 2000 temperatures over
@@ -223,7 +222,7 @@ TEST_CASE("r6_inverse.hpp")
             [ found, found_liquid, found_gas, info ]
                 = saturation_temperature_p (pressure, info::evaluations);
             CHECK (info.converged);
-            CHECK (found == Approx { temperature }.epsilon (1e-13));
+            CHECK (found == relative_approx (temperature, 1e-13));
         }
     }
     SUBCASE("Saturation Jacobian matrices")

@@ -1,4 +1,5 @@
 #include <doctest/doctest.h>
+#include "test_tools.hpp"
     using doctest::Approx;
 #include <calculisto/iapws/g12.hpp>
     using namespace calculisto::thermodynamics::iapws::g12;
@@ -83,7 +84,7 @@ TEST_CASE("g12.hpp")
         temperature = homogeneous_ice_nucleation_limit_temperature_p (pressure);
         CHECK (
                homogeneous_ice_nucleation_limit_temperature_low_t (temperature)
-            == Approx { pressure }.epsilon (1e-10)
+            == relative_approx (pressure, 1e-10)
         );
     }
 }

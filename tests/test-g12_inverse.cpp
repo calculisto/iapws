@@ -1,4 +1,5 @@
 #include <doctest/doctest.h>
+#include "test_tools.hpp"
     using doctest::Approx;
 #include <utility>
 #include <calculisto/iapws/g12_inverse.hpp>
@@ -81,7 +82,7 @@ TEST_CASE("g12.hpp")
         found = pressure_vt (massic_volume, temperature);
         CHECK (
                g12::massic_volume_tp (temperature, found)
-            == Approx { massic_volume }.epsilon (1e-14)
+            == relative_approx (massic_volume, 1e-14)
         );
     }
 }

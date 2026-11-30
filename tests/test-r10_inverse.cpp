@@ -1,4 +1,5 @@
 #include <doctest/doctest.h>
+#include "test_tools.hpp"
     using doctest::Approx;
 #include <utility>
 #include <calculisto/iapws/r10_inverse.hpp>
@@ -94,7 +95,7 @@ SUBCASE("inversion")
         found = pressure_vt (massic_volume, temperature);
         CHECK (
                r10::massic_volume_pt (found, temperature)
-            == Approx { massic_volume }.epsilon (1e-14)
+            == relative_approx (massic_volume, 1e-14)
         );
     }
 } // SUBCASE("inversion")
