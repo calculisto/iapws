@@ -1,8 +1,6 @@
 #pragma once
 #include "r6.hpp"
 
-#include <fmt/format.h>
-
     namespace 
 calculisto::thermodynamics::iapws::r12
 {

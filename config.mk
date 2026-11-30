@@ -6,5 +6,3 @@ CXXFLAGS+=-std=c++23 -Wall -Wextra -Wconversion -Wshadow \
   -I ../git_submodules/calculisto/auto_diff/include \
   -I ../git_submodules/calculisto/finite_difference/include \
 
-LDLIBS+= -lfmt
-
