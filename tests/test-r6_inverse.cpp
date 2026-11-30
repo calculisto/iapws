@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
 #include "test.hpp"
+#include <array>
 #include <calculisto/iapws/r6_inverse.hpp>
     using namespace calculisto::thermodynamics::iapws::r6_inverse;
 #include <calculisto/iapws/detail/data_for_the_tests.hpp>
@@ -112,6 +113,58 @@ TEST_CASE("r6_inverse.hpp")
                     , ", we are probably too close to the critical point"
                 );
             }
+        }
+    }
+    SUBCASE("Saturation temperature")
+    {
+        // Table 8 of R6-95(2018): the saturation pressure (here in Pa) and
+        // densities at three temperatures, to 9 significant digits (their
+        // rounding is at most 4.2e-9 relative).
+            struct
+        saturation_t
+        {
+                double
+            temperature;
+                double
+            pressure;
+                double
+            density_liquid;
+                double
+            density_gas;
+        };
+            const auto
+        table_8 = std::array <saturation_t, 3> {{
+              { 275., 0.698451167e3, 0.999887406e3, 0.550664919e-2 }
+            , { 450., 0.932203564e6, 0.890341250e3, 0.481200360e1 }
+            , { 625., 0.169082693e8, 0.567090385e3, 0.118290280e3 }
+        }};
+        for (auto const& e: table_8)
+        {
+            INFO ("T = ", e.temperature);
+                const auto
+            [ temperature, density_liquid, density_gas ]
+                = saturation_temperature_p (e.pressure);
+            CHECK (temperature == Approx { e.temperature }.epsilon (5e-9));
+            CHECK (
+                   density_liquid
+                == Approx { e.density_liquid }.epsilon (5e-9)
+            );
+            CHECK (density_gas == Approx { e.density_gas }.epsilon (5e-9));
+        }
+        // The inverse of saturation_pressure_t, up to near the critical
+        // point (within 1.2e-14 relative, measured on 2000 temperatures over
+        // 273.16-647.09 K).
+        for (auto const temperature: { 273.16, 300., 400., 500., 600., 647. })
+        {
+            INFO ("T = ", temperature);
+                const auto
+            [ pressure, density_liquid, density_gas ]
+                = saturation_pressure_t (temperature);
+                const auto
+            [ found, found_liquid, found_gas, info ]
+                = saturation_temperature_p (pressure, info::evaluations);
+            CHECK (info.converged);
+            CHECK (found == Approx { temperature }.epsilon (1e-13));
         }
     }
     SUBCASE("R6: Derivative of density w.r.t. temperature at fixed pressure")

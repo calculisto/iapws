@@ -257,6 +257,77 @@ detail
         r[2][2] =  1 / delta_p - 1 / delta_pp;
         return r;
     }
+    // The same conditions at a given pressure, with the unknowns
+    // (delta', delta'', tau): pi is proportional to tau,
+    // pi = pi_per_tau * tau, with pi_per_tau = p / (R T_c rho_c).
+        template <class T>
+        auto
+    f_saturation_p (std::array <T, 3> const& x, auto const pi_per_tau)
+    {
+            using namespace r6::detail;
+            auto
+        r = std::array <T, 3> {};
+            const auto&
+        delta_p = x[0];
+            const auto&
+        delta_pp = x[1];
+            const auto&
+        tau = x[2];
+            const auto
+        pi = pi_per_tau * tau;
+        r[0] = delta_p + pow (delta_p, 2) * phi_r_d (delta_p, tau) - pi;
+        r[1] = delta_pp + pow (delta_pp, 2) * phi_r_d (delta_pp, tau) - pi;
+        r[2] =
+              phi_r (delta_p, tau)
+            - phi_r (delta_pp, tau)
+            - pi * (1 / delta_pp - 1 / delta_p)
+            + log (delta_p)
+            - log (delta_pp)
+        ;
+        return r;
+    }
+        template <class T>
+        auto
+    j_saturation_p (std::array <T, 3> const& x, auto const pi_per_tau)
+    {
+            using namespace r6::detail;
+            auto
+        r = jacobian_t <T, 3> {};
+            const auto&
+        delta_p = x[0];
+            const auto&
+        delta_pp = x[1];
+            const auto&
+        tau = x[2];
+            const auto
+        pi = pi_per_tau * tau;
+        r[0][0] =
+              1
+            + 2 * delta_p * phi_r_d (delta_p, tau)
+            + pow (delta_p, 2) * phi_r_dd (delta_p, tau)
+        ;
+        r[0][1] = 0;
+        r[0][2] = pow (delta_p, 2) * phi_r_dt (delta_p, tau) - pi_per_tau;
+        r[1][0] = 0;
+        r[1][1] =
+              1
+            + 2 * delta_pp * phi_r_d (delta_pp, tau)
+            + pow (delta_pp, 2) * phi_r_dd (delta_pp, tau)
+        ;
+        r[1][2] = pow (delta_pp, 2) * phi_r_dt (delta_pp, tau) - pi_per_tau;
+        r[2][0] = phi_r_d (delta_p, tau) - pi / pow (delta_p, 2) + 1 / delta_p;
+        r[2][1] =
+            - phi_r_d (delta_pp, tau)
+            + pi / pow (delta_pp, 2)
+            - 1 / delta_pp
+        ;
+        r[2][2] =
+              phi_r_t (delta_p, tau)
+            - phi_r_t (delta_pp, tau)
+            - pi_per_tau * (1 / delta_pp - 1 / delta_p)
+        ;
+        return r;
+    }
 } // namespace detail
 
     template <
@@ -378,11 +449,134 @@ saturation_pressure_t (
     return saturation_pressure_t (temperature, 100, info);
 }
 
-    constexpr auto
-saturation_temperature_p (auto const& pressure)
-{
-    // FIXME:
-    throw not_yet_implemented_e {};
+    template <
+          class T
+        , info_tag_t InfoTag
+    >
+    auto
+saturation_temperature_p (
+      T const& pressure
+    , T const& temperature_initial_guess
+    , T const& density_liquid_initial_guess
+    , T const& density_gas_initial_guess
+    , multidimensional_newton_options_t <3, T> const& options
+    , info_t <InfoTag> info
+){
+        const auto
+    delta_p_0 = density_liquid_initial_guess / critical_density;
+        const auto
+    delta_pp_0 = density_gas_initial_guess / critical_density;
+        const auto
+    tau_0 = critical_temperature / temperature_initial_guess;
+        const auto
+    x_0 = std::array <T, 3> {
+          delta_p_0
+        , delta_pp_0
+        , tau_0
+    };
+        const auto
+    pi_per_tau =
+          pressure
+        / massic_gas_constant
+        / critical_temperature
+        / critical_density
+    ;
+        const auto
+    f = [pi_per_tau](auto const& x)
+    {
+        return detail::f_saturation_p (x, pi_per_tau);
+    };
+        const auto
+    j = [pi_per_tau](auto const& x)
+    {
+        return detail::j_saturation_p (x, pi_per_tau);
+    };
+    if constexpr (InfoTag == info::tag::none)
+    {
+            const auto
+        r = newton <3> (
+              f
+            , j
+            , x_0
+            , options
+            , info
+        );
+        return std::tuple {
+              critical_temperature / r[2]
+            , r[0] * critical_density
+            , r[1] * critical_density
+        };
+    }
+    else
+    {
+            const auto
+        [r, info_data] = newton <3> (
+              f
+            , j
+            , x_0
+            , options
+            , info
+        );
+        return std::tuple {
+              critical_temperature / r[2]
+            , r[0] * critical_density
+            , r[1] * critical_density
+            , info_data
+        };
+    }
+}
+    template <
+          class T
+        , info_tag_t InfoTag
+    >
+    auto
+saturation_temperature_p (
+      T const& pressure
+    , multidimensional_newton_options_t <3, T> const& options
+    , info_t <InfoTag> info
+){
+        const auto
+    temperature_initial_guess = r7::saturation_temperature_p (pressure);
+    return saturation_temperature_p (
+          pressure
+        , temperature_initial_guess
+        , r7::r1::density_pt (pressure, temperature_initial_guess)
+        , r7::r2::density_pt (pressure, temperature_initial_guess)
+        , options
+        , info
+    );
+}
+    template <
+          class T
+        , info_tag_t InfoTag = info::tag::none
+    >
+    auto
+saturation_temperature_p (
+      T const& pressure
+    , int max_iter = 100
+    , info_t <InfoTag> info = info::none
+){
+        const auto
+    temperature_initial_guess = r7::saturation_temperature_p (pressure);
+    return saturation_temperature_p (
+          pressure
+        , temperature_initial_guess
+        , r7::r1::density_pt (pressure, temperature_initial_guess)
+        , r7::r2::density_pt (pressure, temperature_initial_guess)
+        , { .max_iter = max_iter }
+        , info
+    );
+}
+    template <
+          class T
+        , info_tag_t InfoTag
+    >
+    auto
+saturation_temperature_p (
+      T const& pressure
+    , info_t <InfoTag> info
+){
+    return saturation_temperature_p (pressure, 100, info);
 }
 
 // Temperature
