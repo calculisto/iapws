@@ -436,6 +436,107 @@ SUBCASE("definitions")
         );
     }
 }
+SUBCASE("Joule-Thomson and isentropic coefficients")
+{
+    // Against their definitions (Table 3 of R6-95(2018)): the
+    // Joule-Thomson coefficient (dT/dp)_h, the isothermal throttling
+    // coefficient (dh/dp)_T, the isentropic temperature-pressure coefficient
+    // (dT/dp)_s, and the isentropic compressibility (d rho/dp)_s / rho, with
+    // the partial derivatives of h, s and p in (rho, T) by central
+    // differences of order 4: within 1e-8 relative (measured: 4.8e-10, and
+    // 3.4e-9 at 647 K, 358 kg/m3, where the derivatives in the temperature
+    // need a relative step of 1e-6 instead of 1e-4).
+    for (const auto& e: r6::detail::table_7)
+    {
+        INFO ("D = ", e.D, ", T = ", e.T);
+            const auto
+        density_step = 1e-4 * e.D;
+            const auto
+        temperature_step = (e.T == 647. ? 1e-6 : 1e-4) * e.T;
+            const auto
+        d_density = [&] (auto const& f)
+        {
+            return central_finite_difference <0, 1, 4> (
+                  f
+                , density_step
+                , e.D
+                , e.T
+            );
+        };
+            const auto
+        d_temperature = [&] (auto const& f)
+        {
+            return central_finite_difference <1, 1, 4> (
+                  f
+                , temperature_step
+                , e.D
+                , e.T
+            );
+        };
+            const auto
+        h = [] (double const& d, double const& t)
+        {
+            return massic_enthalpy_dt (d, t);
+        };
+            const auto
+        s = [] (double const& d, double const& t)
+        {
+            return massic_entropy_dt (d, t);
+        };
+            const auto
+        p = [] (double const& d, double const& t)
+        {
+            return pressure_dt (d, t);
+        };
+            const auto
+        h_d = d_density (h);
+            const auto
+        h_t = d_temperature (h);
+            const auto
+        s_d = d_density (s);
+            const auto
+        s_t = d_temperature (s);
+            const auto
+        p_d = d_density (p);
+            const auto
+        p_t = d_temperature (p);
+            const auto
+        d_enthalpy_d_pressure_at_temperature = h_d / p_d;
+            const auto
+        d_enthalpy_d_temperature_at_pressure = h_t - h_d * p_t / p_d;
+            const auto
+        d_entropy_d_pressure_at_temperature = s_d / p_d;
+            const auto
+        d_entropy_d_temperature_at_pressure = s_t - s_d * p_t / p_d;
+            const auto
+        close = [] (double const& expected)
+        {
+            return relative_approx (expected, 1e-8);
+        };
+        CHECK (
+               joule_thomson_coefficient_dt (e.D, e.T)
+            == close (
+                - d_enthalpy_d_pressure_at_temperature
+                / d_enthalpy_d_temperature_at_pressure
+               )
+        );
+        CHECK (
+               isothermal_throttling_coefficient_dt (e.D, e.T)
+            == close (d_enthalpy_d_pressure_at_temperature)
+        );
+        CHECK (
+               isentropic_temperature_pressure_coefficient_dt (e.D, e.T)
+            == close (
+                - d_entropy_d_pressure_at_temperature
+                / d_entropy_d_temperature_at_pressure
+               )
+        );
+        CHECK (
+               isentropic_compressibility_dt (e.D, e.T)
+            == close (1 / (e.D * (p_d - p_t * s_d / s_t)))
+        );
+    }
+}
 SUBCASE("isobaric heat capacity")
 {
     // Its definition, c_p = (dh/dT)_p, by central differences (within

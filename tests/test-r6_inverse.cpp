@@ -96,6 +96,62 @@ TEST_CASE("r6_inverse.hpp")
         [ r, i ] = density_tp (300.0,  0.992418352e-1 * 1e6, info::convergence);
         CHECK(i.convergence.size () > 1);
     }
+    SUBCASE ("Properties at given pressure and temperature")
+    {
+        // The properties of the forms _pt and _tp, without and with an
+        // initial guess and info, against those of r6 at the states of
+        // Table 7 with their exact pressures: within 1e-10 relative
+        // (measured: 5.4e-11, for alpha_p and beta_p of the liquid at 1 bar,
+        // which divide by the pressure).
+        for (auto const& e: r6::detail::table_7)
+        {
+            INFO ("D = ", e.D, ", T = ", e.T);
+                const auto
+            pressure = r6::pressure_dt (e.D, e.T);
+                const auto
+            check = [] (
+                  auto const& expected
+                , auto const& pt
+                , auto const& tp
+                , auto const& pt_info
+                , auto const& tp_guess
+            ){
+                CHECK (pt == relative_approx (expected, 1e-10));
+                CHECK (tp == relative_approx (expected, 1e-10));
+                CHECK (pt_info.first == relative_approx (expected, 1e-10));
+                CHECK (tp_guess == relative_approx (expected, 1e-10));
+            };
+                const auto
+            guess = 1.001 * e.D;
+            #define CHECK_PROPERTY(NAME)                                    \
+                INFO (#NAME);                                               \
+                check (                                                     \
+                      r6::NAME##_dt (e.D, e.T)                              \
+                    , NAME##_pt (pressure, e.T)                             \
+                    , NAME##_tp (e.T, pressure)                             \
+                    , NAME##_pt (pressure, e.T, info::evaluations)          \
+                    , NAME##_tp (e.T, pressure, guess, info::none)          \
+                );
+            CHECK_PROPERTY (massic_internal_energy)
+            CHECK_PROPERTY (massic_entropy)
+            CHECK_PROPERTY (massic_enthalpy)
+            CHECK_PROPERTY (massic_isochoric_heat_capacity)
+            CHECK_PROPERTY (massic_isobaric_heat_capacity)
+            CHECK_PROPERTY (massic_gibbs_free_energy)
+            CHECK_PROPERTY (massic_helmholtz_free_energy)
+            CHECK_PROPERTY (speed_of_sound)
+            CHECK_PROPERTY (isothermal_stress_coefficient)
+            CHECK_PROPERTY (relative_pressure_coefficient)
+            CHECK_PROPERTY (isobaric_cubic_expansion_coefficient)
+            CHECK_PROPERTY (isothermal_compressibility)
+            CHECK_PROPERTY (joule_thomson_coefficient)
+            CHECK_PROPERTY (isothermal_throttling_coefficient)
+            CHECK_PROPERTY (isentropic_temperature_pressure_coefficient)
+            CHECK_PROPERTY (isentropic_compressibility)
+            CHECK_PROPERTY (d_pressure_d_density_at_temperature)
+            #undef CHECK_PROPERTY
+        }
+    }
     SUBCASE ("Properties at given pressure and density")
     {
         // The properties of the forms _pd and _dp, without and with an
@@ -141,6 +197,13 @@ TEST_CASE("r6_inverse.hpp")
             CHECK_PROPERTY (speed_of_sound)
             CHECK_PROPERTY (isothermal_stress_coefficient)
             CHECK_PROPERTY (relative_pressure_coefficient)
+            CHECK_PROPERTY (isobaric_cubic_expansion_coefficient)
+            CHECK_PROPERTY (isothermal_compressibility)
+            CHECK_PROPERTY (joule_thomson_coefficient)
+            CHECK_PROPERTY (isothermal_throttling_coefficient)
+            CHECK_PROPERTY (isentropic_temperature_pressure_coefficient)
+            CHECK_PROPERTY (isentropic_compressibility)
+            CHECK_PROPERTY (d_pressure_d_density_at_temperature)
             #undef CHECK_PROPERTY
         }
     }

@@ -1291,7 +1291,6 @@ ISTO_IAPWS_R6_GENERATE_FUNCTIONS(massic_entropy, (tau * (detail::phi_0_t (delta,
 ISTO_IAPWS_R6_GENERATE_FUNCTIONS(massic_enthalpy, (1. + tau * (detail::phi_0_t (delta, tau) + detail::phi_r_t (delta, tau)) + delta * detail::phi_r_d (delta, tau)) * massic_gas_constant * temperature)
 ISTO_IAPWS_R6_GENERATE_FUNCTIONS(massic_isochoric_heat_capacity, (-tau * tau * (detail::phi_0_tt (delta, tau) + detail::phi_r_tt (delta, tau))) * massic_gas_constant)
 ISTO_IAPWS_R6_GENERATE_FUNCTIONS(massic_isobaric_heat_capacity,  (-tau * tau * (detail::phi_0_tt (delta, tau) + detail::phi_r_tt (delta, tau)) + pow (1. + delta * detail::phi_r_d (delta, tau) - delta * tau * detail::phi_r_dt (delta, tau), 2) / (1. + 2. * delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau))) * massic_gas_constant)
-//ISTO_IAPWS_R6_GENERATE_FUNCTIONS(joule_thompson_coefficient, (- (delta * phi_r_d (delta, tau) + delta * delta * phi_r_dd (delta, tau) + delta * tau * phi_r_dt (delta, tau)) / (pow (1. + delta * phi_r_d (delta, tau) - delta * tau * phi_r_dt (delta, tau), 2.) - tau * tau * (phi_0_tt (delta, tau) + phi_r_tt (delta, tau)) * (1. + 2. * delta * phi_r_d (delta, tau) + delta * delta * phi_r_dd (delta, tau)))) / density / massic_gas_constant)
 ISTO_IAPWS_R6_GENERATE_FUNCTIONS(massic_gibbs_free_energy, (1. + detail::phi_0 (delta, tau) + detail::phi_r (delta, tau) + delta * detail::phi_r_d (delta, tau)) * massic_gas_constant * temperature)
 ISTO_IAPWS_R6_GENERATE_FUNCTIONS(massic_helmholtz_free_energy, (detail::phi_0 (delta, tau) + detail::phi_r (delta, tau)) * massic_gas_constant * temperature)
 ISTO_IAPWS_R6_GENERATE_FUNCTIONS(speed_of_sound, (pow ((1 + 2. * delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau) - pow (1. + delta * detail::phi_r_d (delta, tau) - delta * tau * detail::phi_r_dt (delta, tau), 2) / (tau * tau * (detail::phi_0_tt (delta, tau) + detail::phi_r_tt (delta, tau)))) * massic_gas_constant * temperature, 0.5)))
@@ -1304,11 +1303,33 @@ ISTO_IAPWS_R6_GENERATE_FUNCTIONS(relative_pressure_coefficient, (1. - ((delta * 
 ISTO_IAPWS_R6_GENERATE_FUNCTIONS(isobaric_cubic_expansion_coefficient, ((1. + delta * detail::phi_r_d (delta, tau) - delta * tau * detail::phi_r_dt (delta, tau)) / (1. + 2 * delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau))) / temperature)
 // kappa_t
 ISTO_IAPWS_R6_GENERATE_FUNCTIONS(isothermal_compressibility, (1. / (1. + 2. * delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau))) / density / massic_gas_constant / temperature)
+// Table 3 of R6-95(2018): the Joule-Thomson coefficient (dT/dp)_h, the
+// isothermal throttling coefficient (dh/dp)_T, the isentropic
+// temperature-pressure coefficient (dT/dp)_s.
+ISTO_IAPWS_R6_GENERATE_FUNCTIONS(joule_thomson_coefficient, (- (delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau) + delta * tau * detail::phi_r_dt (delta, tau)) / (pow (1. + delta * detail::phi_r_d (delta, tau) - delta * tau * detail::phi_r_dt (delta, tau), 2) - tau * tau * (detail::phi_0_tt (delta, tau) + detail::phi_r_tt (delta, tau)) * (1. + 2. * delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau)))) / density / massic_gas_constant)
+ISTO_IAPWS_R6_GENERATE_FUNCTIONS(isothermal_throttling_coefficient, (1. - (1. + delta * detail::phi_r_d (delta, tau) - delta * tau * detail::phi_r_dt (delta, tau)) / (1. + 2. * delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau))) / density)
+ISTO_IAPWS_R6_GENERATE_FUNCTIONS(isentropic_temperature_pressure_coefficient, ((1. + delta * detail::phi_r_d (delta, tau) - delta * tau * detail::phi_r_dt (delta, tau)) / (pow (1. + delta * detail::phi_r_d (delta, tau) - delta * tau * detail::phi_r_dt (delta, tau), 2) - tau * tau * (detail::phi_0_tt (delta, tau) + detail::phi_r_tt (delta, tau)) * (1. + 2. * delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau)))) / density / massic_gas_constant)
 
 // Derivatives needed for the Born functions (derivatives of the dielectric constant)
 ISTO_IAPWS_R6_GENERATE_FUNCTIONS(d_pressure_d_density_at_temperature, (1 + 2 * delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau)) * massic_gas_constant * temperature)
 
 #undef ISTO_IAPWS_R6_GENERATE_FUNCTIONS
+
+// kappa_s = (d rho/dp)_s / rho = 1 / (rho w^2)
+    constexpr auto
+isentropic_compressibility_dt (
+      auto const& density
+    , auto const& temperature
+){
+    return 1. / (density * pow (speed_of_sound_dt (density, temperature), 2));
+}
+    constexpr auto
+isentropic_compressibility_td (
+      auto const& temperature
+    , auto const& density
+){
+    return isentropic_compressibility_dt (density, temperature);
+}
 
     constexpr auto
 d_density_d_temperature_at_pressure_dt (auto const& density, auto const& temperature)
