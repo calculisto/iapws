@@ -689,7 +689,7 @@ NAME##_pd (                                                                  \
     return NAME##_pd (                                                       \
           pressure                                                           \
         , density                                                            \
-        , initial_temperature (pressure, density)                            \
+        , initial_temperature_pd (pressure, density)                         \
         , info                                                               \
     );                                                                       \
 }                                                                            \
@@ -702,7 +702,7 @@ NAME##_pd (                                                                  \
     return NAME##_pd (                                                       \
           pressure                                                           \
         , density                                                            \
-        , initial_temperature (pressure, density)                            \
+        , initial_temperature_pd (pressure, density)                         \
         , info::none                                                         \
     );                                                                       \
 }                                                                            \

@@ -81,6 +81,53 @@ TEST_CASE("r6_inverse.hpp")
         CHECK (massic_entropy_tp (e.T, e.P, r7::density_pt (e.P, e.T), info::evaluations).first == Approx { e.S });
 
     }
+    SUBCASE ("Properties at given pressure and density")
+    {
+        // The properties of the forms _pd and _dp, without and with an
+        // initial guess and info, against those of r6 at the states of
+        // Table 7 (within 1.4e-10 relative: the temperature at given
+        // pressure and density of the liquid is ill-conditioned).
+        for (auto const& e: r6::detail::table_7)
+        {
+            INFO ("D = ", e.D, ", T = ", e.T);
+                const auto
+            pressure = r6::pressure_dt (e.D, e.T);
+                const auto
+            check = [] (
+                  auto const& expected
+                , auto const& pd
+                , auto const& dp
+                , auto const& pd_info
+                , auto const& dp_guess
+            ){
+                CHECK (pd == Approx { expected }.epsilon (1e-9));
+                CHECK (dp == Approx { expected }.epsilon (1e-9));
+                CHECK (pd_info.first == Approx { expected }.epsilon (1e-9));
+                CHECK (dp_guess == Approx { expected }.epsilon (1e-9));
+            };
+                const auto
+            guess = 1.01 * e.T;
+            #define CHECK_PROPERTY(NAME)                                    \
+                INFO (#NAME);                                               \
+                check (                                                     \
+                      r6::NAME##_dt (e.D, e.T)                              \
+                    , NAME##_pd (pressure, e.D)                             \
+                    , NAME##_dp (e.D, pressure)                             \
+                    , NAME##_pd (pressure, e.D, info::evaluations)          \
+                    , NAME##_dp (e.D, pressure, guess, info::none)          \
+                );
+            CHECK_PROPERTY (massic_internal_energy)
+            CHECK_PROPERTY (massic_entropy)
+            CHECK_PROPERTY (massic_enthalpy)
+            CHECK_PROPERTY (massic_isochoric_heat_capacity)
+            CHECK_PROPERTY (massic_isobaric_heat_capacity)
+            CHECK_PROPERTY (massic_gibbs_free_energy)
+            CHECK_PROPERTY (speed_of_sound)
+            CHECK_PROPERTY (isothermal_stress_coefficient)
+            CHECK_PROPERTY (relative_pressure_coefficient)
+            #undef CHECK_PROPERTY
+        }
+    }
     SUBCASE ("Saturation")
     {
             using namespace r6::detail;
