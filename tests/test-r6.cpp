@@ -284,6 +284,40 @@ SUBCASE("Derivatives needed by the Born functions")
         CHECK(d_D_d_TD_at_PT ==Approx { d_D_d_TD_at_PT_fd  });
     }
 }
+SUBCASE("isobaric heat capacity")
+{
+    // Its definition, c_p = (dh/dT)_p, by central differences (within
+    // 6.7e-10 relative at the states of Table 7). Not next to the critical
+    // point (647 K, 358 kg/m3), where c_p varies too steeply for them.
+    for (const auto& e: r6::detail::table_7)
+    {
+        if (e.T == 647.)
+        {
+            continue;
+        }
+        INFO ("D = ", e.D, ", T = ", e.T);
+            const auto
+        pressure = pressure_dt (e.D, e.T);
+            const auto
+        d_enthalpy_d_temperature_at_pressure = central_finite_difference <
+              1
+            , 1
+            , 4
+        > (
+              [] (double const& p, double const& t)
+              {
+                  return r6_inverse::massic_enthalpy_pt (p, t);
+              }
+            , 1e-2
+            , pressure
+            , e.T
+        );
+        CHECK (
+               massic_isobaric_heat_capacity_dt (e.D, e.T)
+            == Approx { d_enthalpy_d_temperature_at_pressure }.epsilon (1e-8)
+        );
+    }
+}
 #if 0
 SUBCASE("expansion, compressibility, etc.")
 {
