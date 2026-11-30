@@ -1,7 +1,7 @@
 #pragma once
 #include "r12.hpp"
 #include "r6_inverse.hpp"
-    using namespace calculisto::root_finding;
+#include "detail/root_finding.hpp"
 
 
     namespace 

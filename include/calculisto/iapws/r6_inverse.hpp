@@ -1,10 +1,9 @@
 #pragma once
 #include "r6.hpp"
 #include "r7.hpp"
-#include <calculisto/root_finding/root_finding.hpp>
+#include "detail/root_finding.hpp"
 #include <array>
 #include <cmath>
-    using namespace calculisto::root_finding;
 
     namespace
 calculisto::thermodynamics::iapws::r6_inverse
@@ -40,7 +39,7 @@ density_pt (
         using namespace r6::detail;
         auto
     tau = critical_temperature / temperature;
-    return newton (
+    return root_finding::newton (
           [=](auto density)
           { 
             return r6::pressure_dt (density, temperature) - pressure; 
@@ -239,7 +238,7 @@ detail
     {
             using namespace r6::detail;
             auto
-        r = jacobian_t <T, 3> {};
+        r = root_finding::jacobian_t <T, 3> {};
             const auto&
         delta_p = x[0];
             const auto&
@@ -292,7 +291,7 @@ detail
     {
             using namespace r6::detail;
             auto
-        r = jacobian_t <T, 3> {};
+        r = root_finding::jacobian_t <T, 3> {};
             const auto&
         delta_p = x[0];
             const auto&
@@ -340,7 +339,7 @@ saturation_pressure_t (
     , T const& pressure_initial_guess
     , T const& density_liquid_initial_guess
     , T const& density_gas_initial_guess
-    , multidimensional_newton_options_t <3, T> const& options
+    , root_finding::multidimensional_newton_options_t <3, T> const& options
     , info_t <InfoTag> info
 ){
         const auto
@@ -364,7 +363,7 @@ saturation_pressure_t (
     if constexpr (InfoTag == info::tag::none)
     {
             const auto
-        r = newton <3> (
+        r = root_finding::newton <3> (
               f
             , j
             , x_0
@@ -380,7 +379,7 @@ saturation_pressure_t (
     else
     {
             const auto
-        [r, info_data] = newton <3> (
+        [r, info_data] = root_finding::newton <3> (
               f
             , j
             , x_0
@@ -402,7 +401,7 @@ saturation_pressure_t (
     auto
 saturation_pressure_t (
       T const& temperature
-    , multidimensional_newton_options_t <3, T> const& options
+    , root_finding::multidimensional_newton_options_t <3, T> const& options
     , info_t <InfoTag> info
 ){
         const auto
@@ -459,7 +458,7 @@ saturation_temperature_p (
     , T const& temperature_initial_guess
     , T const& density_liquid_initial_guess
     , T const& density_gas_initial_guess
-    , multidimensional_newton_options_t <3, T> const& options
+    , root_finding::multidimensional_newton_options_t <3, T> const& options
     , info_t <InfoTag> info
 ){
         const auto
@@ -494,7 +493,7 @@ saturation_temperature_p (
     if constexpr (InfoTag == info::tag::none)
     {
             const auto
-        r = newton <3> (
+        r = root_finding::newton <3> (
               f
             , j
             , x_0
@@ -510,7 +509,7 @@ saturation_temperature_p (
     else
     {
             const auto
-        [r, info_data] = newton <3> (
+        [r, info_data] = root_finding::newton <3> (
               f
             , j
             , x_0
@@ -532,7 +531,7 @@ saturation_temperature_p (
     auto
 saturation_temperature_p (
       T const& pressure
-    , multidimensional_newton_options_t <3, T> const& options
+    , root_finding::multidimensional_newton_options_t <3, T> const& options
     , info_t <InfoTag> info
 ){
         const auto
@@ -599,7 +598,7 @@ temperature_pd (
         using namespace r6::detail;
         auto
     delta = density / critical_density;
-    return newton (
+    return root_finding::newton (
           [=](auto temperature)
           { 
             return r6::pressure_dt (density, temperature) - pressure; 

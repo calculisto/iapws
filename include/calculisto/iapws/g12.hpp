@@ -1,7 +1,6 @@
 #pragma once
 #include "detail/common.hpp"
-#include <calculisto/root_finding/root_finding.hpp>
-    using namespace calculisto::root_finding;
+#include "detail/root_finding.hpp"
 
     namespace 
 calculisto::thermodynamics::iapws::g12
@@ -285,7 +284,7 @@ detail
             low = 0.99 * exp (-(50. / 49.) * L_ - omega_);
             hig = fmin (1.1 * exp (-L_ - omega_), 0.0101);
         }
-        return brent (f, low, hig);
+        return root_finding::brent (f, low, hig);
     }
 
         constexpr auto
@@ -553,7 +552,7 @@ homogeneous_ice_nucleation_limit_temperature_p (auto const& pressure)
     {
         return T_H (pressure);
     }
-    return brent (
+    return root_finding::brent (
           [=](auto t){ return p_H (t) - pressure; }
         , 180.
         , 240.

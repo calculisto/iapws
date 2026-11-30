@@ -1,7 +1,6 @@
 #pragma once
 #include "g12.hpp"
-#include <calculisto/root_finding/root_finding.hpp>
-    using namespace calculisto::root_finding;
+#include "detail/root_finding.hpp"
 
     namespace
 calculisto::thermodynamics::iapws::g12_inverse
@@ -57,7 +56,7 @@ pressure_vt (
     , auto const& initial_guess
     , info_t <InfoTag> info = info::none
 ){
-    return newton (
+    return root_finding::newton (
           [=](auto pressure)
           { 
                 return g12::massic_volume_tp (temperature, pressure) - massic_volume; 
