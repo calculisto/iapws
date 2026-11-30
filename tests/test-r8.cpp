@@ -1,7 +1,7 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
-#include "../include/calculisto/iapws/r8.hpp"
-#include "../include/calculisto/iapws/r6_inverse.hpp"
+#include <calculisto/iapws/r8.hpp>
+#include <calculisto/iapws/r6_inverse.hpp>
     using namespace calculisto::thermodynamics::iapws;
     using namespace calculisto::thermodynamics::iapws::r8;
 #include <calculisto/finite_difference/finite_difference.hpp>

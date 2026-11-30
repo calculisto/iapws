@@ -1,6 +1,6 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
-#include "../include/calculisto/iapws/r12_inverse.hpp"
+#include <calculisto/iapws/r12_inverse.hpp>
     using namespace calculisto::thermodynamics::iapws::r12_inverse;
     using namespace calculisto::thermodynamics::iapws::r6;
 

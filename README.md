@@ -61,14 +61,21 @@ https://calcul-isto.cnrs-orleans.fr/misc/diagrams
 
 To run the tests:
 - A C++20 capable compiler,
-- [GNU Make](https://www.gnu.org/software/make),
-- The [doctest/doctest](https://github.com/onqtam/doctest) library.
+- [CMake](https://cmake.org) 3.25 or later,
+- The [doctest](https://github.com/doctest/doctest) library, version 2.5 or
+  later. If it isn't installed, CMake downloads it.
 
 ## Installation
 This is a headers-only library. Just put it where your compiler can find it.
 
 ## Tests
-To run the tests, execute `make check` in the root directory of the project.
+To configure, build and run the tests with the default compiler, execute
+```
+cmake --workflow --preset dev
+```
+in the root directory of the project. Other presets select a compiler: `gcc`,
+`clang`, `clang-libcxx`, and on Windows `msvc` and `clang-cl`.
+`cmake --list-presets=workflow` lists them.
 
 ## License
 SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception

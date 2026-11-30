@@ -1,0 +1,12 @@
+-std=c++20
+-Iinclude
+-Ibuild/dev/_deps/calculisto_array-src/include
+-Ibuild/dev/_deps/calculisto_root_finding-src/include
+-Ibuild/dev/_deps/calculisto_automatic_differentiation-src/include
+-Ibuild/dev/_deps/calculisto_finite_difference-src/include
+-Wall
+-Wextra
+-Wpedantic
+-Wconversion
+-Wshadow
+-Werror

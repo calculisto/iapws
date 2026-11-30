@@ -1,11 +1,11 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
 #include "test.hpp"
-#include "../include/calculisto/iapws/r6.hpp"
-#include "../include/calculisto/iapws/r6_inverse.hpp"
+#include <calculisto/iapws/r6.hpp>
+#include <calculisto/iapws/r6_inverse.hpp>
     using namespace calculisto::thermodynamics::iapws;
     using namespace calculisto::thermodynamics::iapws::r6;
-#include "../include/calculisto/iapws/detail/data_for_the_tests.hpp"
+#include <calculisto/iapws/detail/data_for_the_tests.hpp>
 #include <calculisto/finite_difference/finite_difference.hpp>
     using calculisto::finite_difference::central_finite_difference;
 

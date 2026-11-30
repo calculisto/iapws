@@ -1,8 +1,8 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
-#include "../include/calculisto/iapws/r7.hpp"
+#include <calculisto/iapws/r7.hpp>
     using namespace calculisto::thermodynamics::iapws::r7;
-#include "../include/calculisto/iapws/detail/data_for_the_tests.hpp"
+#include <calculisto/iapws/detail/data_for_the_tests.hpp>
 
 
 TEST_CASE("r7.hpp")

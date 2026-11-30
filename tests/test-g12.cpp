@@ -1,7 +1,7 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
 #include "test.hpp"
-#include "../include/calculisto/iapws/g12.hpp"
+#include <calculisto/iapws/g12.hpp>
     using namespace calculisto::thermodynamics::iapws::g12;
 
 TEST_CASE("g12.hpp")
