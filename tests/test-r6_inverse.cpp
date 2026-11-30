@@ -1,6 +1,5 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
-#include "test.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>

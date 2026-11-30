@@ -1,6 +1,5 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
-#include "test.hpp"
 #include <calculisto/iapws/g12.hpp>
     using namespace calculisto::thermodynamics::iapws::g12;
 
