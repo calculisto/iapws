@@ -67,7 +67,7 @@ pressure_vt (
             return detail::dvdp_tp (temperature, pressure) ;
           }
         , initial_guess
-        , { .converged = [](auto curr, auto prev, auto f)
+        , { .converged = [](auto curr, auto prev, auto, auto f)
             { 
                 return fabs (f) < 1e-8 || fabs ((curr - prev) / curr) < 1e-8; 
             } 

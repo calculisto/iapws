@@ -26,8 +26,8 @@ TEST_CASE("r6_inverse.hpp")
         CHECK (density_pt (e.P, e.T, r7::density_pt (e.P, e.T)) == Approx { e.D });
         CHECK (density_tp (e.T, e.P, r7::density_pt (e.P, e.T)) == Approx { e.D });
         // And info
-        CHECK (density_pt (e.P, e.T, r7::density_pt (e.P, e.T), info::iterations).first == Approx { e.D });
-        CHECK (density_tp (e.T, e.P, r7::density_pt (e.P, e.T), info::iterations).first == Approx { e.D });
+        CHECK (density_pt (e.P, e.T, r7::density_pt (e.P, e.T), info::evaluations).first == Approx { e.D });
+        CHECK (density_tp (e.T, e.P, r7::density_pt (e.P, e.T), info::evaluations).first == Approx { e.D });
 
         // Temperature
             const auto
@@ -57,8 +57,8 @@ TEST_CASE("r6_inverse.hpp")
         CHECK (massic_isochoric_heat_capacity_tp (e.T, e.P, r7::density_pt (e.P, e.T)) == Approx { e.Cv });
         CHECK (massic_isochoric_heat_capacity_pt (e.P, e.T, r7::density_pt (e.P, e.T)) == Approx { e.Cv });
         CHECK (massic_isochoric_heat_capacity_tp (e.T, e.P, r7::density_pt (e.P, e.T)) == Approx { e.Cv });
-        CHECK (massic_isochoric_heat_capacity_pt (e.P, e.T, r7::density_pt (e.P, e.T), info::iterations).first == Approx { e.Cv });
-        CHECK (massic_isochoric_heat_capacity_tp (e.T, e.P, r7::density_pt (e.P, e.T), info::iterations).first == Approx { e.Cv });
+        CHECK (massic_isochoric_heat_capacity_pt (e.P, e.T, r7::density_pt (e.P, e.T), info::evaluations).first == Approx { e.Cv });
+        CHECK (massic_isochoric_heat_capacity_tp (e.T, e.P, r7::density_pt (e.P, e.T), info::evaluations).first == Approx { e.Cv });
 
         CHECK (speed_of_sound_pt (e.P, e.T) == Approx { e.W });
         CHECK (speed_of_sound_tp (e.T, e.P) == Approx { e.W });
@@ -66,8 +66,8 @@ TEST_CASE("r6_inverse.hpp")
         CHECK (speed_of_sound_tp (e.T, e.P, r7::density_pt (e.P, e.T)) == Approx { e.W });
         CHECK (speed_of_sound_pt (e.P, e.T, r7::density_pt (e.P, e.T)) == Approx { e.W });
         CHECK (speed_of_sound_tp (e.T, e.P, r7::density_pt (e.P, e.T)) == Approx { e.W });
-        CHECK (speed_of_sound_pt (e.P, e.T, r7::density_pt (e.P, e.T), info::iterations).first == Approx { e.W });
-        CHECK (speed_of_sound_tp (e.T, e.P, r7::density_pt (e.P, e.T), info::iterations).first == Approx { e.W });
+        CHECK (speed_of_sound_pt (e.P, e.T, r7::density_pt (e.P, e.T), info::evaluations).first == Approx { e.W });
+        CHECK (speed_of_sound_tp (e.T, e.P, r7::density_pt (e.P, e.T), info::evaluations).first == Approx { e.W });
 
         CHECK (massic_entropy_pt (e.P, e.T) == Approx { e.S });
         CHECK (massic_entropy_tp (e.T, e.P) == Approx { e.S });
@@ -75,8 +75,8 @@ TEST_CASE("r6_inverse.hpp")
         CHECK (massic_entropy_tp (e.T, e.P, r7::density_pt (e.P, e.T)) == Approx { e.S });
         CHECK (massic_entropy_pt (e.P, e.T, r7::density_pt (e.P, e.T)) == Approx { e.S });
         CHECK (massic_entropy_tp (e.T, e.P, r7::density_pt (e.P, e.T)) == Approx { e.S });
-        CHECK (massic_entropy_pt (e.P, e.T, r7::density_pt (e.P, e.T), info::iterations).first == Approx { e.S });
-        CHECK (massic_entropy_tp (e.T, e.P, r7::density_pt (e.P, e.T), info::iterations).first == Approx { e.S });
+        CHECK (massic_entropy_pt (e.P, e.T, r7::density_pt (e.P, e.T), info::evaluations).first == Approx { e.S });
+        CHECK (massic_entropy_tp (e.T, e.P, r7::density_pt (e.P, e.T), info::evaluations).first == Approx { e.S });
 
     }
     SUBCASE ("Saturation")

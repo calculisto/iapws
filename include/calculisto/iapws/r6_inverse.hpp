@@ -2,6 +2,8 @@
 #include "r6.hpp"
 #include "r7.hpp"
 #include <calculisto/root_finding/root_finding.hpp>
+#include <array>
+#include <cmath>
     using namespace calculisto::root_finding;
 
     namespace
@@ -52,7 +54,7 @@ density_pt (
           }
         , initial_guess
         , { 
-            .converged = [](auto curr, auto prev, auto f)
+            .converged = [](auto curr, auto prev, auto, auto f)
             { 
                 return fabs (f) < 1e-8 || fabs ((curr - prev)/curr) < 1e-8; 
             } 
@@ -214,11 +216,24 @@ detail
 {
         template <class T>
         auto
-    f_saturation (Eigen::Matrix <T, 3, 1> const& x, auto const tau)
+    squared_norm (std::array <T, 3> const& x)
+    {
+        return x[0] * x[0] + x[1] * x[1] + x[2] * x[2];
+    }
+        template <class T>
+        auto
+    euclidean_norm (std::array <T, 3> const& x)
+    {
+            using std::sqrt;
+        return sqrt (squared_norm (x));
+    }
+        template <class T>
+        auto
+    f_saturation (std::array <T, 3> const& x, auto const tau)
     {
             using namespace r6::detail;
             auto
-        r = Eigen::Matrix <T, 3, 1> {};
+        r = std::array <T, 3> {};
             const auto&
         delta_p = x[0];
             const auto&
@@ -238,26 +253,26 @@ detail
     }
         template <class T>
         auto
-    j_saturation (Eigen::Matrix <T, 3, 1> const& x, auto const tau)
+    j_saturation (std::array <T, 3> const& x, auto const tau)
     {
             using namespace r6::detail;
             auto
-        r = Eigen::Matrix <T, 3, 3> {};
+        r = jacobian_t <T, 3> {};
             const auto&
         delta_p = x[0];
             const auto&
         delta_pp = x[1];
             const auto&
         pi = x[2];
-        r (0, 0) =  1 + 2 * delta_p * phi_r_d (delta_p, tau) + pow (delta_p, 2) * phi_r_dd (delta_p, tau);
-        r (0, 1) =  0;
-        r (0, 2) = -1;
-        r (1, 0) =  0;
-        r (1, 1) =  1 + 2 * delta_pp * phi_r_d (delta_pp, tau) + pow (delta_pp, 2) * phi_r_dd (delta_pp, tau);
-        r (1, 2) = -1;
-        r (2, 0) =  phi_r_d (delta_p, tau) - pi / pow (delta_p, 2) + 1 / delta_p;
-        r (2, 1) = -phi_r_d (delta_pp, tau) + pi / pow (delta_pp, 2) - 1 / delta_pp;
-        r (2, 2) =  1 / delta_p - 1 / delta_pp;
+        r[0][0] =  1 + 2 * delta_p * phi_r_d (delta_p, tau) + pow (delta_p, 2) * phi_r_dd (delta_p, tau);
+        r[0][1] =  0;
+        r[0][2] = -1;
+        r[1][0] =  0;
+        r[1][1] =  1 + 2 * delta_pp * phi_r_d (delta_pp, tau) + pow (delta_pp, 2) * phi_r_dd (delta_pp, tau);
+        r[1][2] = -1;
+        r[2][0] =  phi_r_d (delta_p, tau) - pi / pow (delta_p, 2) + 1 / delta_p;
+        r[2][1] = -phi_r_d (delta_pp, tau) + pi / pow (delta_pp, 2) - 1 / delta_pp;
+        r[2][2] =  1 / delta_p - 1 / delta_pp;
         return r;
     }
 } // namespace detail
@@ -265,7 +280,6 @@ detail
     template <
           class T
         , info_tag_t InfoTag
-        , class Range = Eigen::Matrix <T, 3, 1>
     >
     auto
 saturation_pressure_t (
@@ -273,7 +287,7 @@ saturation_pressure_t (
     , T const& pressure_initial_guess
     , T const& density_liquid_initial_guess
     , T const& density_gas_initial_guess
-    , multidimensional_newton_options_t <3, Range, Range> const& options
+    , multidimensional_newton_options_t <3, T> const& options
     , info_t <InfoTag> info
 ){
         const auto
@@ -283,7 +297,7 @@ saturation_pressure_t (
         const auto
     pi_0 = pressure_initial_guess / massic_gas_constant / temperature / critical_density;
         const auto
-    x_0 = Eigen::Matrix <T, 3, 1> {
+    x_0 = std::array <T, 3> {
           delta_p_0
         , delta_pp_0
         , pi_0
@@ -331,12 +345,11 @@ saturation_pressure_t (
     template <
           class T
         , info_tag_t InfoTag
-        , class Range = Eigen::Matrix <T, 3, 1>
     >
     auto
 saturation_pressure_t (
       T const& temperature
-    , multidimensional_newton_options_t <3, Range, Range, Range> const& options
+    , multidimensional_newton_options_t <3, T> const& options
     , info_t <InfoTag> info
 ){
         const auto
@@ -353,7 +366,6 @@ saturation_pressure_t (
     template <
           class T
         , info_tag_t InfoTag = info::tag::none
-        , class Range = Eigen::Matrix <T, 3, 1>
     >
     auto
 saturation_pressure_t (
@@ -373,15 +385,23 @@ saturation_pressure_t (
         , {
               .max_iter = max_iter
             , .converged = [&](
-                  Eigen::Matrix <T, 3, 1> const& current
-                , Eigen::Matrix <T, 3, 1> const& past
-                , Eigen::Matrix <T, 3, 1> const& result
+                  std::array <T, 3> const& current
+                , std::array <T, 3> const& past
+                , std::array <T, 3> const&
+                , std::array <T, 3> const& result
               ){
+                    const auto
+                step = std::array <T, 3> {
+                      past[0] - current[0]
+                    , past[1] - current[1]
+                    , past[2] - current[2]
+                };
                 return
-                       (past - current).norm () / current.norm ()
+                       detail::euclidean_norm (step)
+                       / detail::euclidean_norm (current)
                        <
                        relative_tolerance
-                    || result.squaredNorm () == absolute_tolerance
+                    || detail::squared_norm (result) == absolute_tolerance
                 ;
               }
           }
@@ -449,7 +469,7 @@ temperature_pd (
           }
         , initial_guess
         , { 
-            .converged = [](auto curr, auto prev, auto f)
+            .converged = [](auto curr, auto prev, auto, auto f)
             { 
                 return fabs (f) < 1e-8 || fabs ((curr - prev)/curr) < 1e-8; 
             } 
