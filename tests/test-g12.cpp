@@ -73,4 +73,18 @@ TEST_CASE("g12.hpp")
     MESSAGE(homogeneous_ice_nucleation_limit_temperature_p (100e6));
     MESSAGE(homogeneous_ice_nucleation_limit_temperature_p (200e6));
     MESSAGE(homogeneous_ice_nucleation_limit_temperature_p (300e6));
+
+    // Below 198.87 MPa, the temperature is found by root finding: the
+    // pressure there must give back the pressure (within 3e-12 relative,
+    // measured on 2001 pressures).
+    for (auto const pressure: { 0.1e6, 10e6, 50e6, 100e6, 150e6, 198e6 })
+    {
+        INFO ("P = ", pressure);
+            const auto
+        temperature = homogeneous_ice_nucleation_limit_temperature_p (pressure);
+        CHECK (
+               homogeneous_ice_nucleation_limit_temperature_low_t (temperature)
+            == Approx { pressure }.epsilon (1e-10)
+        );
+    }
 }
