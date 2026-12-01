@@ -533,8 +533,13 @@ TEST_CASE("r7.hpp")
         // from the backward equations, which the releases keep within 25
         // mK and the like: hence errors up to (measured) 2.2e-4 on v,
         // 1.5e-3 on c_p, 4.4e-4 on w, 190 J/kg on u and h, and 0.33
-        // J/(kg K) on s. In region 3, the density comes from the backward
-        // equations of the pair too (v(p, h), v(p, s) of SR3-03(2014)).
+        // J/(kg K) on s; 2.4e-4 on c_v, 1.1e-3 on kappa_T, 4.2e-3 on the
+        // isothermal stress coefficient, 317 J/kg on g and f. alpha_v
+        // crosses zero (in the liquid near 277 K): within 1e-3 relative
+        // and 1e-5 /K; beta_p = alpha_v / (p kappa_T), within 1e-3
+        // relative and 1e-5 / (p kappa_T). In region 3, the density comes
+        // from the backward equations of the pair too (v(p, h), v(p, s) of
+        // SR3-03(2014)).
             namespace
         root_finding = calculisto::root_finding;
             auto const
@@ -561,6 +566,11 @@ TEST_CASE("r7.hpp")
         entropy = [] (double expected)
         {
             return relative_approx (expected, 1e-12, 0.4);
+        };
+            auto const
+        free_energy = [] (double expected)
+        {
+            return relative_approx (expected, 1e-12, 400.);
         };
         for (auto i = 0; i <= 50; ++i)
         {
@@ -630,6 +640,17 @@ TEST_CASE("r7.hpp")
                       [] (double x, double y) { return speed_of_sound_pt (x, y); }
                     , [] (double x, double y) { return r3::speed_of_sound_dt (x, y); }
                 );
+#define CALCULISTO_IAPWS_PROPERTY(NAME)                                       \
+                    auto const                                                \
+                NAME = region == 3 ? r3::NAME##_dt (d, t) : NAME##_pt (p, t);
+                CALCULISTO_IAPWS_PROPERTY(massic_isochoric_heat_capacity)
+                CALCULISTO_IAPWS_PROPERTY(isobaric_cubic_expansion_coefficient)
+                CALCULISTO_IAPWS_PROPERTY(isothermal_compressibility)
+                CALCULISTO_IAPWS_PROPERTY(relative_pressure_coefficient)
+                CALCULISTO_IAPWS_PROPERTY(isothermal_stress_coefficient)
+                CALCULISTO_IAPWS_PROPERTY(massic_gibbs_free_energy)
+                CALCULISTO_IAPWS_PROPERTY(massic_helmholtz_free_energy)
+#undef CALCULISTO_IAPWS_PROPERTY
                 INFO ("p = ", p, ", T = ", t, ", region ", region);
                 CHECK (massic_volume_ph (p, h) == volume (v));
                 CHECK (density_ph (p, h) == volume (d));
@@ -648,6 +669,48 @@ TEST_CASE("r7.hpp")
                 CHECK (massic_internal_energy_hs (h, s) == energy (u));
                 CHECK (massic_isobaric_heat_capacity_hs (h, s) == heat_capacity (cp));
                 CHECK (speed_of_sound_hs (h, s) == speed (w));
+                // The other properties, of each pair.
+#define CALCULISTO_IAPWS_TEST_PAIRS(NAME, APPROXIMATELY)                      \
+                CHECK (NAME##_ph (p, h) == APPROXIMATELY);                    \
+                CHECK (NAME##_ps (p, s) == APPROXIMATELY);                    \
+                CHECK (NAME##_hs (h, s) == APPROXIMATELY);
+                CALCULISTO_IAPWS_TEST_PAIRS(
+                      massic_isochoric_heat_capacity
+                    , relative_approx (massic_isochoric_heat_capacity, 3e-4)
+                )
+                CALCULISTO_IAPWS_TEST_PAIRS(
+                      isobaric_cubic_expansion_coefficient
+                    , relative_approx (
+                          isobaric_cubic_expansion_coefficient
+                        , 1e-3
+                        , 1e-5
+                      )
+                )
+                CALCULISTO_IAPWS_TEST_PAIRS(
+                      isothermal_compressibility
+                    , relative_approx (isothermal_compressibility, 1.5e-3)
+                )
+                CALCULISTO_IAPWS_TEST_PAIRS(
+                      relative_pressure_coefficient
+                    , relative_approx (
+                          relative_pressure_coefficient
+                        , 1e-3
+                        , 1e-5 / (p * isothermal_compressibility)
+                      )
+                )
+                CALCULISTO_IAPWS_TEST_PAIRS(
+                      isothermal_stress_coefficient
+                    , relative_approx (isothermal_stress_coefficient, 5e-3)
+                )
+                CALCULISTO_IAPWS_TEST_PAIRS(
+                      massic_gibbs_free_energy
+                    , free_energy (massic_gibbs_free_energy)
+                )
+                CALCULISTO_IAPWS_TEST_PAIRS(
+                      massic_helmholtz_free_energy
+                    , free_energy (massic_helmholtz_free_energy)
+                )
+#undef CALCULISTO_IAPWS_TEST_PAIRS
             }
         }
     }
