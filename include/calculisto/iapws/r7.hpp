@@ -7968,6 +7968,15 @@ detail
             if (temperature <= t_3jk_p (pressure)) return j;
             return k;
         }
+        if (pressure > (23e6))
+        {
+            if (temperature <= t_3cd_p (pressure)) return c;
+            if (temperature <= t_3gh_p (pressure)) return l;
+            if (temperature <= t_3ef_p (pressure)) return h;
+            if (temperature <= t_3ij_p (pressure)) return i;
+            if (temperature <= t_3jk_p (pressure)) return j;
+            return k;
+        }
         if (pressure > (22.5e6))
         {
             if (temperature <= t_3cd_p (pressure)) return c;
@@ -8017,11 +8026,12 @@ detail
             if (temperature <= t_3jk_p (pressure)) return r;
             return k;
         }
-        if (pressure > 21.93161551e6)
+        if (pressure > 21.90096265e6)
         {
             if (temperature <= t_3cd_p (pressure)) return c;
             if (temperature <= t_3qu_p (pressure)) return q;
             if (temperature <= saturation_temperature_p (pressure)) return u;
+            if (temperature <= t_3wx_p (pressure)) return z;
             if (temperature <= t_3rx_p (pressure)) return x;
             if (temperature <= t_3jk_p (pressure)) return r;
             return k;

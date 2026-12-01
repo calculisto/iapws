@@ -1,6 +1,8 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
 #include <array>
+#include <string>
+#include <calculisto/root_finding/root_finding.hpp>
 #include <calculisto/iapws/r7.hpp>
     using namespace calculisto::thermodynamics::iapws::r7;
 #include <calculisto/iapws/detail/data_for_the_tests.hpp>
@@ -368,6 +370,93 @@ TEST_CASE("r7.hpp")
         CHECK(saturation_temperature_p ( 10e6) == relative_approx (0.584149488e3, 5e-9));
     };
     */
+    SUBCASE("Region 3 densities")
+    {
+        // The density of the backward equations v(p, T) of Supp-VPT3-2016
+        // against the root of the basic equation, p(rho, T) = p, found by
+        // Newton's method from it, on three grids: two near the critical
+        // point, where the subregions are small (20 to 25 MPa and 640 to
+        // 660 K; 21.8 to 22.2 MPa and 646 to 648 K, which reaches the
+        // strip of subregion 3z above the saturation temperature from
+        // 21.90 to 21.93 MPa), and a coarse one over the whole region.
+        // Within the permissible deviation of the backward equations of
+        // subregions 3a to 3t, 1e-5 (Section 3 of the release; measured:
+        // 9.4e-6), and the maximum deviations of the auxiliary equations
+        // of subregions 3u to 3z given in Table 14, but for 3z: 1.81e-2
+        // measured at 22.065 MPa, next to the critical point, where Table
+        // 14 gives 1.80e-2, hence 2e-2.
+            namespace
+        root_finding = calculisto::root_finding;
+            const auto
+        tolerance = [] (int subregion)
+        {
+            switch (subregion)
+            {
+                case r3::detail::u: return 9.7e-4;
+                case r3::detail::v: return 8.2e-4;
+                case r3::detail::w: return 6.5e-4;
+                case r3::detail::x: return 9.0e-4;
+                case r3::detail::y: return 1.77e-2;
+                case r3::detail::z: return 2e-2;
+                default: return 1e-5;
+            }
+        };
+            const auto
+        check = [&] (double pressure, double temperature)
+        {
+            if (region_pt (pressure, temperature) != 3)
+            {
+                return;
+            }
+                const auto
+            subregion = r3::detail::subregion_pt (pressure, temperature);
+            INFO (
+                  "p = ", pressure, ", T = ", temperature
+                , ", subregion 3"
+                , std::string (1, static_cast <char> ('a' + subregion - 1))
+            );
+                const auto
+            density = r3::density_pt (pressure, temperature);
+                const auto
+            root = root_finding::newton (
+                  [&] (double d)
+                  {
+                    return r3::pressure_dt (d, temperature) - pressure;
+                  }
+                , [&] (double d)
+                  {
+                    return
+                        1 / (d * r3::isothermal_compressibility_dt (
+                              d
+                            , temperature
+                        ));
+                  }
+                , density
+            );
+            CHECK (density == relative_approx (root, tolerance (subregion)));
+        };
+        for (auto i = 0; i <= 200; ++i)
+        {
+            for (auto j = 0; j <= 100; ++j)
+            {
+                check (20e6 + 5e6 * i / 200, 640. + 20. * j / 100);
+            }
+        }
+        for (auto i = 0; i <= 80; ++i)
+        {
+            for (auto j = 0; j <= 100; ++j)
+            {
+                check (21.8e6 + 0.4e6 * i / 80, 646. + 2. * j / 100);
+            }
+        }
+        for (auto i = 0; i <= 50; ++i)
+        {
+            for (auto j = 0; j <= 50; ++j)
+            {
+                check (16.5e6 + 83.5e6 * i / 50, 623.15 + 240. * j / 50);
+            }
+        }
+    }
     SUBCASE("iapws-r7-region-5")
     {
         CHECK(r5::massic_volume_pt                 (0.5e6, 1500.) == relative_approx (0.138455090e1, 5e-9));
