@@ -1,7 +1,6 @@
 #pragma once
 #include "detail/common.hpp"
-#include "detail/template_pow.hpp"
-    using calculisto::template_pow::pow;
+#include <cmath>
 
 // TODO long double coeffs ?
 
@@ -255,8 +254,8 @@ massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature
     pi = pressure / (16.53 * 1e6);
         auto const
     tau = 1386. * (1) / temperature;
-    return (- tau * tau * gamma_tt (pi, tau) + pow <2> (gamma_p (pi, tau) 
-        - tau * gamma_pt (pi, tau)) / gamma_pp (pi, tau)) * massic_gas_constant;
+    return (- tau * tau * gamma_tt (pi, tau) + std::pow (gamma_p (pi, tau) 
+        - tau * gamma_pt (pi, tau), 2) / gamma_pp (pi, tau)) * massic_gas_constant;
 }
     constexpr auto
 speed_of_sound_pt (auto const& pressure, auto const& temperature)
@@ -942,8 +941,8 @@ massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature
     pi = pressure / 1e6;
         auto const
     tau = 540 * (1) / temperature;
-    return (- tau * tau * gamma_tt (pi, tau) + pow <2> (gamma_p (pi, tau) 
-        - tau * gamma_pt (pi, tau)) / gamma_pp (pi, tau)) * massic_gas_constant;
+    return (- tau * tau * gamma_tt (pi, tau) + std::pow (gamma_p (pi, tau) 
+        - tau * gamma_pt (pi, tau), 2) / gamma_pp (pi, tau)) * massic_gas_constant;
 }
     constexpr auto
 speed_of_sound_pt (auto const& pressure, auto const& temperature)
@@ -2498,7 +2497,7 @@ massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature
     pi = pressure / 1e6;
         auto const
     tau = 540 * (1) / temperature;
-    return (- tau * tau * gamma_tt (pi, tau) + pow <2> (gamma_p (pi, tau) - tau * gamma_pt (pi, tau)) / gamma_pp (pi, tau)) * massic_gas_constant;
+    return (- tau * tau * gamma_tt (pi, tau) + std::pow (gamma_p (pi, tau) - tau * gamma_pt (pi, tau), 2) / gamma_pp (pi, tau)) * massic_gas_constant;
 }
     constexpr auto
 speed_of_sound_pt (auto const& pressure, auto const& temperature)
@@ -8462,7 +8461,7 @@ massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature
     pi = pressure / 1e6;
         auto const
     tau = 1000. * (1) / temperature;
-    return (- tau * tau * gamma_tt (pi, tau) + pow <2> (gamma_p (pi, tau) - tau * gamma_pt (pi, tau)) / gamma_pp (pi, tau)) * massic_gas_constant;
+    return (- tau * tau * gamma_tt (pi, tau) + std::pow (gamma_p (pi, tau) - tau * gamma_pt (pi, tau), 2) / gamma_pp (pi, tau)) * massic_gas_constant;
 }
     constexpr auto
 speed_of_sound_pt (auto const& pressure, auto const& temperature)
