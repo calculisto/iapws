@@ -4,7 +4,15 @@
 #include "detail/root_finding.hpp"
 #include <array>
 #include <cmath>
+#include <tuple>
+#include <utility>
 
+// The functions that find roots follow the common interface described in
+// detail/root_finding.hpp: after their arguments, an initial guess, the
+// options of the method and the info to return, each of which may be omitted.
+// The options are root_finding::newton_options_t, and
+// root_finding::multidimensional_newton_options_t <3, T> for the saturation
+// line.
     namespace
 calculisto::thermodynamics::iapws::r6_inverse
 {
@@ -27,181 +35,109 @@ initial_density_pt (
 ;
 }
 
-    template <info_tag_t InfoTag = info::tag::none>
-    auto
-density_pt (
-      auto const& pressure
-    , auto const& temperature
-    , auto const& initial_guess
-    , info_t <InfoTag> info = info::none
-){
-        using namespace r6;
-        using namespace r6::detail;
+    namespace
+detail
+{
+        template <class Options, info_tag_t InfoTag>
         auto
-    tau = critical_temperature / temperature;
-    return root_finding::newton (
-          [=](auto density)
-          {
-            return r6::pressure_dt (density, temperature) - pressure;
-          }
-        , [=](auto density)
-          {
-                using namespace detail;
-                auto
-            delta = density / critical_density;
-            return (
-                  1
-                + 2 * delta * phi_r_d (delta, tau)
-                + delta * delta * phi_r_dd (delta, tau)
-            ) * massic_gas_constant * temperature;
-          }
-        , initial_guess
-        , {}
-        , info
-    );
-}
-    template <info_tag_t InfoTag>
+    density_pt (
+          auto const& pressure
+        , auto const& temperature
+        , auto const& density_initial_guess
+        , Options const& options
+        , info_t <InfoTag> info
+    ){
+            using namespace r6;
+            using namespace r6::detail;
+            auto
+        tau = critical_temperature / temperature;
+        return iapws::detail::newton (
+              [=](auto density)
+              {
+                return r6::pressure_dt (density, temperature) - pressure;
+              }
+            , [=](auto density)
+              {
+                    auto
+                delta = density / critical_density;
+                return (
+                      1
+                    + 2 * delta * phi_r_d (delta, tau)
+                    + delta * delta * phi_r_dd (delta, tau)
+                ) * massic_gas_constant * temperature;
+              }
+            , density_initial_guess
+            , options
+            , info
+        );
+    }
+} // namespace detail
+
+    template <class Pressure, class Temperature, class... Optional>
+    requires iapws::detail::newton_arguments <Optional...>
     auto
 density_pt (
-      auto const& pressure
-    , auto const& temperature
-    , info_t <InfoTag> info
+      Pressure const& pressure
+    , Temperature const& temperature
+    , Optional const&... optional
 ){
-    return density_pt (
-          pressure
-        , temperature
-        , initial_density_pt (pressure, temperature)
-        , info
+    return iapws::detail::with_newton_arguments (
+          [&](auto const&... arguments)
+          {
+            return detail::density_pt (pressure, temperature, arguments...);
+          }
+        , [&]
+          {
+            return std::tuple { initial_density_pt (pressure, temperature) };
+          }
+        , optional...
     );
 }
-    auto
-density_pt (
-      auto const& pressure
-    , auto const& temperature
-){
-    return density_pt (
-          pressure
-        , temperature
-        , initial_density_pt (pressure, temperature)
-        , info::none
-    );
-}
-    template <info_tag_t InfoTag = info::tag::none>
+    template <class Temperature, class Pressure, class... Optional>
+    requires iapws::detail::newton_arguments <Optional...>
     auto
 density_tp (
-      auto const& temperature
-    , auto const& pressure
-    , auto const& initial_guess
-    , info_t <InfoTag> info = info::none
+      Temperature const& temperature
+    , Pressure const& pressure
+    , Optional const&... optional
 ){
-    return density_pt (pressure, temperature, initial_guess, info);
-}
-    template <info_tag_t InfoTag>
-    auto
-density_tp (
-      auto const& temperature
-    , auto const& pressure
-    , info_t <InfoTag> info
-){
-    return density_pt (pressure, temperature, info);
-}
-    auto
-density_tp (
-      auto const& temperature
-    , auto const& pressure
-){
-    return density_pt (pressure, temperature, info::none);
+    return density_pt (pressure, temperature, optional...);
 }
 
 #define CALCULISTO_IAPWS_R6_INVERSE_GEN(NAME)                                \
-    template <info_tag_t InfoTag = info::tag::none>                          \
+    template <class Pressure, class Temperature, class... Optional>          \
+    requires iapws::detail::newton_arguments <Optional...>                   \
     auto                                                                     \
 NAME##_pt (                                                                  \
-      auto const& pressure                                                   \
-    , auto const& temperature                                                \
-    , auto const& density_initial_guess                                      \
-    , info_t <InfoTag> info = info::none                                     \
+      Pressure const& pressure                                               \
+    , Temperature const& temperature                                         \
+    , Optional const&... optional                                            \
 ){                                                                           \
-        const auto                                                           \
-    d = density_pt (pressure, temperature, density_initial_guess, info);     \
-    if constexpr (InfoTag != info::tag::none)                                \
-    {                                                                        \
-        return std::pair { r6::NAME##_dt (d.first, temperature), d.second }; \
+        auto const                                                           \
+    density = density_pt (pressure, temperature, optional...);               \
+    if constexpr (                                                           \
+        iapws::detail::optional_info_tag <Optional...> == info::tag::none    \
+    ){                                                                       \
+        return r6::NAME##_dt (density, temperature);                         \
     }                                                                        \
     else                                                                     \
     {                                                                        \
-        return r6::NAME##_dt (d, temperature);                               \
+        return std::pair {                                                   \
+              r6::NAME##_dt (density.first, temperature)                     \
+            , density.second                                                 \
+        };                                                                   \
     }                                                                        \
 }                                                                            \
                                                                              \
-    template <info_tag_t InfoTag>                                            \
-    auto                                                                     \
-NAME##_pt (                                                                  \
-      auto const& pressure                                                   \
-    , auto const& temperature                                                \
-    , info_t <InfoTag> info                                                  \
-){                                                                           \
-    return NAME##_pt (                                                       \
-          pressure                                                           \
-        , temperature                                                        \
-        , initial_density_pt (pressure, temperature)                         \
-        , info                                                               \
-    );                                                                       \
-}                                                                            \
-                                                                             \
-    auto                                                                     \
-NAME##_pt (                                                                  \
-      auto const& pressure                                                   \
-    , auto const& temperature                                                \
-){                                                                           \
-    return NAME##_pt (                                                       \
-          pressure                                                           \
-        , temperature                                                        \
-        , initial_density_pt (pressure, temperature)                         \
-        , info::none                                                         \
-    );                                                                       \
-}                                                                            \
-                                                                             \
-    template <info_tag_t InfoTag = info::tag::none>                          \
+    template <class Temperature, class Pressure, class... Optional>          \
+    requires iapws::detail::newton_arguments <Optional...>                   \
     auto                                                                     \
 NAME##_tp (                                                                  \
-      auto const& temperature                                                \
-    , auto const& pressure                                                   \
-    , auto const& density_initial_guess                                      \
-    , info_t <InfoTag> info = info::none                                     \
+      Temperature const& temperature                                         \
+    , Pressure const& pressure                                               \
+    , Optional const&... optional                                            \
 ){                                                                           \
-    return NAME##_pt (                                                       \
-          pressure                                                           \
-        , temperature                                                        \
-        , density_initial_guess                                              \
-        , info                                                               \
-    );                                                                       \
-}                                                                            \
-                                                                             \
-    template <info_tag_t InfoTag>                                            \
-    auto                                                                     \
-NAME##_tp (                                                                  \
-      auto const& temperature                                                \
-    , auto const& pressure                                                   \
-    , info_t <InfoTag> info                                                  \
-){                                                                           \
-    return NAME##_pt (                                                       \
-          pressure                                                           \
-        , temperature                                                        \
-        , info                                                               \
-    );                                                                       \
-}                                                                            \
-                                                                             \
-    auto                                                                     \
-NAME##_tp (                                                                  \
-      auto const& temperature                                                \
-    , auto const& pressure                                                   \
-){                                                                           \
-    return NAME##_pt (                                                       \
-          pressure                                                           \
-        , temperature                                                        \
-        , info::none                                                         \
-    );                                                                       \
+    return NAME##_pt (pressure, temperature, optional...);                   \
 }
 
 CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_internal_energy)
@@ -227,6 +163,30 @@ CALCULISTO_IAPWS_R6_INVERSE_GEN(d_pressure_d_density_at_temperature)
     namespace
 detail
 {
+        template <class T>
+        struct
+    is_saturation_options
+        : std::false_type
+    {};
+        template <class Value>
+        struct
+    is_saturation_options <
+        root_finding::multidimensional_newton_options_t <3, Value>
+    >
+        : std::true_type
+    {};
+
+    // The optional arguments of the functions of the saturation line: the
+    // guess has three values, e.g. the pressure and the densities of the
+    // liquid and of the gas.
+        template <class... Optional>
+        concept
+    saturation_arguments = iapws::detail::optional_arguments <
+          3
+        , is_saturation_options
+        , Optional...
+    >;
+
         template <class T>
         auto
     f_saturation (std::array <T, 3> const& x, auto const tau)
@@ -358,260 +318,176 @@ detail
         ;
         return r;
     }
+
+        template <
+              class T
+            , class Options
+            , info_tag_t InfoTag
+        >
+        auto
+    saturation_pressure_t (
+          T const& temperature
+        , T const& pressure_initial_guess
+        , T const& density_liquid_initial_guess
+        , T const& density_gas_initial_guess
+        , Options const& options
+        , info_t <InfoTag> info
+    ){
+            auto const
+        x_0 = std::array <T, 3> {
+              density_liquid_initial_guess / critical_density
+            , density_gas_initial_guess / critical_density
+            , pressure_initial_guess
+                / massic_gas_constant
+                / temperature
+                / critical_density
+        };
+            auto const
+        tau = critical_temperature / temperature;
+            auto const
+        solution = iapws::detail::newton (
+              [=](auto const& x){ return f_saturation (x, tau); }
+            , [=](auto const& x){ return j_saturation (x, tau); }
+            , x_0
+            , options
+            , info
+        );
+            auto const
+        result = [&](auto const& x)
+        {
+            return std::tuple {
+                  x[2] * massic_gas_constant * temperature * critical_density
+                , x[0] * critical_density
+                , x[1] * critical_density
+            };
+        };
+        if constexpr (InfoTag == info::tag::none)
+        {
+            return result (solution);
+        }
+        else
+        {
+            return std::tuple_cat (
+                  result (std::get <0> (solution))
+                , std::tuple { std::get <1> (solution) }
+            );
+        }
+    }
+
+        template <
+              class T
+            , class Options
+            , info_tag_t InfoTag
+        >
+        auto
+    saturation_temperature_p (
+          T const& pressure
+        , T const& temperature_initial_guess
+        , T const& density_liquid_initial_guess
+        , T const& density_gas_initial_guess
+        , Options const& options
+        , info_t <InfoTag> info
+    ){
+            auto const
+        x_0 = std::array <T, 3> {
+              density_liquid_initial_guess / critical_density
+            , density_gas_initial_guess / critical_density
+            , critical_temperature / temperature_initial_guess
+        };
+            auto const
+        pi_per_tau =
+              pressure
+            / massic_gas_constant
+            / critical_temperature
+            / critical_density
+        ;
+            auto const
+        solution = iapws::detail::newton (
+              [=](auto const& x){ return f_saturation_p (x, pi_per_tau); }
+            , [=](auto const& x){ return j_saturation_p (x, pi_per_tau); }
+            , x_0
+            , options
+            , info
+        );
+            auto const
+        result = [&](auto const& x)
+        {
+            return std::tuple {
+                  critical_temperature / x[2]
+                , x[0] * critical_density
+                , x[1] * critical_density
+            };
+        };
+        if constexpr (InfoTag == info::tag::none)
+        {
+            return result (solution);
+        }
+        else
+        {
+            return std::tuple_cat (
+                  result (std::get <0> (solution))
+                , std::tuple { std::get <1> (solution) }
+            );
+        }
+    }
 } // namespace detail
 
-    template <
-          class T
-        , info_tag_t InfoTag
-    >
+    template <class Temperature, class... Optional>
+    requires detail::saturation_arguments <Optional...>
     auto
 saturation_pressure_t (
-      T const& temperature
-    , T const& pressure_initial_guess
-    , T const& density_liquid_initial_guess
-    , T const& density_gas_initial_guess
-    , root_finding::multidimensional_newton_options_t <3, T> const& options
-    , info_t <InfoTag> info
+      Temperature const& temperature
+    , Optional const&... optional
 ){
-        const auto
-    delta_p_0 = density_liquid_initial_guess / critical_density;
-        const auto
-    delta_pp_0 = density_gas_initial_guess / critical_density;
-        const auto
-    pi_0 =
-          pressure_initial_guess
-        / massic_gas_constant
-        / temperature
-        / critical_density
-    ;
-        const auto
-    x_0 = std::array <T, 3> {
-          delta_p_0
-        , delta_pp_0
-        , pi_0
-    };
-        const auto
-    tau = critical_temperature / temperature;
-        const auto
-    f = [tau](auto const& x){ return detail::f_saturation (x, tau); };
-        const auto
-    j = [tau](auto const& x){ return detail::j_saturation (x, tau); };
-    if constexpr (InfoTag == info::tag::none)
-    {
-            const auto
-        r = root_finding::newton <3> (
-              f
-            , j
-            , x_0
-            , options
-            , info
-        );
-        return std::tuple {
-              r[2] * massic_gas_constant * temperature * critical_density
-            , r[0] * critical_density
-            , r[1] * critical_density
-        };
-    }
-    else
-    {
-            const auto
-        [r, info_data] = root_finding::newton <3> (
-              f
-            , j
-            , x_0
-            , options
-            , info
-        );
-        return std::tuple {
-              r[2] * massic_gas_constant * temperature * critical_density
-            , r[0] * critical_density
-            , r[1] * critical_density
-            , info_data
-        };
-    }
-}
-    template <
-          class T
-        , info_tag_t InfoTag
-    >
-    auto
-saturation_pressure_t (
-      T const& temperature
-    , root_finding::multidimensional_newton_options_t <3, T> const& options
-    , info_t <InfoTag> info
-){
-        const auto
-    pressure_inital_guess = r7::saturation_pressure_t (temperature);
-    return saturation_pressure_t (
-          temperature
-        , pressure_inital_guess
-        , r7::r1::density_pt (pressure_inital_guess, temperature)
-        , r7::r2::density_pt (pressure_inital_guess, temperature)
-        , options
-        , info
+    return iapws::detail::with_optional_arguments <
+          3
+        , detail::is_saturation_options
+    > (
+          [&](auto const&... arguments)
+          {
+            return detail::saturation_pressure_t (temperature, arguments...);
+          }
+        , [&]
+          {
+                auto const
+            pressure = r7::saturation_pressure_t (temperature);
+            return std::tuple {
+                  pressure
+                , r7::r1::density_pt (pressure, temperature)
+                , r7::r2::density_pt (pressure, temperature)
+            };
+          }
+        , optional...
     );
-}
-    template <
-          class T
-        , info_tag_t InfoTag = info::tag::none
-    >
-    auto
-saturation_pressure_t (
-      T const& temperature
-    , int max_iter = 100
-    , info_t <InfoTag> info = info::none
-){
-        const auto
-    pressure_inital_guess = r7::saturation_pressure_t (temperature);
-    return saturation_pressure_t (
-          temperature
-        , pressure_inital_guess
-        , r7::r1::density_pt (pressure_inital_guess, temperature)
-        , r7::r2::density_pt (pressure_inital_guess, temperature)
-        , { .max_iter = max_iter }
-        , info
-    );
-}
-    template <
-          class T
-        , info_tag_t InfoTag
-    >
-    auto
-saturation_pressure_t (
-      T const& temperature
-    , info_t <InfoTag> info
-){
-    return saturation_pressure_t (temperature, 100, info);
 }
 
-    template <
-          class T
-        , info_tag_t InfoTag
-    >
+    template <class Pressure, class... Optional>
+    requires detail::saturation_arguments <Optional...>
     auto
 saturation_temperature_p (
-      T const& pressure
-    , T const& temperature_initial_guess
-    , T const& density_liquid_initial_guess
-    , T const& density_gas_initial_guess
-    , root_finding::multidimensional_newton_options_t <3, T> const& options
-    , info_t <InfoTag> info
+      Pressure const& pressure
+    , Optional const&... optional
 ){
-        const auto
-    delta_p_0 = density_liquid_initial_guess / critical_density;
-        const auto
-    delta_pp_0 = density_gas_initial_guess / critical_density;
-        const auto
-    tau_0 = critical_temperature / temperature_initial_guess;
-        const auto
-    x_0 = std::array <T, 3> {
-          delta_p_0
-        , delta_pp_0
-        , tau_0
-    };
-        const auto
-    pi_per_tau =
-          pressure
-        / massic_gas_constant
-        / critical_temperature
-        / critical_density
-    ;
-        const auto
-    f = [pi_per_tau](auto const& x)
-    {
-        return detail::f_saturation_p (x, pi_per_tau);
-    };
-        const auto
-    j = [pi_per_tau](auto const& x)
-    {
-        return detail::j_saturation_p (x, pi_per_tau);
-    };
-    if constexpr (InfoTag == info::tag::none)
-    {
-            const auto
-        r = root_finding::newton <3> (
-              f
-            , j
-            , x_0
-            , options
-            , info
-        );
-        return std::tuple {
-              critical_temperature / r[2]
-            , r[0] * critical_density
-            , r[1] * critical_density
-        };
-    }
-    else
-    {
-            const auto
-        [r, info_data] = root_finding::newton <3> (
-              f
-            , j
-            , x_0
-            , options
-            , info
-        );
-        return std::tuple {
-              critical_temperature / r[2]
-            , r[0] * critical_density
-            , r[1] * critical_density
-            , info_data
-        };
-    }
-}
-    template <
-          class T
-        , info_tag_t InfoTag
-    >
-    auto
-saturation_temperature_p (
-      T const& pressure
-    , root_finding::multidimensional_newton_options_t <3, T> const& options
-    , info_t <InfoTag> info
-){
-        const auto
-    temperature_initial_guess = r7::saturation_temperature_p (pressure);
-    return saturation_temperature_p (
-          pressure
-        , temperature_initial_guess
-        , r7::r1::density_pt (pressure, temperature_initial_guess)
-        , r7::r2::density_pt (pressure, temperature_initial_guess)
-        , options
-        , info
+    return iapws::detail::with_optional_arguments <
+          3
+        , detail::is_saturation_options
+    > (
+          [&](auto const&... arguments)
+          {
+            return detail::saturation_temperature_p (pressure, arguments...);
+          }
+        , [&]
+          {
+                auto const
+            temperature = r7::saturation_temperature_p (pressure);
+            return std::tuple {
+                  temperature
+                , r7::r1::density_pt (pressure, temperature)
+                , r7::r2::density_pt (pressure, temperature)
+            };
+          }
+        , optional...
     );
-}
-    template <
-          class T
-        , info_tag_t InfoTag = info::tag::none
-    >
-    auto
-saturation_temperature_p (
-      T const& pressure
-    , int max_iter = 100
-    , info_t <InfoTag> info = info::none
-){
-        const auto
-    temperature_initial_guess = r7::saturation_temperature_p (pressure);
-    return saturation_temperature_p (
-          pressure
-        , temperature_initial_guess
-        , r7::r1::density_pt (pressure, temperature_initial_guess)
-        , r7::r2::density_pt (pressure, temperature_initial_guess)
-        , { .max_iter = max_iter }
-        , info
-    );
-}
-    template <
-          class T
-        , info_tag_t InfoTag
-    >
-    auto
-saturation_temperature_p (
-      T const& pressure
-    , info_t <InfoTag> info
-){
-    return saturation_temperature_p (pressure, 100, info);
 }
 
 // Temperature
@@ -622,181 +498,110 @@ initial_temperature_pd (
 ){
     return critical_temperature;
 }
-    template <info_tag_t InfoTag = info::tag::none>
-    auto
-temperature_pd (
-      auto const& pressure
-    , auto const& density
-    , auto const& initial_guess
-    , info_t <InfoTag> info = info::none
-){
-        using namespace r6;
-        using namespace r6::detail;
+
+    namespace
+detail
+{
+        template <class Options, info_tag_t InfoTag>
         auto
-    delta = density / critical_density;
-    return root_finding::newton (
-          [=](auto temperature)
-          {
-            return r6::pressure_dt (density, temperature) - pressure;
-          }
-        , [=](auto temperature)
-          {
-                using namespace detail;
-                auto
-            tau = critical_temperature / temperature;
-            return -tau * density * massic_gas_constant * (
-                - 1 / tau
-                - delta / tau * phi_r_d (delta, tau)
-                + delta * phi_r_dt (delta, tau)
-            );
-          }
-        , initial_guess
-        , {}
-        , info
-    );
-}
-    template <info_tag_t InfoTag>
+    temperature_pd (
+          auto const& pressure
+        , auto const& density
+        , auto const& temperature_initial_guess
+        , Options const& options
+        , info_t <InfoTag> info
+    ){
+            using namespace r6;
+            using namespace r6::detail;
+            auto
+        delta = density / critical_density;
+        return iapws::detail::newton (
+              [=](auto temperature)
+              {
+                return r6::pressure_dt (density, temperature) - pressure;
+              }
+            , [=](auto temperature)
+              {
+                    auto
+                tau = critical_temperature / temperature;
+                return -tau * density * massic_gas_constant * (
+                    - 1 / tau
+                    - delta / tau * phi_r_d (delta, tau)
+                    + delta * phi_r_dt (delta, tau)
+                );
+              }
+            , temperature_initial_guess
+            , options
+            , info
+        );
+    }
+} // namespace detail
+
+    template <class Pressure, class Density, class... Optional>
+    requires iapws::detail::newton_arguments <Optional...>
     auto
 temperature_pd (
-      auto const& pressure
-    , auto const& density
-    , info_t <InfoTag> info
+      Pressure const& pressure
+    , Density const& density
+    , Optional const&... optional
 ){
-    return temperature_pd (
-          pressure
-        , density
-        , initial_temperature_pd (pressure, density)
-        , info
+    return iapws::detail::with_newton_arguments (
+          [&](auto const&... arguments)
+          {
+            return detail::temperature_pd (pressure, density, arguments...);
+          }
+        , [&]
+          {
+            return std::tuple { initial_temperature_pd (pressure, density) };
+          }
+        , optional...
     );
 }
-    auto
-temperature_pd (
-      auto const& pressure
-    , auto const& density
-){
-    return temperature_pd (
-          pressure
-        , density
-        , initial_temperature_pd (pressure, density)
-        , info::none
-    );
-}
-    template <info_tag_t InfoTag = info::tag::none>
+    template <class Density, class Pressure, class... Optional>
+    requires iapws::detail::newton_arguments <Optional...>
     auto
 temperature_dp (
-      auto const& density
-    , auto const& pressure
-    , auto const& initial_guess
-    , info_t <InfoTag> info = info::none
+      Density const& density
+    , Pressure const& pressure
+    , Optional const&... optional
 ){
-    return temperature_pd (pressure, density, initial_guess, info);
-}
-    template <info_tag_t InfoTag>
-    auto
-temperature_dp (
-      auto const& density
-    , auto const& pressure
-    , info_t <InfoTag> info
-){
-    return temperature_pd (pressure, density, info);
-}
-    auto
-temperature_dp (
-      auto const& density
-    , auto const& pressure
-){
-    return temperature_pd (pressure, density, info::none);
+    return temperature_pd (pressure, density, optional...);
 }
 
 #define CALCULISTO_IAPWS_R6_INVERSE_GEN(NAME)                                \
-    template <info_tag_t InfoTag = info::tag::none>                          \
+    template <class Pressure, class Density, class... Optional>              \
+    requires iapws::detail::newton_arguments <Optional...>                   \
     auto                                                                     \
 NAME##_pd (                                                                  \
-      auto const& pressure                                                   \
-    , auto const& density                                                    \
-    , auto const& temperature_initial_guess                                  \
-    , info_t <InfoTag> info = info::none                                     \
+      Pressure const& pressure                                               \
+    , Density const& density                                                 \
+    , Optional const&... optional                                            \
 ){                                                                           \
-        const auto                                                           \
-    t = temperature_pd (pressure, density, temperature_initial_guess, info); \
-    if constexpr (InfoTag != info::tag::none)                                \
-    {                                                                        \
-        return std::pair { r6::NAME##_dt (density, t.first), t.second };     \
+        auto const                                                           \
+    temperature = temperature_pd (pressure, density, optional...);           \
+    if constexpr (                                                           \
+        iapws::detail::optional_info_tag <Optional...> == info::tag::none    \
+    ){                                                                       \
+        return r6::NAME##_dt (density, temperature);                         \
     }                                                                        \
     else                                                                     \
     {                                                                        \
-        return r6::NAME##_dt (density, t);                                   \
+        return std::pair {                                                   \
+              r6::NAME##_dt (density, temperature.first)                     \
+            , temperature.second                                             \
+        };                                                                   \
     }                                                                        \
 }                                                                            \
                                                                              \
-    template <info_tag_t InfoTag>                                            \
-    auto                                                                     \
-NAME##_pd (                                                                  \
-      auto const& pressure                                                   \
-    , auto const& density                                                    \
-    , info_t <InfoTag> info                                                  \
-){                                                                           \
-    return NAME##_pd (                                                       \
-          pressure                                                           \
-        , density                                                            \
-        , initial_temperature_pd (pressure, density)                         \
-        , info                                                               \
-    );                                                                       \
-}                                                                            \
-                                                                             \
-    auto                                                                     \
-NAME##_pd (                                                                  \
-      auto const& pressure                                                   \
-    , auto const& density                                                    \
-){                                                                           \
-    return NAME##_pd (                                                       \
-          pressure                                                           \
-        , density                                                            \
-        , initial_temperature_pd (pressure, density)                         \
-        , info::none                                                         \
-    );                                                                       \
-}                                                                            \
-                                                                             \
-    template <info_tag_t InfoTag = info::tag::none>                          \
+    template <class Density, class Pressure, class... Optional>              \
+    requires iapws::detail::newton_arguments <Optional...>                   \
     auto                                                                     \
 NAME##_dp (                                                                  \
-      auto const& density                                                    \
-    , auto const& pressure                                                   \
-    , auto const& temperature_initial_guess                                  \
-    , info_t <InfoTag> info = info::none                                     \
+      Density const& density                                                 \
+    , Pressure const& pressure                                               \
+    , Optional const&... optional                                            \
 ){                                                                           \
-    return NAME##_pd (                                                       \
-          pressure                                                           \
-        , density                                                            \
-        , temperature_initial_guess                                          \
-        , info                                                               \
-    );                                                                       \
-}                                                                            \
-                                                                             \
-    template <info_tag_t InfoTag>                                            \
-    auto                                                                     \
-NAME##_dp (                                                                  \
-      auto const& density                                                    \
-    , auto const& pressure                                                   \
-    , info_t <InfoTag> info                                                  \
-){                                                                           \
-    return NAME##_pd (                                                       \
-          pressure                                                           \
-        , density                                                            \
-        , info                                                               \
-    );                                                                       \
-}                                                                            \
-                                                                             \
-    auto                                                                     \
-NAME##_dp (                                                                  \
-      auto const& density                                                    \
-    , auto const& pressure                                                   \
-){                                                                           \
-    return NAME##_pd (                                                       \
-          pressure                                                           \
-        , density                                                            \
-        , info::none                                                         \
-    );                                                                       \
+    return NAME##_pd (pressure, density, optional...);                       \
 }
 
 CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_internal_energy)

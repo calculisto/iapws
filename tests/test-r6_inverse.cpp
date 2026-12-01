@@ -3,12 +3,140 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <tuple>
+#include <type_traits>
+#include <utility>
 #include <calculisto/iapws/r6_inverse.hpp>
     using namespace calculisto::thermodynamics::iapws::r6_inverse;
 #include <calculisto/iapws/detail/data_for_the_tests.hpp>
     using namespace calculisto::thermodynamics::iapws::r6;
 #include <calculisto/finite_difference/finite_difference.hpp>
     using calculisto::finite_difference::central_finite_difference;
+
+// The common interface of the functions that find roots: after their
+// arguments, a guess, the options and the info, each of which may be omitted,
+// in that order (detail/root_finding.hpp).
+    namespace
+optional_arguments_test
+{
+        using namespace calculisto::thermodynamics::iapws;
+        using namespace calculisto::thermodynamics::iapws::r6_inverse;
+        namespace
+    root_finding = calculisto::root_finding;
+        using
+    d = double;
+        using
+    options_t = root_finding::newton_options_t <double, double, double>;
+        using
+    saturation_options_t
+        = root_finding::multidimensional_newton_options_t <3, double>;
+        using
+    info_e = decltype (info::evaluations);
+
+        template <class... Arguments>
+        concept
+    density_pt_accepts = requires (Arguments const&... arguments)
+    {
+        density_pt (arguments...);
+    };
+        template <class... Arguments>
+        concept
+    density_tp_accepts = requires (Arguments const&... arguments)
+    {
+        density_tp (arguments...);
+    };
+        template <class... Arguments>
+        concept
+    massic_entropy_pt_accepts = requires (Arguments const&... arguments)
+    {
+        massic_entropy_pt (arguments...);
+    };
+        template <class... Arguments>
+        concept
+    temperature_pd_accepts = requires (Arguments const&... arguments)
+    {
+        temperature_pd (arguments...);
+    };
+        template <class... Arguments>
+        concept
+    massic_entropy_pd_accepts = requires (Arguments const&... arguments)
+    {
+        massic_entropy_pd (arguments...);
+    };
+        template <class... Arguments>
+        concept
+    saturation_pressure_t_accepts = requires (Arguments const&... arguments)
+    {
+        saturation_pressure_t (arguments...);
+    };
+        template <class... Arguments>
+        concept
+    saturation_temperature_p_accepts = requires (
+        Arguments const&... arguments
+    ){
+        saturation_temperature_p (arguments...);
+    };
+
+#define CALCULISTO_IAPWS_TEST_FORMS(ACCEPTS)                                  \
+    static_assert (ACCEPTS <d, d>);                                          \
+    static_assert (ACCEPTS <d, d, d>);                                       \
+    static_assert (ACCEPTS <d, d, options_t>);                               \
+    static_assert (ACCEPTS <d, d, info_e>);                                  \
+    static_assert (ACCEPTS <d, d, d, options_t>);                            \
+    static_assert (ACCEPTS <d, d, d, info_e>);                               \
+    static_assert (ACCEPTS <d, d, options_t, info_e>);                       \
+    static_assert (ACCEPTS <d, d, d, options_t, info_e>);                    \
+    static_assert (not ACCEPTS <d, d, info_e, d>);                           \
+    static_assert (not ACCEPTS <d, d, options_t, d>);                        \
+    static_assert (not ACCEPTS <d, d, info_e, options_t>);                   \
+    static_assert (not ACCEPTS <d, d, d, d>);                                \
+    static_assert (not ACCEPTS <d, d, int>);                                 \
+    static_assert (not ACCEPTS <d, d, saturation_options_t>);                \
+    static_assert (not ACCEPTS <d, d, d, options_t, info_e, info_e>);
+CALCULISTO_IAPWS_TEST_FORMS(density_pt_accepts)
+CALCULISTO_IAPWS_TEST_FORMS(density_tp_accepts)
+CALCULISTO_IAPWS_TEST_FORMS(massic_entropy_pt_accepts)
+CALCULISTO_IAPWS_TEST_FORMS(temperature_pd_accepts)
+CALCULISTO_IAPWS_TEST_FORMS(massic_entropy_pd_accepts)
+#undef CALCULISTO_IAPWS_TEST_FORMS
+
+#define CALCULISTO_IAPWS_TEST_FORMS(ACCEPTS)                                  \
+    static_assert (ACCEPTS <d>);                                             \
+    static_assert (ACCEPTS <d, d, d, d>);                                    \
+    static_assert (ACCEPTS <d, saturation_options_t>);                       \
+    static_assert (ACCEPTS <d, info_e>);                                     \
+    static_assert (ACCEPTS <d, d, d, d, saturation_options_t>);              \
+    static_assert (ACCEPTS <d, d, d, d, info_e>);                            \
+    static_assert (ACCEPTS <d, saturation_options_t, info_e>);               \
+    static_assert (ACCEPTS <d, d, d, d, saturation_options_t, info_e>);      \
+    static_assert (not ACCEPTS <d, int>);                                    \
+    static_assert (not ACCEPTS <d, d>);                                      \
+    static_assert (not ACCEPTS <d, d, d>);                                   \
+    static_assert (not ACCEPTS <d, d, d, d, d>);                             \
+    static_assert (not ACCEPTS <d, options_t>);                              \
+    static_assert (not ACCEPTS <d, info_e, saturation_options_t>);           \
+    static_assert (not ACCEPTS <                                             \
+        d, root_finding::multidimensional_newton_options_t <2, double>       \
+    >);
+CALCULISTO_IAPWS_TEST_FORMS(saturation_pressure_t_accepts)
+CALCULISTO_IAPWS_TEST_FORMS(saturation_temperature_p_accepts)
+#undef CALCULISTO_IAPWS_TEST_FORMS
+
+// Each function can still be named with the types of its arguments, the
+// optional ones omitted, e.g. to be passed to central_finite_difference.
+    static_assert (std::is_pointer_v <decltype (&density_pt <d, d>)>);
+    static_assert (std::is_pointer_v <decltype (&density_tp <d, d>)>);
+    static_assert (std::is_pointer_v <decltype (&massic_entropy_pt <d, d>)>);
+    static_assert (std::is_pointer_v <decltype (&massic_entropy_tp <d, d>)>);
+    static_assert (std::is_pointer_v <decltype (&temperature_pd <d, d>)>);
+    static_assert (std::is_pointer_v <decltype (&temperature_dp <d, d>)>);
+    static_assert (std::is_pointer_v <decltype (&massic_entropy_pd <d, d>)>);
+    static_assert (std::is_pointer_v <decltype (&massic_entropy_dp <d, d>)>);
+    static_assert (std::is_pointer_v <decltype (&saturation_pressure_t <d>)>);
+    static_assert (
+        std::is_pointer_v <decltype (&saturation_temperature_p <d>)>
+    );
+} // namespace optional_arguments_test
 
 TEST_CASE("r6_inverse.hpp")
 {
@@ -305,6 +433,234 @@ TEST_CASE("r6_inverse.hpp")
                 = saturation_temperature_p (pressure, info::evaluations);
             CHECK (info.converged);
             CHECK (found == relative_approx (temperature, 1e-13));
+        }
+    }
+    SUBCASE ("Optional arguments")
+    {
+        // Each form of the functions finding roots (see the static
+        // assertions above) against the complete form with the same guess
+        // and options: the same result, bit for bit, and with info the same
+        // first point evaluated. The guess omitted is the default one, the
+        // options omitted the default ones. The options given stop at the
+        // first convergence test, so that their result differs from that of
+        // the default options; the guesses differ in their first point.
+            namespace
+        root_finding = calculisto::root_finding;
+            const auto
+        check_forms = [&] (
+              auto const& solve
+            , auto const& split
+            , auto const& default_guess
+            , auto const& guess
+            , auto const& options
+        ){
+                using
+            options_t = std::decay_t <decltype (options)>;
+                const auto
+            complete = [&] (auto const& initial_guess, auto const&... rest)
+            {
+                return std::apply (
+                      [&] (auto const&... values)
+                      {
+                        return solve (values..., rest...);
+                      }
+                    , initial_guess
+                );
+            };
+                const auto
+            value = [&] (auto const& result) { return split (result).first; };
+                const auto
+            first_point = [&] (auto const& result)
+            {
+                return std::get <0> (
+                    split (result).second.convergence.front ()
+                );
+            };
+            // The complete forms, with each guess and options.
+                const auto
+            by_default
+                = complete (default_guess, options_t {}, info::convergence);
+                const auto
+            by_guess = complete (guess, options_t {}, info::convergence);
+                const auto
+            by_options = complete (default_guess, options, info::convergence);
+                const auto
+            by_guess_options = complete (guess, options, info::convergence);
+            REQUIRE (first_point (by_guess) != first_point (by_default));
+            REQUIRE (value (by_options) != value (by_default));
+            REQUIRE (value (by_guess_options) != value (by_guess));
+            REQUIRE (value (by_guess_options) != value (by_options));
+
+            // Without info
+            CHECK (solve () == value (by_default));
+            CHECK (complete (guess) == value (by_guess));
+            CHECK (solve (options) == value (by_options));
+            CHECK (complete (guess, options) == value (by_guess_options));
+
+            // With info
+                const auto
+            check_info = [&] (auto const& result, auto const& expected)
+            {
+                CHECK (value (result) == value (expected));
+                CHECK (first_point (result) == first_point (expected));
+            };
+            check_info (solve (info::convergence), by_default);
+            check_info (complete (guess, info::convergence), by_guess);
+            check_info (solve (options, info::convergence), by_options);
+            check_info (
+                  complete (guess, options, info::convergence)
+                , by_guess_options
+            );
+        };
+            const auto
+        identity = [] (auto const& result) { return result; };
+            const auto
+        options = root_finding::newton_options_t <double, double, double> {
+            .converged = [] (auto const&...) { return true; }
+        };
+            const auto
+        density = 0.996556e3;
+            const auto
+        temperature = 300.;
+            const auto
+        pressure = r6::pressure_dt (density, temperature);
+        {
+            INFO ("density_pt");
+                const auto
+            guess = initial_density_pt (pressure, temperature);
+            check_forms (
+                  [&] (auto const&... optional)
+                  {
+                    return density_pt (pressure, temperature, optional...);
+                  }
+                , identity
+                , std::tuple { guess }
+                , std::tuple { guess * 1.01 }
+                , options
+            );
+        }
+        {
+            INFO ("massic_entropy_pt");
+                const auto
+            guess = initial_density_pt (pressure, temperature);
+            check_forms (
+                  [&] (auto const&... optional)
+                  {
+                    return massic_entropy_pt (
+                          pressure
+                        , temperature
+                        , optional...
+                    );
+                  }
+                , identity
+                , std::tuple { guess }
+                , std::tuple { guess * 1.01 }
+                , options
+            );
+        }
+        {
+            INFO ("temperature_pd");
+                const auto
+            guess = initial_temperature_pd (pressure, density);
+            check_forms (
+                  [&] (auto const&... optional)
+                  {
+                    return temperature_pd (pressure, density, optional...);
+                  }
+                , identity
+                , std::tuple { guess }
+                , std::tuple { temperature + 10 }
+                , options
+            );
+        }
+        {
+            INFO ("massic_entropy_pd");
+                const auto
+            guess = initial_temperature_pd (pressure, density);
+            check_forms (
+                  [&] (auto const&... optional)
+                  {
+                    return massic_entropy_pd (pressure, density, optional...);
+                  }
+                , identity
+                , std::tuple { guess }
+                , std::tuple { temperature + 10 }
+                , options
+            );
+        }
+            const auto
+        saturation_options
+            = root_finding::multidimensional_newton_options_t <3, double> {
+                .converged = [] (auto const&...) { return true; }
+            };
+            const auto
+        split_saturation = [] (auto const& result)
+        {
+                const auto&
+            [ first, second, third, info ] = result;
+            return std::pair { std::tuple { first, second, third }, info };
+        };
+        {
+            INFO ("saturation_pressure_t");
+                const auto
+            saturation_pressure = r7::saturation_pressure_t (temperature);
+                const auto
+            guess = std::tuple {
+                  saturation_pressure
+                , r7::r1::density_pt (saturation_pressure, temperature)
+                , r7::r2::density_pt (saturation_pressure, temperature)
+            };
+            check_forms (
+                  [&] (auto const&... optional)
+                  {
+                    return saturation_pressure_t (temperature, optional...);
+                  }
+                , split_saturation
+                , guess
+                , std::tuple {
+                      std::get <0> (guess) * 1.01
+                    , std::get <1> (guess) * 1.01
+                    , std::get <2> (guess) * 1.01
+                  }
+                , saturation_options
+            );
+        }
+        {
+            INFO ("saturation_temperature_p");
+                const auto
+            saturation_pressure = 0.1e6;
+                const auto
+            saturation_temperature
+                = r7::saturation_temperature_p (saturation_pressure);
+                const auto
+            guess = std::tuple {
+                  saturation_temperature
+                , r7::r1::density_pt (
+                      saturation_pressure
+                    , saturation_temperature
+                  )
+                , r7::r2::density_pt (
+                      saturation_pressure
+                    , saturation_temperature
+                  )
+            };
+            check_forms (
+                  [&] (auto const&... optional)
+                  {
+                    return saturation_temperature_p (
+                          saturation_pressure
+                        , optional...
+                    );
+                  }
+                , split_saturation
+                , guess
+                , std::tuple {
+                      std::get <0> (guess) * 1.01
+                    , std::get <1> (guess) * 1.01
+                    , std::get <2> (guess) * 1.01
+                  }
+                , saturation_options
+            );
         }
     }
     SUBCASE("Saturation Jacobian matrices")
