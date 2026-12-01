@@ -418,7 +418,10 @@ phi_1_r_dd (auto const& delta, auto const& tau) noexcept
     auto
 phi_1_r_ddd (auto const& delta, auto const& tau) noexcept
 {
-    return sum (n_1 * d_1 * (d_1 - 1) * (d_1 - 2) * pow (delta, d_1 - 3) * pow (tau, t_1));
+    return sum (
+          n_1 * d_1 * (d_1 - 1) * (d_1 - 2) * pow (delta, d_1 - 3)
+        * pow (tau, t_1)
+    );
 }
 // =====================================
     auto
@@ -430,10 +433,14 @@ phi_1_r_t (auto const& delta, auto const& tau) noexcept
 phi_1_r_tt (auto const& delta, auto const& tau) noexcept
 {
     return sum (n_1 * pow (delta, d_1) * t_1 * (t_1 - 1) * pow (tau, t_1 - 2));
-}auto
+}
+    auto
 phi_1_r_ttt (auto const& delta, auto const& tau)
 {
-    return sum (n_1 * pow (delta, d_1) * t_1 * (t_1 - 1) * (t_1 - 2) * pow (tau, t_1 - 3));
+    return sum (
+          n_1 * pow (delta, d_1) * t_1 * (t_1 - 1) * (t_1 - 2)
+        * pow (tau, t_1 - 3)
+    );
 }
 // =====================================
     auto
@@ -444,12 +451,18 @@ phi_1_r_dt (auto const& delta, auto const& tau) noexcept
     auto
 phi_1_r_ddt (auto const& delta, auto const& tau) noexcept
 {
-    return sum (n_1 * d_1 * (d_1 - 1) * pow (delta, d_1 - 2) * t_1 * pow (tau, t_1 - 1));
+    return sum (
+          n_1 * d_1 * (d_1 - 1) * pow (delta, d_1 - 2) * t_1
+        * pow (tau, t_1 - 1)
+    );
 }
     auto
 phi_1_r_dtt (auto const& delta, auto const& tau) noexcept
 {
-    return sum (n_1 * d_1 * pow (delta, d_1 - 1) * t_1 * (t_1 - 1) * pow (tau, t_1 - 2));
+    return sum (
+          n_1 * d_1 * pow (delta, d_1 - 1) * t_1 * (t_1 - 1)
+        * pow (tau, t_1 - 2)
+    );
 }
 
 // =============================================================================
@@ -475,7 +488,9 @@ phi_2_r_dd (auto const& delta, auto const& tau) noexcept
 {
     return sum (
         n_2 * pow (delta, d_2 - 2) * pow (tau, t_2) * (
-            d_2 * (d_2 - 1) - c_2 * (2 * d_2 + c_2 - 1) * pow (delta, c_2) + c_2 * c_2 * pow (delta, 2 * c_2)
+            d_2 * (d_2 - 1)
+          - c_2 * (2 * d_2 + c_2 - 1) * pow (delta, c_2)
+          + c_2 * c_2 * pow (delta, 2 * c_2)
         ) * exp (-pow (delta, c_2))
     );
 }
@@ -485,7 +500,8 @@ phi_2_r_ddd (auto const& delta, auto const& tau) noexcept
     return sum (
         n_2 * pow (delta, d_2 - 3) * pow (tau, t_2) * (
               d_2 * (d_2 - 1) * (d_2 - 2) 
-            - c_2 * (3 * d_2 * (d_2 + c_2 - 2) + (c_2 - 1) * (c_2 - 2)) * pow (delta, c_2)  
+            - c_2 * (3 * d_2 * (d_2 + c_2 - 2) + (c_2 - 1) * (c_2 - 2))
+              * pow (delta, c_2)
             + 3 * pow (c_2, 2) * (d_2 + c_2 - 1) * pow (delta, 2 * c_2) 
             - pow (c_2, 3) * pow (delta, 3 * c_2)
         ) * exp (-pow (delta, c_2))
@@ -496,21 +512,24 @@ phi_2_r_ddd (auto const& delta, auto const& tau) noexcept
 phi_2_r_t (auto const& delta, auto const& tau) noexcept
 {
     return sum (
-        n_2 * pow (delta, d_2) * t_2 * pow (tau, t_2 - 1) * exp (-pow (delta, c_2))
+        n_2 * pow (delta, d_2) * t_2 * pow (tau, t_2 - 1)
+      * exp (-pow (delta, c_2))
     );
 }
     auto
 phi_2_r_tt (auto const& delta, auto const& tau) noexcept
 {
     return sum (
-        n_2 * pow (delta, d_2) * t_2 * (t_2 - 1) * pow (tau, t_2 - 2) * exp (-pow (delta, c_2))
+        n_2 * pow (delta, d_2) * t_2 * (t_2 - 1) * pow (tau, t_2 - 2)
+      * exp (-pow (delta, c_2))
     );
 }
     auto
 phi_2_r_ttt (auto const& delta, auto const& tau) noexcept
 {
     return sum (
-        n_2 * pow (delta, d_2) * t_2 * (t_2 - 1) * (t_2 - 2) * pow (tau, t_2 - 3) * exp (-pow (delta, c_2))
+        n_2 * pow (delta, d_2) * t_2 * (t_2 - 1) * (t_2 - 2)
+      * pow (tau, t_2 - 3) * exp (-pow (delta, c_2))
     );
 }
 // =====================================
@@ -537,7 +556,9 @@ phi_2_r_ddt (auto const& delta, auto const& tau) noexcept
 {
     return sum (
         n_2 * pow (delta, d_2 - 2) * t_2 * pow (tau, t_2 - 1) * (
-            d_2 * (d_2 - 1) - c_2 * (2 * d_2 + c_2 - 1) * pow (delta, c_2) + c_2 * c_2 * pow (delta, 2 * c_2)
+            d_2 * (d_2 - 1)
+          - c_2 * (2 * d_2 + c_2 - 1) * pow (delta, c_2)
+          + c_2 * c_2 * pow (delta, 2 * c_2)
         ) * exp (-pow (delta, c_2))
     );
 }
@@ -572,7 +593,8 @@ phi_3_r_dd (auto const& delta, auto const& tau) noexcept
     return sum (
         n_3 
         * pow (delta, d_3 - 2) * exp (-alpha * pow (delta - epsilon, 2.0)) * (
-              pow (delta, 2) * (4 * pow (alpha, 2) * pow (delta - epsilon, 2) - 2 * alpha)
+              pow (delta, 2)
+            * (4 * pow (alpha, 2) * pow (delta - epsilon, 2) - 2 * alpha)
             - 4 * alpha * d_3 * delta * (delta - epsilon)
             + d_3 * (d_3 - 1)
           )
@@ -586,8 +608,13 @@ phi_3_r_ddd (auto const& delta, auto const& tau) noexcept
     return sum (
         n_3 
         * pow (delta, d_3 - 3) * exp (-alpha * pow (delta - epsilon, 2.0)) * (
-              pow (delta, 3) * (-8 * pow (alpha, 3) * pow (delta - epsilon, 3) + 12 * pow (alpha, 2) * (delta - epsilon))
-            + 3 * d_3 * pow (delta, 2) * (4 * pow (alpha, 2) * pow (delta - epsilon, 2) - 2 * alpha)
+              pow (delta, 3)
+            * (
+                    -8 * pow (alpha, 3) * pow (delta - epsilon, 3)
+                  + 12 * pow (alpha, 2) * (delta - epsilon)
+              )
+            + 3 * d_3 * pow (delta, 2)
+              * (4 * pow (alpha, 2) * pow (delta - epsilon, 2) - 2 * alpha)
             - 6 * alpha * d_3 * (d_3 - 1) * delta * (delta - epsilon)
             + d_3 * (d_3 - 1) * (d_3 - 2)
           )
@@ -615,7 +642,8 @@ phi_3_r_tt (auto const& delta, auto const& tau) noexcept
         n_3 
         * pow (delta, d_3) * exp (-alpha * pow (delta - epsilon, 2.0)) 
         * pow (tau, t_3 - 2) * exp(- beta_1 * pow (tau - gamma, 2.0)) * (
-              pow (tau, 2) * (4 * pow (beta_1, 2) * pow (tau - gamma, 2) - 2 * beta_1)
+              pow (tau, 2)
+            * (4 * pow (beta_1, 2) * pow (tau - gamma, 2) - 2 * beta_1)
             - 4 * beta_1 * t_3 * tau * (tau - gamma)
             + t_3 * (t_3 - 1)
           )
@@ -629,8 +657,13 @@ phi_3_r_ttt (auto const& delta, auto const& tau) noexcept
         n_3 
         * pow (delta, d_3) * exp (-alpha * pow (delta - epsilon, 2.0)) 
         * pow (tau, t_3 - 3) * exp(- beta_1 * pow (tau - gamma, 2.0)) * (
-              pow (tau, 3) * (-8 * pow (beta_1, 3) * pow (tau - gamma, 3) + 12 * pow (beta_1, 2) * (tau - gamma))
-            + 3 * t_3 * pow (tau, 2) * (4 * pow (beta_1, 2) * pow (tau - gamma, 2) - 2 * beta_1)
+              pow (tau, 3)
+            * (
+                    -8 * pow (beta_1, 3) * pow (tau - gamma, 3)
+                  + 12 * pow (beta_1, 2) * (tau - gamma)
+              )
+            + 3 * t_3 * pow (tau, 2)
+              * (4 * pow (beta_1, 2) * pow (tau - gamma, 2) - 2 * beta_1)
             - 6 * beta_1 * t_3 * (t_3 - 1) * tau * (tau - gamma)
             + t_3 * (t_3 - 1) * (t_3 - 2)
           )
@@ -661,7 +694,8 @@ phi_3_r_dtt (auto const& delta, auto const& tau) noexcept
               d_3 - 2 * alpha * delta * (delta - epsilon)
           )
         * pow (tau, t_3 - 2) * exp(- beta_1 * pow (tau - gamma, 2.0)) * (
-              pow (tau, 2) * (4 * pow (beta_1, 2) * pow (tau - gamma, 2) - 2 * beta_1)
+              pow (tau, 2)
+            * (4 * pow (beta_1, 2) * pow (tau - gamma, 2) - 2 * beta_1)
             - 4 * beta_1 * t_3 * tau * (tau - gamma)
             + t_3 * (t_3 - 1)
           )
@@ -674,7 +708,8 @@ phi_3_r_ddt (auto const& delta, auto const& tau) noexcept
     return sum (
         n_3 
         * pow (delta, d_3 - 2) * exp (-alpha * pow (delta - epsilon, 2.0)) * (
-              pow (delta, 2) * (4 * pow (alpha, 2) * pow (delta - epsilon, 2) - 2 * alpha)
+              pow (delta, 2)
+            * (4 * pow (alpha, 2) * pow (delta - epsilon, 2) - 2 * alpha)
             - 4 * alpha * d_3 * delta * (delta - epsilon)
             + d_3 * (d_3 - 1)
           )
@@ -738,7 +773,8 @@ Delta_d (auto const& delta, auto const& tau) noexcept
 {
         using std::fabs;
     return (delta - 1 < 0 ? -1 : 1) * (
-          2 * Theta (delta, tau) * A / beta_2 * pow (fabs (delta - 1), 1 / beta_2 - 1)
+          2 * Theta (delta, tau) * A / beta_2
+        * pow (fabs (delta - 1), 1 / beta_2 - 1)
         + 2 * a * B * pow (fabs (delta - 1), 2 * a - 1)
     );
 }
@@ -747,8 +783,10 @@ Delta_dd (auto const& delta, auto const& tau) noexcept
 {
         using std::fabs;
     return 
-          2 * pow (A, 2) * pow (1 / beta_2, 2) * pow (fabs (delta - 1), 2 / beta_2 - 2)
-        + 2 * Theta (delta, tau) * A / beta_2 * (1 / beta_2 - 1) * pow (fabs (delta- 1), 1 / beta_2 - 2)
+          2 * pow (A, 2) * pow (1 / beta_2, 2)
+        * pow (fabs (delta - 1), 2 / beta_2 - 2)
+        + 2 * Theta (delta, tau) * A / beta_2 * (1 / beta_2 - 1)
+          * pow (fabs (delta - 1), 1 / beta_2 - 2)
         + 2 * a * (2 * a - 1) * B * pow (fabs (delta - 1), 2 * a - 2)
     ;
 }
@@ -757,9 +795,12 @@ Delta_ddd (auto const& delta, auto const& tau) noexcept
 {
         using std::fabs;
     return (delta - 1 < 0 ? -1 : 1) * (
-          6 * pow (A, 2) * pow (1 / beta_2, 2) * (1 / beta_2 - 1) * pow (fabs (delta - 1), 2 / beta_2 - 3)
-        + 2 * A / beta_2 * (1 / beta_2 - 1) * (1 / beta_2 - 2) * Theta (delta, tau) * pow (fabs (delta - 1), 1 / beta_2 - 3)
-        + 2 * a * (2 * a - 1) * (2 * a - 2) * B * pow (fabs (delta - 1), 2 * a - 3)
+          6 * pow (A, 2) * pow (1 / beta_2, 2) * (1 / beta_2 - 1)
+        * pow (fabs (delta - 1), 2 / beta_2 - 3)
+        + 2 * A / beta_2 * (1 / beta_2 - 1) * (1 / beta_2 - 2)
+          * Theta (delta, tau) * pow (fabs (delta - 1), 1 / beta_2 - 3)
+        + 2 * a * (2 * a - 1) * (2 * a - 2) * B
+          * pow (fabs (delta - 1), 2 * a - 3)
 );
 }
     auto
@@ -788,7 +829,8 @@ Delta_dt (auto const& delta, auto const& /*tau*/) noexcept
     auto
 Delta_ddt (auto const& delta, auto const& /*tau*/) noexcept
 {
-    return - 2 * A / beta_2 * (1 / beta_2 - 1) * pow (fabs (delta -1), 1 / beta_2 - 2);
+    return -2 * A / beta_2 * (1 / beta_2 - 1)
+        * pow (fabs (delta - 1), 1 / beta_2 - 2);
     // return - 2 * Theta_dd (delta, tau);
 }
     auto
@@ -814,12 +856,14 @@ Psi_t (auto const& delta, auto const& tau) noexcept
     auto
 Psi_tt (auto const& delta, auto const& tau) noexcept
 {
-    return 2 * D * (2 * D * tau * tau - 4 * D * tau + 2 * D - 1) * Psi (delta, tau);
+    return 2 * D * (2 * D * tau * tau - 4 * D * tau + 2 * D - 1)
+        * Psi (delta, tau);
 }
     auto
 Psi_ttt (auto const& delta, auto const& tau) noexcept
 {
-    return 4 * pow (D, 2) * (3 * (tau - 1) - 2 * D * pow (tau - 1, 3)) * Psi (delta, tau);
+    return 4 * pow (D, 2) * (3 * (tau - 1) - 2 * D * pow (tau - 1, 3))
+        * Psi (delta, tau);
 }
     auto
 Psi_dd (auto const& delta, auto const& tau) noexcept
@@ -876,7 +920,8 @@ Delta_b_d (auto const& delta, auto const& tau) noexcept
 Delta_b_dd (auto const& delta, auto const& tau) noexcept
 {
     return 
-          b * (b - 1) * pow (Delta (delta, tau), b - 2) * pow (Delta_d (delta, tau), 2)
+          b * (b - 1) * pow (Delta (delta, tau), b - 2)
+        * pow (Delta_d (delta, tau), 2)
         + b * pow (Delta (delta, tau), b - 1) * Delta_dd (delta, tau)
     ;
 }
@@ -884,8 +929,10 @@ Delta_b_dd (auto const& delta, auto const& tau) noexcept
 Delta_b_ddd (auto const& delta, auto const& tau) noexcept
 {
     return
-          b * (b - 1) * (b - 2) * pow (Delta (delta, tau), b - 3) * pow (Delta_d (delta, tau), 3)
-        + 3 * b * (b - 1) * pow (Delta (delta, tau), b - 2) * Delta_d (delta, tau) * Delta_dd (delta, tau)
+          b * (b - 1) * (b - 2) * pow (Delta (delta, tau), b - 3)
+        * pow (Delta_d (delta, tau), 3)
+        + 3 * b * (b - 1) * pow (Delta (delta, tau), b - 2)
+          * Delta_d (delta, tau) * Delta_dd (delta, tau)
         + b * pow (Delta (delta, tau), b - 1) * Delta_ddd (delta, tau)
     ;
 }
@@ -898,7 +945,8 @@ Delta_b_t (auto const& delta, auto const& tau) noexcept
 Delta_b_tt (auto const& delta, auto const& tau) noexcept
 {
     return 
-          b * (b - 1) * pow (Delta (delta, tau), b - 2) * pow (Delta_t (delta, tau), 2)
+          b * (b - 1) * pow (Delta (delta, tau), b - 2)
+        * pow (Delta_t (delta, tau), 2)
         + b * pow (Delta (delta, tau), b - 1) * Delta_tt (delta, tau)
     ;
 }
@@ -906,15 +954,18 @@ Delta_b_tt (auto const& delta, auto const& tau) noexcept
 Delta_b_ttt (auto const& delta, auto const& tau) noexcept
 {
     return
-          b * (b - 1) * (b - 2) * pow (Delta (delta, tau), b - 3) * pow (Delta_t (delta, tau), 3)
-        + 3 * b * (b - 1) * pow (Delta (delta, tau), b - 2) * Delta_t (delta, tau) * Delta_tt (delta, tau)
+          b * (b - 1) * (b - 2) * pow (Delta (delta, tau), b - 3)
+        * pow (Delta_t (delta, tau), 3)
+        + 3 * b * (b - 1) * pow (Delta (delta, tau), b - 2)
+          * Delta_t (delta, tau) * Delta_tt (delta, tau)
     ;
 }
     auto
 Delta_b_dt (auto const& delta, auto const& tau) noexcept
 {
     return 
-          b * (b - 1) * pow (Delta (delta, tau), b - 2) * Delta_d (delta, tau) * Delta_t (delta, tau)
+          b * (b - 1) * pow (Delta (delta, tau), b - 2) * Delta_d (delta, tau)
+        * Delta_t (delta, tau)
         + b * pow (Delta (delta, tau), b - 1) * Delta_dt (delta, tau)
     ;
 }
@@ -922,9 +973,12 @@ Delta_b_dt (auto const& delta, auto const& tau) noexcept
 Delta_b_ddt (auto const& delta, auto const& tau) noexcept
 {
     return
-          b * (b - 1) * (b - 2) * pow (Delta (delta, tau), b - 3) * pow (Delta_d (delta, tau), 2) * Delta_t (delta, tau)
-        + 2 * b * (b - 1) * pow (Delta (delta, tau), b - 2) * Delta_d (delta, tau) * Delta_dt (delta, tau)
-        + b * (b - 1) * pow (Delta (delta, tau), b - 2) * Delta_dd (delta, tau) * Delta_t (delta, tau)
+          b * (b - 1) * (b - 2) * pow (Delta (delta, tau), b - 3)
+        * pow (Delta_d (delta, tau), 2) * Delta_t (delta, tau)
+        + 2 * b * (b - 1) * pow (Delta (delta, tau), b - 2)
+          * Delta_d (delta, tau) * Delta_dt (delta, tau)
+        + b * (b - 1) * pow (Delta (delta, tau), b - 2) * Delta_dd (delta, tau)
+          * Delta_t (delta, tau)
         + b * pow (Delta (delta, tau), b - 1) * Delta_ddt (delta, tau)
     ;
 }
@@ -932,9 +986,12 @@ Delta_b_ddt (auto const& delta, auto const& tau) noexcept
 Delta_b_dtt (auto const& delta, auto const& tau) noexcept
 {
     return
-          b * (b - 1) * (b - 2) * pow (Delta (delta, tau), b - 3) * Delta_d (delta, tau) * pow (Delta_t (delta, tau), 2)
-        + 2 * b * (b - 1) * pow (Delta (delta, tau), b - 2) * Delta_t (delta, tau) * Delta_dt (delta, tau)
-        + b * (b - 1) * pow (Delta (delta, tau), b - 2) * Delta_d (delta, tau) * Delta_tt (delta, tau)
+          b * (b - 1) * (b - 2) * pow (Delta (delta, tau), b - 3)
+        * Delta_d (delta, tau) * pow (Delta_t (delta, tau), 2)
+        + 2 * b * (b - 1) * pow (Delta (delta, tau), b - 2)
+          * Delta_t (delta, tau) * Delta_dt (delta, tau)
+        + b * (b - 1) * pow (Delta (delta, tau), b - 2) * Delta_d (delta, tau)
+          * Delta_tt (delta, tau)
     ;
 }
     auto
@@ -1212,7 +1269,10 @@ phi_r_dtt (auto const& delta, auto const& tau) noexcept
 
 // These are for the derivatives of the density
     auto
-d_density_d_temperature_at_pressure_numerator (const auto& delta, const auto& tau) noexcept
+d_density_d_temperature_at_pressure_numerator (
+      const auto& delta
+    , const auto& tau
+) noexcept
 {
     return 
           1 
@@ -1221,7 +1281,10 @@ d_density_d_temperature_at_pressure_numerator (const auto& delta, const auto& ta
     ;
 }
     auto
-d_density_d_temperature_at_pressure_denominator (const auto& delta, const auto& tau) noexcept
+d_density_d_temperature_at_pressure_denominator (
+      const auto& delta
+    , const auto& tau
+) noexcept
 {
     return 
           1 
@@ -1231,7 +1294,10 @@ d_density_d_temperature_at_pressure_denominator (const auto& delta, const auto& 
 }
 
     auto
-d_density_d_temperature_at_pressure_numerator_d_tau (const auto& delta, const auto& tau) noexcept
+d_density_d_temperature_at_pressure_numerator_d_tau (
+      const auto& delta
+    , const auto& tau
+) noexcept
 {
     return
           delta * phi_r_dt (delta, tau)
@@ -1240,7 +1306,10 @@ d_density_d_temperature_at_pressure_numerator_d_tau (const auto& delta, const au
     ;
 }
     auto
-d_density_d_temperature_at_pressure_denominator_d_tau (const auto& delta, const auto& tau) noexcept
+d_density_d_temperature_at_pressure_denominator_d_tau (
+      const auto& delta
+    , const auto& tau
+) noexcept
 {
     return
           2 * delta * phi_r_dt (delta, tau)
@@ -1248,7 +1317,10 @@ d_density_d_temperature_at_pressure_denominator_d_tau (const auto& delta, const 
     ;
 }
     auto
-d_density_d_temperature_at_pressure_numerator_d_delta (const auto& delta, const auto& tau) noexcept
+d_density_d_temperature_at_pressure_numerator_d_delta (
+      const auto& delta
+    , const auto& tau
+) noexcept
 {
     return
           phi_r_d (delta, tau) 
@@ -1258,7 +1330,10 @@ d_density_d_temperature_at_pressure_numerator_d_delta (const auto& delta, const 
     ;
 }
     auto
-d_density_d_temperature_at_pressure_denominator_d_delta (const auto& delta, const auto& tau) noexcept
+d_density_d_temperature_at_pressure_denominator_d_delta (
+      const auto& delta
+    , const auto& tau
+) noexcept
 {
     return
           2 * phi_r_d (delta, tau) 
@@ -1270,11 +1345,11 @@ d_density_d_temperature_at_pressure_denominator_d_delta (const auto& delta, cons
 
 } // }}} namespace detail
 
-#define ISTO_IAPWS_R6_GENERATE_FUNCTIONS(NAME, FORMULA)  \
+#define CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS(NAME, FORMULA)  \
     auto                                                 \
 NAME##_dt (                                              \
-      auto const& density                              \
-    , auto const& temperature                          \
+      auto const& density                                \
+    , auto const& temperature                            \
 ) noexcept                                               \
 {                                                        \
         auto                                             \
@@ -1285,41 +1360,223 @@ NAME##_dt (                                              \
 }                                                        \
     auto                                                 \
 NAME##_td (                                              \
-      auto const& temperature                          \
-    , auto const& density                              \
+      auto const& temperature                            \
+    , auto const& density                                \
 ) noexcept                                               \
 {                                                        \
     return NAME##_dt (density, temperature);             \
 }
-ISTO_IAPWS_R6_GENERATE_FUNCTIONS(pressure, (1. + delta * detail::phi_r_d (delta, tau)) * density * massic_gas_constant * temperature)
-ISTO_IAPWS_R6_GENERATE_FUNCTIONS(massic_internal_energy, (tau * (detail::phi_0_t (delta, tau) + detail::phi_r_t (delta, tau))) * massic_gas_constant * temperature)
-ISTO_IAPWS_R6_GENERATE_FUNCTIONS(massic_entropy, (tau * (detail::phi_0_t (delta, tau) + detail::phi_r_t (delta, tau)) - detail::phi_0 (delta, tau) - detail::phi_r (delta, tau)) * massic_gas_constant)
-ISTO_IAPWS_R6_GENERATE_FUNCTIONS(massic_enthalpy, (1. + tau * (detail::phi_0_t (delta, tau) + detail::phi_r_t (delta, tau)) + delta * detail::phi_r_d (delta, tau)) * massic_gas_constant * temperature)
-ISTO_IAPWS_R6_GENERATE_FUNCTIONS(massic_isochoric_heat_capacity, (-tau * tau * (detail::phi_0_tt (delta, tau) + detail::phi_r_tt (delta, tau))) * massic_gas_constant)
-ISTO_IAPWS_R6_GENERATE_FUNCTIONS(massic_isobaric_heat_capacity,  (-tau * tau * (detail::phi_0_tt (delta, tau) + detail::phi_r_tt (delta, tau)) + pow (1. + delta * detail::phi_r_d (delta, tau) - delta * tau * detail::phi_r_dt (delta, tau), 2) / (1. + 2. * delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau))) * massic_gas_constant)
-ISTO_IAPWS_R6_GENERATE_FUNCTIONS(massic_gibbs_free_energy, (1. + detail::phi_0 (delta, tau) + detail::phi_r (delta, tau) + delta * detail::phi_r_d (delta, tau)) * massic_gas_constant * temperature)
-ISTO_IAPWS_R6_GENERATE_FUNCTIONS(massic_helmholtz_free_energy, (detail::phi_0 (delta, tau) + detail::phi_r (delta, tau)) * massic_gas_constant * temperature)
-ISTO_IAPWS_R6_GENERATE_FUNCTIONS(speed_of_sound, (pow ((1 + 2. * delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau) - pow (1. + delta * detail::phi_r_d (delta, tau) - delta * tau * detail::phi_r_dt (delta, tau), 2) / (tau * tau * (detail::phi_0_tt (delta, tau) + detail::phi_r_tt (delta, tau)))) * massic_gas_constant * temperature, 0.5)))
+CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS (
+      pressure
+    , (1. + delta * detail::phi_r_d (delta, tau)) * density
+      * massic_gas_constant * temperature
+)
+CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS (
+      massic_internal_energy
+    , tau * (detail::phi_0_t (delta, tau) + detail::phi_r_t (delta, tau))
+      * massic_gas_constant * temperature
+)
+CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS (
+      massic_entropy
+    , (
+            tau * (detail::phi_0_t (delta, tau) + detail::phi_r_t (delta, tau))
+          - detail::phi_0 (delta, tau)
+          - detail::phi_r (delta, tau)
+      ) * massic_gas_constant
+)
+CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS (
+      massic_enthalpy
+    , (
+            1.
+          + tau * (detail::phi_0_t (delta, tau) + detail::phi_r_t (delta, tau))
+          + delta * detail::phi_r_d (delta, tau)
+      ) * massic_gas_constant * temperature
+)
+CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS (
+      massic_isochoric_heat_capacity
+    , -tau * tau
+      * (detail::phi_0_tt (delta, tau) + detail::phi_r_tt (delta, tau))
+      * massic_gas_constant
+)
+CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS (
+      massic_isobaric_heat_capacity
+    , (
+            -tau * tau
+            * (detail::phi_0_tt (delta, tau) + detail::phi_r_tt (delta, tau))
+          + pow (
+                  1.
+                + delta * detail::phi_r_d (delta, tau)
+                - delta * tau * detail::phi_r_dt (delta, tau)
+                , 2
+            )
+            / (
+                  1.
+                + 2. * delta * detail::phi_r_d (delta, tau)
+                + delta * delta * detail::phi_r_dd (delta, tau)
+            )
+      ) * massic_gas_constant
+)
+CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS (
+      massic_gibbs_free_energy
+    , (
+            1.
+          + detail::phi_0 (delta, tau)
+          + detail::phi_r (delta, tau)
+          + delta * detail::phi_r_d (delta, tau)
+      ) * massic_gas_constant * temperature
+)
+CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS (
+      massic_helmholtz_free_energy
+    , (detail::phi_0 (delta, tau) + detail::phi_r (delta, tau))
+      * massic_gas_constant * temperature
+)
+CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS (
+      speed_of_sound
+    , pow (
+            (
+                  1
+                + 2. * delta * detail::phi_r_d (delta, tau)
+                + delta * delta * detail::phi_r_dd (delta, tau)
+                - pow (
+                        1.
+                      + delta * detail::phi_r_d (delta, tau)
+                      - delta * tau * detail::phi_r_dt (delta, tau)
+                      , 2
+                  )
+                  / (
+                        tau * tau
+                      * (
+                              detail::phi_0_tt (delta, tau)
+                            + detail::phi_r_tt (delta, tau)
+                        )
+                  )
+            ) * massic_gas_constant * temperature
+          , 0.5
+      )
+)
 // AN3, tested against R7
 // beta_p
-ISTO_IAPWS_R6_GENERATE_FUNCTIONS(isothermal_stress_coefficient, (1. + ((delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau)) / (1. + delta * detail::phi_r_d (delta, tau)))) * density)
+CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS (
+      isothermal_stress_coefficient
+    , (
+            1.
+          + (
+                  delta * detail::phi_r_d (delta, tau)
+                + delta * delta * detail::phi_r_dd (delta, tau)
+            ) / (1. + delta * detail::phi_r_d (delta, tau))
+      ) * density
+)
 // alpha_p
-ISTO_IAPWS_R6_GENERATE_FUNCTIONS(relative_pressure_coefficient, (1. - ((delta * tau * detail::phi_r_dt (delta, tau)) / (1. + delta * detail::phi_r_d (delta, tau)))) / temperature)
+CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS (
+      relative_pressure_coefficient
+    , (
+            1.
+          - delta * tau * detail::phi_r_dt (delta, tau)
+            / (1. + delta * detail::phi_r_d (delta, tau))
+      ) / temperature
+)
 // alpha_v
-ISTO_IAPWS_R6_GENERATE_FUNCTIONS(isobaric_cubic_expansion_coefficient, ((1. + delta * detail::phi_r_d (delta, tau) - delta * tau * detail::phi_r_dt (delta, tau)) / (1. + 2 * delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau))) / temperature)
+CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS (
+      isobaric_cubic_expansion_coefficient
+    , (
+            1.
+          + delta * detail::phi_r_d (delta, tau)
+          - delta * tau * detail::phi_r_dt (delta, tau)
+      )
+      / (
+            1.
+          + 2 * delta * detail::phi_r_d (delta, tau)
+          + delta * delta * detail::phi_r_dd (delta, tau)
+      ) / temperature
+)
 // kappa_t
-ISTO_IAPWS_R6_GENERATE_FUNCTIONS(isothermal_compressibility, (1. / (1. + 2. * delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau))) / density / massic_gas_constant / temperature)
+CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS (
+      isothermal_compressibility
+    , 1.
+      / (
+            1.
+          + 2. * delta * detail::phi_r_d (delta, tau)
+          + delta * delta * detail::phi_r_dd (delta, tau)
+      ) / density / massic_gas_constant / temperature
+)
 // Table 3 of R6-95(2018): the Joule-Thomson coefficient (dT/dp)_h, the
 // isothermal throttling coefficient (dh/dp)_T, the isentropic
 // temperature-pressure coefficient (dT/dp)_s.
-ISTO_IAPWS_R6_GENERATE_FUNCTIONS(joule_thomson_coefficient, (- (delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau) + delta * tau * detail::phi_r_dt (delta, tau)) / (pow (1. + delta * detail::phi_r_d (delta, tau) - delta * tau * detail::phi_r_dt (delta, tau), 2) - tau * tau * (detail::phi_0_tt (delta, tau) + detail::phi_r_tt (delta, tau)) * (1. + 2. * delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau)))) / density / massic_gas_constant)
-ISTO_IAPWS_R6_GENERATE_FUNCTIONS(isothermal_throttling_coefficient, (1. - (1. + delta * detail::phi_r_d (delta, tau) - delta * tau * detail::phi_r_dt (delta, tau)) / (1. + 2. * delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau))) / density)
-ISTO_IAPWS_R6_GENERATE_FUNCTIONS(isentropic_temperature_pressure_coefficient, ((1. + delta * detail::phi_r_d (delta, tau) - delta * tau * detail::phi_r_dt (delta, tau)) / (pow (1. + delta * detail::phi_r_d (delta, tau) - delta * tau * detail::phi_r_dt (delta, tau), 2) - tau * tau * (detail::phi_0_tt (delta, tau) + detail::phi_r_tt (delta, tau)) * (1. + 2. * delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau)))) / density / massic_gas_constant)
+CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS (
+      joule_thomson_coefficient
+    , -(
+            delta * detail::phi_r_d (delta, tau)
+          + delta * delta * detail::phi_r_dd (delta, tau)
+          + delta * tau * detail::phi_r_dt (delta, tau)
+      )
+      / (
+            pow (
+                  1.
+                + delta * detail::phi_r_d (delta, tau)
+                - delta * tau * detail::phi_r_dt (delta, tau)
+                , 2
+            )
+          - tau * tau
+            * (detail::phi_0_tt (delta, tau) + detail::phi_r_tt (delta, tau))
+            * (
+                  1.
+                + 2. * delta * detail::phi_r_d (delta, tau)
+                + delta * delta * detail::phi_r_dd (delta, tau)
+            )
+      ) / density / massic_gas_constant
+)
+CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS (
+      isothermal_throttling_coefficient
+    , (
+            1.
+          - (
+                  1.
+                + delta * detail::phi_r_d (delta, tau)
+                - delta * tau * detail::phi_r_dt (delta, tau)
+            )
+            / (
+                  1.
+                + 2. * delta * detail::phi_r_d (delta, tau)
+                + delta * delta * detail::phi_r_dd (delta, tau)
+            )
+      ) / density
+)
+CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS (
+      isentropic_temperature_pressure_coefficient
+    , (
+            1.
+          + delta * detail::phi_r_d (delta, tau)
+          - delta * tau * detail::phi_r_dt (delta, tau)
+      )
+      / (
+            pow (
+                  1.
+                + delta * detail::phi_r_d (delta, tau)
+                - delta * tau * detail::phi_r_dt (delta, tau)
+                , 2
+            )
+          - tau * tau
+            * (detail::phi_0_tt (delta, tau) + detail::phi_r_tt (delta, tau))
+            * (
+                  1.
+                + 2. * delta * detail::phi_r_d (delta, tau)
+                + delta * delta * detail::phi_r_dd (delta, tau)
+            )
+      ) / density / massic_gas_constant
+)
 
-// Derivatives needed for the Born functions (derivatives of the dielectric constant)
-ISTO_IAPWS_R6_GENERATE_FUNCTIONS(d_pressure_d_density_at_temperature, (1 + 2 * delta * detail::phi_r_d (delta, tau) + delta * delta * detail::phi_r_dd (delta, tau)) * massic_gas_constant * temperature)
+// Derivatives needed for the Born functions (derivatives of the dielectric
+// constant)
+CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS (
+      d_pressure_d_density_at_temperature
+    , (
+            1
+          + 2 * delta * detail::phi_r_d (delta, tau)
+          + delta * delta * detail::phi_r_dd (delta, tau)
+      ) * massic_gas_constant * temperature
+)
 
-#undef ISTO_IAPWS_R6_GENERATE_FUNCTIONS
+#undef CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS
 
 // kappa_s = (d rho/dp)_s / rho = 1 / (rho w^2)
     auto
@@ -1340,7 +1597,10 @@ isentropic_compressibility_td (
 }
 
     auto
-d_density_d_temperature_at_pressure_dt (auto const& density, auto const& temperature) noexcept
+d_density_d_temperature_at_pressure_dt (
+      auto const& density
+    , auto const& temperature
+) noexcept
 {
         const auto
     delta = density / critical_density;
@@ -1353,12 +1613,18 @@ d_density_d_temperature_at_pressure_dt (auto const& density, auto const& tempera
     return - density / temperature * N / D;
 }
     auto
-d_density_d_temperature_at_pressure_td (auto const& temperature, auto const& density) noexcept
+d_density_d_temperature_at_pressure_td (
+      auto const& temperature
+    , auto const& density
+) noexcept
 {
     return d_density_d_temperature_at_pressure_dt (density, temperature);
 }
     auto
-d2_density_d_temperature2_at_pressure_dt (auto const& density, auto const& temperature) noexcept
+d2_density_d_temperature2_at_pressure_dt (
+      auto const& density
+    , auto const& temperature
+) noexcept
 {
         const auto
     delta = density / critical_density;
@@ -1391,12 +1657,18 @@ d2_density_d_temperature2_at_pressure_dt (auto const& density, auto const& tempe
     );
 }
     auto
-d2_density_d_temperature2_at_pressure_td (auto const& temperature, auto const& density) noexcept
+d2_density_d_temperature2_at_pressure_td (
+      auto const& temperature
+    , auto const& density
+) noexcept
 {
     return d2_density_d_temperature2_at_pressure_dt (density, temperature);
 }
     auto
-d_density_d_temperature_at_pressure_d_temperature_at_density_dt (auto const& density, auto const& temperature) noexcept
+d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
+      auto const& density
+    , auto const& temperature
+) noexcept
 {
         const auto
     delta = density / critical_density;
@@ -1407,9 +1679,15 @@ d_density_d_temperature_at_pressure_d_temperature_at_density_dt (auto const& den
         const auto
     D = detail::d_density_d_temperature_at_pressure_denominator (delta, tau);
         const auto
-    NT = - detail::d_density_d_temperature_at_pressure_numerator_d_tau (delta, tau) * tau / temperature;
+    NT = - detail::d_density_d_temperature_at_pressure_numerator_d_tau (
+          delta
+        , tau
+    ) * tau / temperature;
         const auto
-    DT = - detail::d_density_d_temperature_at_pressure_denominator_d_tau (delta, tau) * tau / temperature;
+    DT = - detail::d_density_d_temperature_at_pressure_denominator_d_tau (
+          delta
+        , tau
+    ) * tau / temperature;
 
     return 
           density 
@@ -1424,13 +1702,22 @@ d_density_d_temperature_at_pressure_d_temperature_at_density_dt (auto const& den
     ;
 }
     auto
-d_density_d_temperature_at_pressure_d_temperature_at_density_td (auto const& temperature, auto const& density) noexcept
+d_density_d_temperature_at_pressure_d_temperature_at_density_td (
+      auto const& temperature
+    , auto const& density
+) noexcept
 {
-    return d_density_d_temperature_at_pressure_d_temperature_at_density_dt (density, temperature);
+    return d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
+          density
+        , temperature
+    );
 }
 
     auto
-d_density_d_temperature_at_pressure_d_density_at_temperature_dt (auto const& density, auto const& temperature) noexcept
+d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
+      auto const& density
+    , auto const& temperature
+) noexcept
 {
         const auto
     delta = density / critical_density;
@@ -1441,9 +1728,15 @@ d_density_d_temperature_at_pressure_d_density_at_temperature_dt (auto const& den
         const auto
     D = detail::d_density_d_temperature_at_pressure_denominator (delta, tau);
         const auto
-    ND = detail::d_density_d_temperature_at_pressure_numerator_d_delta (delta, tau) / critical_density;
+    ND = detail::d_density_d_temperature_at_pressure_numerator_d_delta (
+          delta
+        , tau
+    ) / critical_density;
         const auto
-    DD = detail::d_density_d_temperature_at_pressure_denominator_d_delta (delta, tau) / critical_density;
+    DD = detail::d_density_d_temperature_at_pressure_denominator_d_delta (
+          delta
+        , tau
+    ) / critical_density;
     // return - density / temperature * N / D;
     return 
         (
@@ -1453,11 +1746,15 @@ d_density_d_temperature_at_pressure_d_density_at_temperature_dt (auto const& den
     ;
 }
     auto
-d_density_d_temperature_at_pressure_d_density_at_temperature_td (auto const& temperature, auto const& density) noexcept
-
+d_density_d_temperature_at_pressure_d_density_at_temperature_td (
+      auto const& temperature
+    , auto const& density
+) noexcept
 {
-    return d_density_d_temperature_at_pressure_d_density_at_temperature_dt (density, temperature);
-
+    return d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
+          density
+        , temperature
+    );
 }
 
 

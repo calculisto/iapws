@@ -17,9 +17,9 @@ initial_density_pt (
     , auto const& temperature
 ){
     return (
-            pressure > 100e6 
+            pressure > 100e6
         || (
-               temperature > 1073.15 
+               temperature > 1073.15
             && pressure > 50e6
         ))
     ? 1000.
@@ -41,15 +41,19 @@ density_pt (
     tau = critical_temperature / temperature;
     return root_finding::newton (
           [=](auto density)
-          { 
-            return r6::pressure_dt (density, temperature) - pressure; 
+          {
+            return r6::pressure_dt (density, temperature) - pressure;
           }
         , [=](auto density)
           {
                 using namespace detail;
                 auto
             delta = density / critical_density;
-            return (1 + 2 * delta * phi_r_d (delta, tau) + delta * delta * phi_r_dd (delta, tau)) * massic_gas_constant * temperature;
+            return (
+                  1
+                + 2 * delta * phi_r_d (delta, tau)
+                + delta * delta * phi_r_dd (delta, tau)
+            ) * massic_gas_constant * temperature;
           }
         , initial_guess
         , {}
@@ -63,14 +67,24 @@ density_pt (
     , auto const& temperature
     , info_t <InfoTag> info
 ){
-    return density_pt (pressure, temperature, initial_density_pt (pressure, temperature), info);
+    return density_pt (
+          pressure
+        , temperature
+        , initial_density_pt (pressure, temperature)
+        , info
+    );
 }
     auto
 density_pt (
       auto const& pressure
     , auto const& temperature
 ){
-    return density_pt (pressure, temperature, initial_density_pt (pressure, temperature), info::none);
+    return density_pt (
+          pressure
+        , temperature
+        , initial_density_pt (pressure, temperature)
+        , info::none
+    );
 }
     template <info_tag_t InfoTag = info::tag::none>
     auto
@@ -99,7 +113,7 @@ density_tp (
     return density_pt (pressure, temperature, info::none);
 }
 
-#define ISTO_IAPWS_R6_INVERSE_GEN(NAME)                                      \
+#define CALCULISTO_IAPWS_R6_INVERSE_GEN(NAME)                                \
     template <info_tag_t InfoTag = info::tag::none>                          \
     auto                                                                     \
 NAME##_pt (                                                                  \
@@ -188,26 +202,26 @@ NAME##_tp (                                                                  \
         , temperature                                                        \
         , info::none                                                         \
     );                                                                       \
-}                                                                                      
+}
 
-ISTO_IAPWS_R6_INVERSE_GEN(massic_internal_energy)
-ISTO_IAPWS_R6_INVERSE_GEN(massic_entropy)
-ISTO_IAPWS_R6_INVERSE_GEN(massic_enthalpy)
-ISTO_IAPWS_R6_INVERSE_GEN(massic_isochoric_heat_capacity)
-ISTO_IAPWS_R6_INVERSE_GEN(massic_isobaric_heat_capacity)
-ISTO_IAPWS_R6_INVERSE_GEN(massic_gibbs_free_energy)
-ISTO_IAPWS_R6_INVERSE_GEN(massic_helmholtz_free_energy)
-ISTO_IAPWS_R6_INVERSE_GEN(speed_of_sound)
-ISTO_IAPWS_R6_INVERSE_GEN(isothermal_stress_coefficient)
-ISTO_IAPWS_R6_INVERSE_GEN(relative_pressure_coefficient)
-ISTO_IAPWS_R6_INVERSE_GEN(isobaric_cubic_expansion_coefficient)
-ISTO_IAPWS_R6_INVERSE_GEN(isothermal_compressibility)
-ISTO_IAPWS_R6_INVERSE_GEN(joule_thomson_coefficient)
-ISTO_IAPWS_R6_INVERSE_GEN(isothermal_throttling_coefficient)
-ISTO_IAPWS_R6_INVERSE_GEN(isentropic_temperature_pressure_coefficient)
-ISTO_IAPWS_R6_INVERSE_GEN(isentropic_compressibility)
-ISTO_IAPWS_R6_INVERSE_GEN(d_pressure_d_density_at_temperature)
-#undef ISTO_IAPWS_R6_INVERSE_GEN
+CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_internal_energy)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_entropy)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_enthalpy)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_isochoric_heat_capacity)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_isobaric_heat_capacity)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_gibbs_free_energy)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_helmholtz_free_energy)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(speed_of_sound)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(isothermal_stress_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(relative_pressure_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(isobaric_cubic_expansion_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(isothermal_compressibility)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(joule_thomson_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(isothermal_throttling_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(isentropic_temperature_pressure_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(isentropic_compressibility)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(d_pressure_d_density_at_temperature)
+#undef CALCULISTO_IAPWS_R6_INVERSE_GEN
 
 // Saturation line
     namespace
@@ -228,9 +242,9 @@ detail
         pi = x[2];
         r[0] = delta_p + pow (delta_p,  2) * phi_r_d (delta_p,  tau) - pi;
         r[1] = delta_pp + pow (delta_pp, 2) * phi_r_d (delta_pp, tau) - pi;
-        r[2] = 
-              phi_r (delta_p, tau) 
-            - phi_r (delta_pp, tau) 
+        r[2] =
+              phi_r (delta_p, tau)
+            - phi_r (delta_pp, tau)
             - pi * (1 / delta_pp - 1 / delta_p)
             + log (delta_p)
             - log (delta_pp)
@@ -250,14 +264,26 @@ detail
         delta_pp = x[1];
             const auto&
         pi = x[2];
-        r[0][0] =  1 + 2 * delta_p * phi_r_d (delta_p, tau) + pow (delta_p, 2) * phi_r_dd (delta_p, tau);
+        r[0][0] =
+              1
+            + 2 * delta_p * phi_r_d (delta_p, tau)
+            + pow (delta_p, 2) * phi_r_dd (delta_p, tau)
+        ;
         r[0][1] =  0;
         r[0][2] = -1;
         r[1][0] =  0;
-        r[1][1] =  1 + 2 * delta_pp * phi_r_d (delta_pp, tau) + pow (delta_pp, 2) * phi_r_dd (delta_pp, tau);
+        r[1][1] =
+              1
+            + 2 * delta_pp * phi_r_d (delta_pp, tau)
+            + pow (delta_pp, 2) * phi_r_dd (delta_pp, tau)
+        ;
         r[1][2] = -1;
         r[2][0] =  phi_r_d (delta_p, tau) - pi / pow (delta_p, 2) + 1 / delta_p;
-        r[2][1] = -phi_r_d (delta_pp, tau) + pi / pow (delta_pp, 2) - 1 / delta_pp;
+        r[2][1] =
+            - phi_r_d (delta_pp, tau)
+            + pi / pow (delta_pp, 2)
+            - 1 / delta_pp
+        ;
         r[2][2] =  1 / delta_p - 1 / delta_pp;
         return r;
     }
@@ -352,7 +378,12 @@ saturation_pressure_t (
         const auto
     delta_pp_0 = density_gas_initial_guess / critical_density;
         const auto
-    pi_0 = pressure_initial_guess / massic_gas_constant / temperature / critical_density;
+    pi_0 =
+          pressure_initial_guess
+        / massic_gas_constant
+        / temperature
+        / critical_density
+    ;
         const auto
     x_0 = std::array <T, 3> {
           delta_p_0
@@ -605,15 +636,19 @@ temperature_pd (
     delta = density / critical_density;
     return root_finding::newton (
           [=](auto temperature)
-          { 
-            return r6::pressure_dt (density, temperature) - pressure; 
+          {
+            return r6::pressure_dt (density, temperature) - pressure;
           }
         , [=](auto temperature)
           {
                 using namespace detail;
                 auto
             tau = critical_temperature / temperature;
-            return -tau * density * massic_gas_constant * (-1 / tau - delta / tau * phi_r_d (delta, tau) + delta * phi_r_dt (delta, tau));
+            return -tau * density * massic_gas_constant * (
+                - 1 / tau
+                - delta / tau * phi_r_d (delta, tau)
+                + delta * phi_r_dt (delta, tau)
+            );
           }
         , initial_guess
         , {}
@@ -627,14 +662,24 @@ temperature_pd (
     , auto const& density
     , info_t <InfoTag> info
 ){
-    return temperature_pd (pressure, density, initial_temperature_pd (pressure, density), info);
+    return temperature_pd (
+          pressure
+        , density
+        , initial_temperature_pd (pressure, density)
+        , info
+    );
 }
     auto
 temperature_pd (
       auto const& pressure
     , auto const& density
 ){
-    return temperature_pd (pressure, density, initial_temperature_pd (pressure, density), info::none);
+    return temperature_pd (
+          pressure
+        , density
+        , initial_temperature_pd (pressure, density)
+        , info::none
+    );
 }
     template <info_tag_t InfoTag = info::tag::none>
     auto
@@ -663,7 +708,7 @@ temperature_dp (
     return temperature_pd (pressure, density, info::none);
 }
 
-#define ISTO_IAPWS_R6_INVERSE_GEN(NAME)                                      \
+#define CALCULISTO_IAPWS_R6_INVERSE_GEN(NAME)                                \
     template <info_tag_t InfoTag = info::tag::none>                          \
     auto                                                                     \
 NAME##_pd (                                                                  \
@@ -752,26 +797,26 @@ NAME##_dp (                                                                  \
         , density                                                            \
         , info::none                                                         \
     );                                                                       \
-}                                                                                      
+}
 
-ISTO_IAPWS_R6_INVERSE_GEN(massic_internal_energy)
-ISTO_IAPWS_R6_INVERSE_GEN(massic_entropy)
-ISTO_IAPWS_R6_INVERSE_GEN(massic_enthalpy)
-ISTO_IAPWS_R6_INVERSE_GEN(massic_isochoric_heat_capacity)
-ISTO_IAPWS_R6_INVERSE_GEN(massic_isobaric_heat_capacity)
-ISTO_IAPWS_R6_INVERSE_GEN(massic_gibbs_free_energy)
-ISTO_IAPWS_R6_INVERSE_GEN(massic_helmholtz_free_energy)
-ISTO_IAPWS_R6_INVERSE_GEN(speed_of_sound)
-ISTO_IAPWS_R6_INVERSE_GEN(isothermal_stress_coefficient)
-ISTO_IAPWS_R6_INVERSE_GEN(relative_pressure_coefficient)
-ISTO_IAPWS_R6_INVERSE_GEN(isobaric_cubic_expansion_coefficient)
-ISTO_IAPWS_R6_INVERSE_GEN(isothermal_compressibility)
-ISTO_IAPWS_R6_INVERSE_GEN(joule_thomson_coefficient)
-ISTO_IAPWS_R6_INVERSE_GEN(isothermal_throttling_coefficient)
-ISTO_IAPWS_R6_INVERSE_GEN(isentropic_temperature_pressure_coefficient)
-ISTO_IAPWS_R6_INVERSE_GEN(isentropic_compressibility)
-ISTO_IAPWS_R6_INVERSE_GEN(d_pressure_d_density_at_temperature)
-#undef ISTO_IAPWS_R6_INVERSE_GEN
+CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_internal_energy)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_entropy)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_enthalpy)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_isochoric_heat_capacity)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_isobaric_heat_capacity)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_gibbs_free_energy)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_helmholtz_free_energy)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(speed_of_sound)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(isothermal_stress_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(relative_pressure_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(isobaric_cubic_expansion_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(isothermal_compressibility)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(joule_thomson_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(isothermal_throttling_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(isentropic_temperature_pressure_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(isentropic_compressibility)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(d_pressure_d_density_at_temperature)
+#undef CALCULISTO_IAPWS_R6_INVERSE_GEN
 
 } // inline namespace r6_95_2016
 } // namespace calculisto::thermodynamics::iapws::r6_inverse
