@@ -2194,6 +2194,18 @@ n = array_t ///{{{
 }; //}}}
 } // namespace c
 } // namespace p_hs
+// The pressure of subregion 2c, which region_hs compares with the B23
+// boundary.
+    constexpr auto
+pressure_c_hs (auto const& massic_enthalpy, auto const& massic_entropy)
+{
+        using namespace p_hs;
+        auto const
+    eta = massic_enthalpy / (3500e3);
+        auto const
+    sigma = massic_entropy / (5.9e3);
+    return pow (sum (c::n * pow (eta - 0.7, c::I) * pow (sigma - 1.1, c::J)), 4) * (100e6);
+}
     constexpr auto
 pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy)
 {
@@ -2218,11 +2230,7 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy)
         }
         case 3:
         {
-                auto const
-            eta = massic_enthalpy / (3500e3);
-                auto const
-            sigma = massic_entropy / (5.9e3);
-            return pow (sum (c::n * pow (eta - 0.7, c::I) * pow (sigma - 1.1, c::J)), 4) * (100e6);
+            return pressure_c_hs (massic_enthalpy, massic_entropy);
         }
     }
     throw internal_error_e {};
@@ -9117,126 +9125,6 @@ t_b23_hs (auto const& massic_enthalpy, auto const& massic_entropy)
     return sum (n * pow (eta - 0.727, I) * pow (sigma - 0.864, J)) * (900);
 }
 } // namespace detail
-    namespace
-r2
-{
-    constexpr auto
-pressure_c_hs (auto const& massic_enthalpy, auto const& massic_entropy)
-{
-    constexpr auto
-I = array_t ///{{{
-{
-       0.
-    ,  0.
-    ,  0.
-    ,  0.
-    ,  0.
-    ,  0.
-    ,  1.
-    ,  1.
-    ,  1.
-    ,  1.
-    ,  1.
-    ,  2.
-    ,  2.
-    ,  2.
-    ,  2.
-    ,  2.
-    ,  3.
-    ,  3.
-    ,  3.
-    ,  3.
-    ,  3.
-    ,  4.
-    ,  5.
-    ,  5.
-    ,  5.
-    ,  5.
-    ,  6.
-    ,  6.
-    , 10.
-    , 12.
-    , 16.
-}; //}}}
-
-    constexpr auto
-J = array_t ///{{{
-{
-       0.
-    ,  1.
-    ,  2.
-    ,  3.
-    ,  4.
-    ,  8.
-    ,  0.
-    ,  2.
-    ,  5.
-    ,  8.
-    , 14.
-    ,  2.
-    ,  3.
-    ,  7.
-    , 10.
-    , 18.
-    ,  0.
-    ,  5.
-    ,  8.
-    , 16.
-    , 18.
-    , 18.
-    ,  1.
-    ,  4.
-    ,  6.
-    , 14.
-    ,  8.
-    , 18.
-    ,  7.
-    ,  7.
-    , 10.
-}; //}}}
-
-    constexpr auto
-n = array_t ///{{{
-{
-       0.112225607199012
-    , -0.339005953606712e1
-    , -0.320503911730094e2
-    , -0.197597305104900e3
-    , -0.407693861553446e3
-    ,  0.132943775222331e5
-    ,  0.170846839774007e1
-    ,  0.373694198142245e2
-    ,  0.358144365815434e4
-    ,  0.423014446424664e6
-    , -0.751071025760063e9
-    ,  0.523446127607898e2
-    , -0.228351290812417e3
-    , -0.960652417056937e6
-    , -0.807059292526074e8
-    ,  0.162698017225669e13
-    ,  0.772465073604171
-    ,  0.463929973837746e5
-    , -0.137317885134128e8
-    ,  0.170470392630512e13
-    , -0.251104628187308e14
-    ,  0.317748830835520e14
-    ,  0.538685623675312e2
-    , -0.553089094625169e5
-    , -0.102861522421405e7
-    ,  0.204249418756234e13
-    ,  0.273918446626977e9
-    , -0.263963146312685e16
-    , -0.107890854108088e10
-    , -0.296492620980124e11
-    , -0.111754907323424e16
-}; //}}}
-        auto const
-    eta = massic_enthalpy / (3500e3);
-        auto const
-    sigma = massic_entropy / (5.9e3);
-    return pow (sum (n * pow (eta - 0.7, I) * pow (sigma - 1.1, J)), 4) * (100e6);
-}
-} // namespace r2;
 
     constexpr int
 region_hs (auto const& massic_enthalpy, auto const& massic_entropy)
