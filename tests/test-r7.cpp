@@ -1,10 +1,14 @@
 #include <doctest/doctest.h>
+#include "test_tools.hpp"
     using doctest::Approx;
 #include <calculisto/iapws/r7.hpp>
     using namespace calculisto::thermodynamics::iapws::r7;
 #include <calculisto/iapws/detail/data_for_the_tests.hpp>
 
 
+// The check values of the releases (R7-97(2012) and its supplementary
+// releases) are given to 9 or 10 significant digits: the results are checked
+// within half a unit of the last digit, 5e-9 or 5e-10 relative.
 TEST_CASE("r7.hpp")
 {
     SUBCASE("saturation line")
@@ -27,24 +31,24 @@ TEST_CASE("r7.hpp")
     }
     SUBCASE("iapws-r7-region-1")
     {
-        CHECK(r1::massic_volume_pt                 (3. * 1e6, 300.) == Approx { 0.100215168e-2 }.scale (0.100215168e-2));
-        CHECK(r1::massic_volume_pt                 (80.* 1e6, 300.) == Approx { 0.971180894e-3 }.scale (0.971180894e-3));
-        CHECK(r1::massic_volume_pt                 (3. * 1e6, 500.) == Approx { 0.120241800e-2 }.scale (0.120241800e-2));
-        CHECK(r1::massic_enthalpy_pt               (3. * 1e6, 300.) == Approx { 0.115331273e3 * 1e3 }.scale (0.115331273e3 * 1e3));
-        CHECK(r1::massic_enthalpy_pt               (80.* 1e6, 300.) == Approx { 0.184142828e3 * 1e3 }.scale (0.184142828e3 * 1e3));
-        CHECK(r1::massic_enthalpy_pt               (3. * 1e6, 500.) == Approx { 0.975542239e3 * 1e3 }.scale (0.975542239e3 * 1e3));
-        CHECK(r1::massic_internal_energy_pt        (3. * 1e6, 300.) == Approx { 0.112324818e3 * 1e3 }.scale (0.112324818e3 * 1e3));
-        CHECK(r1::massic_internal_energy_pt        (80.* 1e6, 300.) == Approx { 0.106448356e3 * 1e3 }.scale (0.106448356e3 * 1e3));
-        CHECK(r1::massic_internal_energy_pt        (3. * 1e6, 500.) == Approx { 0.971934985e3 * 1e3 }.scale (0.971934985e3 * 1e3));
-        CHECK(r1::massic_entropy_pt                (3. * 1e6, 300.) == Approx { 0.392294792   * 1e3 }.scale (0.392294792   * 1e3));
-        CHECK(r1::massic_entropy_pt                (80.* 1e6, 300.) == Approx { 0.368563852   * 1e3 }.scale (0.368563852   * 1e3));
-        CHECK(r1::massic_entropy_pt                (3. * 1e6, 500.) == Approx { 0.258041912e1 * 1e3 }.scale (0.258041912e1 * 1e3));
-        CHECK(r1::massic_isobaric_heat_capacity_pt (3. * 1e6, 300.) == Approx { 0.417301218e1 * 1e3 }.scale (0.417301218e1 * 1e3));
-        CHECK(r1::massic_isobaric_heat_capacity_pt (80.* 1e6, 300.) == Approx { 0.401008987e1 * 1e3 }.scale (0.401008987e1 * 1e3));
-        CHECK(r1::massic_isobaric_heat_capacity_pt (3. * 1e6, 500.) == Approx { 0.465580682e1 * 1e3 }.scale (0.465580682e1 * 1e3));
-        CHECK(r1::speed_of_sound_pt                (3. * 1e6, 300.) == Approx { 0.150773921e4  }.scale (0.150773921e4 ));
-        CHECK(r1::speed_of_sound_pt                (80.* 1e6, 300.) == Approx { 0.163469054e4  }.scale (0.163469054e4 ));
-        CHECK(r1::speed_of_sound_pt                (3. * 1e6, 500.) == Approx { 0.124071337e4  }.scale (0.124071337e4 ));
+        CHECK(r1::massic_volume_pt                 (3. * 1e6, 300.) == relative_approx (0.100215168e-2, 5e-9));
+        CHECK(r1::massic_volume_pt                 (80.* 1e6, 300.) == relative_approx (0.971180894e-3, 5e-9));
+        CHECK(r1::massic_volume_pt                 (3. * 1e6, 500.) == relative_approx (0.120241800e-2, 5e-9));
+        CHECK(r1::massic_enthalpy_pt               (3. * 1e6, 300.) == relative_approx (0.115331273e3 * 1e3, 5e-9));
+        CHECK(r1::massic_enthalpy_pt               (80.* 1e6, 300.) == relative_approx (0.184142828e3 * 1e3, 5e-9));
+        CHECK(r1::massic_enthalpy_pt               (3. * 1e6, 500.) == relative_approx (0.975542239e3 * 1e3, 5e-9));
+        CHECK(r1::massic_internal_energy_pt        (3. * 1e6, 300.) == relative_approx (0.112324818e3 * 1e3, 5e-9));
+        CHECK(r1::massic_internal_energy_pt        (80.* 1e6, 300.) == relative_approx (0.106448356e3 * 1e3, 5e-9));
+        CHECK(r1::massic_internal_energy_pt        (3. * 1e6, 500.) == relative_approx (0.971934985e3 * 1e3, 5e-9));
+        CHECK(r1::massic_entropy_pt                (3. * 1e6, 300.) == relative_approx (0.392294792   * 1e3, 5e-9));
+        CHECK(r1::massic_entropy_pt                (80.* 1e6, 300.) == relative_approx (0.368563852   * 1e3, 5e-9));
+        CHECK(r1::massic_entropy_pt                (3. * 1e6, 500.) == relative_approx (0.258041912e1 * 1e3, 5e-9));
+        CHECK(r1::massic_isobaric_heat_capacity_pt (3. * 1e6, 300.) == relative_approx (0.417301218e1 * 1e3, 5e-9));
+        CHECK(r1::massic_isobaric_heat_capacity_pt (80.* 1e6, 300.) == relative_approx (0.401008987e1 * 1e3, 5e-9));
+        CHECK(r1::massic_isobaric_heat_capacity_pt (3. * 1e6, 500.) == relative_approx (0.465580682e1 * 1e3, 5e-9));
+        CHECK(r1::speed_of_sound_pt                (3. * 1e6, 300.) == relative_approx (0.150773921e4, 5e-9));
+        CHECK(r1::speed_of_sound_pt                (80.* 1e6, 300.) == relative_approx (0.163469054e4, 5e-9));
+        CHECK(r1::speed_of_sound_pt                (3. * 1e6, 500.) == relative_approx (0.124071337e4, 5e-9));
         CHECK(r1::temperature_ph ( 3e6,  500e3) == Approx { 0.391798509e3 }.scale (0.391798509e3)); 
         CHECK(r1::temperature_ph (80e6,  500e3) == Approx { 0.378108626e3 }.scale (0.378108626e3)); 
         CHECK(r1::temperature_ph (80e6, 1500e3) == Approx { 0.611041229e3 }.scale (0.611041229e3)); 
@@ -58,24 +62,24 @@ TEST_CASE("r7.hpp")
     };
     SUBCASE("iapws-r7-region-2")
     {
-        CHECK(r2::massic_volume_pt                 (0.0035e6, 300.) == Approx { 0.394913866e2        }.scale (0.394913866e2       ));
-        CHECK(r2::massic_volume_pt                 (0.0035e6, 700.) == Approx { 0.923015898e2        }.scale (0.923015898e2       ));
-        CHECK(r2::massic_volume_pt                 (    30e6, 700.) == Approx { 0.542946619e-2       }.scale (0.542946619e-2      ));
-        CHECK(r2::massic_enthalpy_pt               (0.0035e6, 300.) == Approx { 0.254991145e4  * 1e3 }.scale (0.254991145e4  * 1e3));
-        CHECK(r2::massic_enthalpy_pt               (0.0035e6, 700.) == Approx { 0.333568375e4  * 1e3 }.scale (0.333568375e4  * 1e3));
-        CHECK(r2::massic_enthalpy_pt               (    30e6, 700.) == Approx { 0.263149474e4  * 1e3 }.scale (0.263149474e4  * 1e3));
-        CHECK(r2::massic_internal_energy_pt        (0.0035e6, 300.) == Approx { 0.241169160e4  * 1e3 }.scale (0.241169160e4  * 1e3));
-        CHECK(r2::massic_internal_energy_pt        (0.0035e6, 700.) == Approx { 0.301262819e4  * 1e3 }.scale (0.301262819e4  * 1e3));
-        CHECK(r2::massic_internal_energy_pt        (    30e6, 700.) == Approx { 0.246861076e4  * 1e3 }.scale (0.246861076e4  * 1e3));
-        CHECK(r2::massic_entropy_pt                (0.0035e6, 300.) == Approx { 0.852238967e1  * 1e3 }.scale (0.852238967e1  * 1e3));
-        CHECK(r2::massic_entropy_pt                (0.0035e6, 700.) == Approx { 0.101749996e2  * 1e3 }.scale (0.101749996e2  * 1e3));
-        CHECK(r2::massic_entropy_pt                (    30e6, 700.) == Approx { 0.517540298e1  * 1e3 }.scale (0.517540298e1  * 1e3));
-        CHECK(r2::massic_isobaric_heat_capacity_pt (0.0035e6, 300.) == Approx { 0.191300162e1  * 1e3 }.scale (0.191300162e1  * 1e3));
-        CHECK(r2::massic_isobaric_heat_capacity_pt (0.0035e6, 700.) == Approx { 0.208141274e1  * 1e3 }.scale (0.208141274e1  * 1e3));
-        CHECK(r2::massic_isobaric_heat_capacity_pt (    30e6, 700.) == Approx { 0.103505092e2  * 1e3 }.scale (0.103505092e2  * 1e3));
-        CHECK(r2::speed_of_sound_pt                (0.0035e6, 300.) == Approx { 0.427920172e3        }.scale (0.427920172e3       ));
-        CHECK(r2::speed_of_sound_pt                (0.0035e6, 700.) == Approx { 0.644289068e3        }.scale (0.644289068e3       ));
-        CHECK(r2::speed_of_sound_pt                (    30e6, 700.) == Approx { 0.480386523e3        }.scale (0.480386523e3       ));
+        CHECK(r2::massic_volume_pt                 (0.0035e6, 300.) == relative_approx (0.394913866e2, 5e-9));
+        CHECK(r2::massic_volume_pt                 (0.0035e6, 700.) == relative_approx (0.923015898e2, 5e-9));
+        CHECK(r2::massic_volume_pt                 (    30e6, 700.) == relative_approx (0.542946619e-2, 5e-9));
+        CHECK(r2::massic_enthalpy_pt               (0.0035e6, 300.) == relative_approx (0.254991145e4  * 1e3, 5e-9));
+        CHECK(r2::massic_enthalpy_pt               (0.0035e6, 700.) == relative_approx (0.333568375e4  * 1e3, 5e-9));
+        CHECK(r2::massic_enthalpy_pt               (    30e6, 700.) == relative_approx (0.263149474e4  * 1e3, 5e-9));
+        CHECK(r2::massic_internal_energy_pt        (0.0035e6, 300.) == relative_approx (0.241169160e4  * 1e3, 5e-9));
+        CHECK(r2::massic_internal_energy_pt        (0.0035e6, 700.) == relative_approx (0.301262819e4  * 1e3, 5e-9));
+        CHECK(r2::massic_internal_energy_pt        (    30e6, 700.) == relative_approx (0.246861076e4  * 1e3, 5e-9));
+        CHECK(r2::massic_entropy_pt                (0.0035e6, 300.) == relative_approx (0.852238967e1  * 1e3, 5e-9));
+        CHECK(r2::massic_entropy_pt                (0.0035e6, 700.) == relative_approx (0.101749996e2  * 1e3, 5e-9));
+        CHECK(r2::massic_entropy_pt                (    30e6, 700.) == relative_approx (0.517540298e1  * 1e3, 5e-9));
+        CHECK(r2::massic_isobaric_heat_capacity_pt (0.0035e6, 300.) == relative_approx (0.191300162e1  * 1e3, 5e-9));
+        CHECK(r2::massic_isobaric_heat_capacity_pt (0.0035e6, 700.) == relative_approx (0.208141274e1  * 1e3, 5e-9));
+        CHECK(r2::massic_isobaric_heat_capacity_pt (    30e6, 700.) == relative_approx (0.103505092e2  * 1e3, 5e-9));
+        CHECK(r2::speed_of_sound_pt                (0.0035e6, 300.) == relative_approx (0.427920172e3, 5e-9));
+        CHECK(r2::speed_of_sound_pt                (0.0035e6, 700.) == relative_approx (0.644289068e3, 5e-9));
+        CHECK(r2::speed_of_sound_pt                (    30e6, 700.) == relative_approx (0.480386523e3, 5e-9));
 
         CHECK(r2::b2bc_p (0.100000000e9)  == Approx { 0.3516004323e7 }.scale (0.3516004323e7));
         CHECK(r2::b2bc_h (0.3516004323e7) == Approx { 0.100000000e9  }.scale (0.100000000e9 ));
@@ -143,45 +147,45 @@ TEST_CASE("r7.hpp")
     };
     SUBCASE("iapws-r7-region-2-metastable-vapor")
     {
-        CHECK(r2_metastable_vapor::massic_volume_pt                 (1.0e6, 450.) == Approx { 0.192516540         }.scale (0.192516540        ));
-        CHECK(r2_metastable_vapor::massic_volume_pt                 (1.0e6, 440.) == Approx { 0.186212297         }.scale (0.186212297        ));
-        CHECK(r2_metastable_vapor::massic_volume_pt                 (1.5e6, 450.) == Approx { 0.121685206         }.scale (0.121685206        ));
-        CHECK(r2_metastable_vapor::massic_enthalpy_pt               (1.0e6, 450.) == Approx { 0.276881115e4 * 1e3 }.scale (0.276881115e4 * 1e3));
-        CHECK(r2_metastable_vapor::massic_enthalpy_pt               (1.0e6, 440.) == Approx { 0.274015123e4 * 1e3 }.scale (0.274015123e4 * 1e3));
-        CHECK(r2_metastable_vapor::massic_enthalpy_pt               (1.5e6, 450.) == Approx { 0.272134539e4 * 1e3 }.scale (0.272134539e4 * 1e3));
-        CHECK(r2_metastable_vapor::massic_internal_energy_pt        (1.0e6, 450.) == Approx { 0.257629461e4 * 1e3 }.scale (0.257629461e4 * 1e3));
-        CHECK(r2_metastable_vapor::massic_internal_energy_pt        (1.0e6, 440.) == Approx { 0.255393894e4 * 1e3 }.scale (0.255393894e4 * 1e3));
-        CHECK(r2_metastable_vapor::massic_internal_energy_pt        (1.5e6, 450.) == Approx { 0.253881758e4 * 1e3 }.scale (0.253881758e4 * 1e3));
-        CHECK(r2_metastable_vapor::massic_entropy_pt                (1.0e6, 450.) == Approx { 0.656660377e1 * 1e3 }.scale (0.656660377e1 * 1e3));
-        CHECK(r2_metastable_vapor::massic_entropy_pt                (1.0e6, 440.) == Approx { 0.650218759e1 * 1e3 }.scale (0.650218759e1 * 1e3));
-        CHECK(r2_metastable_vapor::massic_entropy_pt                (1.5e6, 450.) == Approx { 0.629170440e1 * 1e3 }.scale (0.629170440e1 * 1e3));
-        CHECK(r2_metastable_vapor::massic_isobaric_heat_capacity_pt (1.0e6, 450.) == Approx { 0.276349265e1 * 1e3 }.scale (0.276349265e1 * 1e3));
-        CHECK(r2_metastable_vapor::massic_isobaric_heat_capacity_pt (1.0e6, 440.) == Approx { 0.298166443e1 * 1e3 }.scale (0.298166443e1 * 1e3));
-        CHECK(r2_metastable_vapor::massic_isobaric_heat_capacity_pt (1.5e6, 450.) == Approx { 0.362795578e1 * 1e3 }.scale (0.362795578e1 * 1e3));
-        CHECK(r2_metastable_vapor::speed_of_sound_pt                (1.0e6, 450.) == Approx { 0.498408101e3       }.scale (0.498408101e3      ));
-        CHECK(r2_metastable_vapor::speed_of_sound_pt                (1.0e6, 440.) == Approx { 0.489363295e3       }.scale (0.489363295e3      ));
-        CHECK(r2_metastable_vapor::speed_of_sound_pt                (1.5e6, 450.) == Approx { 0.481941819e3       }.scale (0.481941819e3      ));
+        CHECK(r2_metastable_vapor::massic_volume_pt                 (1.0e6, 450.) == relative_approx (0.192516540, 5e-9));
+        CHECK(r2_metastable_vapor::massic_volume_pt                 (1.0e6, 440.) == relative_approx (0.186212297, 5e-9));
+        CHECK(r2_metastable_vapor::massic_volume_pt                 (1.5e6, 450.) == relative_approx (0.121685206, 5e-9));
+        CHECK(r2_metastable_vapor::massic_enthalpy_pt               (1.0e6, 450.) == relative_approx (0.276881115e4 * 1e3, 5e-9));
+        CHECK(r2_metastable_vapor::massic_enthalpy_pt               (1.0e6, 440.) == relative_approx (0.274015123e4 * 1e3, 5e-9));
+        CHECK(r2_metastable_vapor::massic_enthalpy_pt               (1.5e6, 450.) == relative_approx (0.272134539e4 * 1e3, 5e-9));
+        CHECK(r2_metastable_vapor::massic_internal_energy_pt        (1.0e6, 450.) == relative_approx (0.257629461e4 * 1e3, 5e-9));
+        CHECK(r2_metastable_vapor::massic_internal_energy_pt        (1.0e6, 440.) == relative_approx (0.255393894e4 * 1e3, 5e-9));
+        CHECK(r2_metastable_vapor::massic_internal_energy_pt        (1.5e6, 450.) == relative_approx (0.253881758e4 * 1e3, 5e-9));
+        CHECK(r2_metastable_vapor::massic_entropy_pt                (1.0e6, 450.) == relative_approx (0.656660377e1 * 1e3, 5e-9));
+        CHECK(r2_metastable_vapor::massic_entropy_pt                (1.0e6, 440.) == relative_approx (0.650218759e1 * 1e3, 5e-9));
+        CHECK(r2_metastable_vapor::massic_entropy_pt                (1.5e6, 450.) == relative_approx (0.629170440e1 * 1e3, 5e-9));
+        CHECK(r2_metastable_vapor::massic_isobaric_heat_capacity_pt (1.0e6, 450.) == relative_approx (0.276349265e1 * 1e3, 5e-9));
+        CHECK(r2_metastable_vapor::massic_isobaric_heat_capacity_pt (1.0e6, 440.) == relative_approx (0.298166443e1 * 1e3, 5e-9));
+        CHECK(r2_metastable_vapor::massic_isobaric_heat_capacity_pt (1.5e6, 450.) == relative_approx (0.362795578e1 * 1e3, 5e-9));
+        CHECK(r2_metastable_vapor::speed_of_sound_pt                (1.0e6, 450.) == relative_approx (0.498408101e3, 5e-9));
+        CHECK(r2_metastable_vapor::speed_of_sound_pt                (1.0e6, 440.) == relative_approx (0.489363295e3, 5e-9));
+        CHECK(r2_metastable_vapor::speed_of_sound_pt                (1.5e6, 450.) == relative_approx (0.481941819e3, 5e-9));
     };
     SUBCASE("iapws-r7-region-3")
     {
-        CHECK(r3::pressure_dt                      (500., 650.) == Approx { 0.255837018e2 * 1e6 }.scale (0.255837018e2 * 1e6));
-        CHECK(r3::pressure_dt                      (200., 650.) == Approx { 0.222930643e2 * 1e6 }.scale (0.222930643e2 * 1e6));
-        CHECK(r3::pressure_dt                      (500., 750.) == Approx { 0.783095639e2 * 1e6 }.scale (0.783095639e2 * 1e6));
-        CHECK(r3::massic_enthalpy_dt               (500., 650.) == Approx { 0.186343019e4 * 1e3 }.scale (0.186343019e4 * 1e3));
-        CHECK(r3::massic_enthalpy_dt               (200., 650.) == Approx { 0.237512401e4 * 1e3 }.scale (0.237512401e4 * 1e3));
-        CHECK(r3::massic_enthalpy_dt               (500., 750.) == Approx { 0.225868845e4 * 1e3 }.scale (0.225868845e4 * 1e3));
-        CHECK(r3::massic_internal_energy_dt        (500., 650.) == Approx { 0.181226279e4 * 1e3 }.scale (0.181226279e4 * 1e3));
-        CHECK(r3::massic_internal_energy_dt        (200., 650.) == Approx { 0.226365868e4 * 1e3 }.scale (0.226365868e4 * 1e3));
-        CHECK(r3::massic_internal_energy_dt        (500., 750.) == Approx { 0.210206932e4 * 1e3 }.scale (0.210206932e4 * 1e3));
-        CHECK(r3::massic_entropy_dt                (500., 650.) == Approx { 0.405427273e1 * 1e3 }.scale (0.405427273e1 * 1e3));
-        CHECK(r3::massic_entropy_dt                (200., 650.) == Approx { 0.485438792e1 * 1e3 }.scale (0.485438792e1 * 1e3));
-        CHECK(r3::massic_entropy_dt                (500., 750.) == Approx { 0.446971906e1 * 1e3 }.scale (0.446971906e1 * 1e3));
-        CHECK(r3::massic_isobaric_heat_capacity_dt (500., 650.) == Approx { 0.138935717e2 * 1e3 }.scale (0.138935717e2 * 1e3));
-        CHECK(r3::massic_isobaric_heat_capacity_dt (200., 650.) == Approx { 0.446579342e2 * 1e3 }.scale (0.446579342e2 * 1e3));
-        CHECK(r3::massic_isobaric_heat_capacity_dt (500., 750.) == Approx { 0.634165359e1 * 1e3 }.scale (0.634165359e1 * 1e3));
-        CHECK(r3::speed_of_sound_dt                (500., 650.) == Approx { 0.502005554e3       }.scale (0.502005554e3      ));
-        CHECK(r3::speed_of_sound_dt                (200., 650.) == Approx { 0.383444594e3       }.scale (0.383444594e3      ));
-        CHECK(r3::speed_of_sound_dt                (500., 750.) == Approx { 0.760696041e3       }.scale (0.760696041e3      ));
+        CHECK(r3::pressure_dt                      (500., 650.) == relative_approx (0.255837018e2 * 1e6, 5e-9));
+        CHECK(r3::pressure_dt                      (200., 650.) == relative_approx (0.222930643e2 * 1e6, 5e-9));
+        CHECK(r3::pressure_dt                      (500., 750.) == relative_approx (0.783095639e2 * 1e6, 5e-9));
+        CHECK(r3::massic_enthalpy_dt               (500., 650.) == relative_approx (0.186343019e4 * 1e3, 5e-9));
+        CHECK(r3::massic_enthalpy_dt               (200., 650.) == relative_approx (0.237512401e4 * 1e3, 5e-9));
+        CHECK(r3::massic_enthalpy_dt               (500., 750.) == relative_approx (0.225868845e4 * 1e3, 5e-9));
+        CHECK(r3::massic_internal_energy_dt        (500., 650.) == relative_approx (0.181226279e4 * 1e3, 5e-9));
+        CHECK(r3::massic_internal_energy_dt        (200., 650.) == relative_approx (0.226365868e4 * 1e3, 5e-9));
+        CHECK(r3::massic_internal_energy_dt        (500., 750.) == relative_approx (0.210206932e4 * 1e3, 5e-9));
+        CHECK(r3::massic_entropy_dt                (500., 650.) == relative_approx (0.405427273e1 * 1e3, 5e-9));
+        CHECK(r3::massic_entropy_dt                (200., 650.) == relative_approx (0.485438792e1 * 1e3, 5e-9));
+        CHECK(r3::massic_entropy_dt                (500., 750.) == relative_approx (0.446971906e1 * 1e3, 5e-9));
+        CHECK(r3::massic_isobaric_heat_capacity_dt (500., 650.) == relative_approx (0.138935717e2 * 1e3, 5e-9));
+        CHECK(r3::massic_isobaric_heat_capacity_dt (200., 650.) == relative_approx (0.446579342e2 * 1e3, 5e-9));
+        CHECK(r3::massic_isobaric_heat_capacity_dt (500., 750.) == relative_approx (0.634165359e1 * 1e3, 5e-9));
+        CHECK(r3::speed_of_sound_dt                (500., 650.) == relative_approx (0.502005554e3, 5e-9));
+        CHECK(r3::speed_of_sound_dt                (200., 650.) == relative_approx (0.383444594e3, 5e-9));
+        CHECK(r3::speed_of_sound_dt                (500., 750.) == relative_approx (0.760696041e3, 5e-9));
 
         CHECK(r3::b3ab_p (25e6) == Approx { 2.095936454e6 }.scale (2.095936454e6));
         CHECK(r3::temperature_ph ( 20e6, 1700e3) == Approx { 6.293083892e2 }.scale (6.293083892e2));
@@ -349,24 +353,24 @@ TEST_CASE("r7.hpp")
     */
     SUBCASE("iapws-r7-region-5")
     {
-        CHECK(r5::massic_volume_pt                 (0.5e6, 1500.) == Approx { 0.138455090e1        }.scale (0.138455090e1       ));
-        CHECK(r5::massic_volume_pt                 (30.e6, 1500.) == Approx { 0.230761299e-1       }.scale (0.230761299e-1      ));
-        CHECK(r5::massic_volume_pt                 (30.e6, 2000.) == Approx { 0.311385219e-1       }.scale (0.311385219e-1      ));
-        CHECK(r5::massic_enthalpy_pt               (0.5e6, 1500.) == Approx { 0.521976855e4  * 1e3 }.scale (0.521976855e4  * 1e3));
-        CHECK(r5::massic_enthalpy_pt               (30.e6, 1500.) == Approx { 0.516723514e4  * 1e3 }.scale (0.516723514e4  * 1e3));
-        CHECK(r5::massic_enthalpy_pt               (30.e6, 2000.) == Approx { 0.657122604e4  * 1e3 }.scale (0.657122604e4  * 1e3));
-        CHECK(r5::massic_internal_energy_pt        (0.5e6, 1500.) == Approx { 0.452749310e4  * 1e3 }.scale (0.452749310e4  * 1e3));
-        CHECK(r5::massic_internal_energy_pt        (30.e6, 1500.) == Approx { 0.447495124e4  * 1e3 }.scale (0.447495124e4  * 1e3));
-        CHECK(r5::massic_internal_energy_pt        (30.e6, 2000.) == Approx { 0.563707038e4  * 1e3 }.scale (0.563707038e4  * 1e3));
-        CHECK(r5::massic_entropy_pt                (0.5e6, 1500.) == Approx { 0.965408875e1  * 1e3 }.scale (0.965408875e1  * 1e3));
-        CHECK(r5::massic_entropy_pt                (30.e6, 1500.) == Approx { 0.772970133e1  * 1e3 }.scale (0.772970133e1  * 1e3));
-        CHECK(r5::massic_entropy_pt                (30.e6, 2000.) == Approx { 0.853640523e1  * 1e3 }.scale (0.853640523e1  * 1e3));
-        CHECK(r5::massic_isobaric_heat_capacity_pt (0.5e6, 1500.) == Approx { 0.261609445e1  * 1e3 }.scale (0.261609445e1  * 1e3));
-        CHECK(r5::massic_isobaric_heat_capacity_pt (30.e6, 1500.) == Approx { 0.272724317e1  * 1e3 }.scale (0.272724317e1  * 1e3));
-        CHECK(r5::massic_isobaric_heat_capacity_pt (30.e6, 2000.) == Approx { 0.288569882e1  * 1e3 }.scale (0.288569882e1  * 1e3));
-        CHECK(r5::speed_of_sound_pt                (0.5e6, 1500.) == Approx { 0.917068690e3        }.scale (0.917068690e3       ));
-        CHECK(r5::speed_of_sound_pt                (30.e6, 1500.) == Approx { 0.928548002e3        }.scale (0.928548002e3       ));
-        CHECK(r5::speed_of_sound_pt                (30.e6, 2000.) == Approx { 0.106736948e4        }.scale (0.106736948e4       ));
+        CHECK(r5::massic_volume_pt                 (0.5e6, 1500.) == relative_approx (0.138455090e1, 5e-9));
+        CHECK(r5::massic_volume_pt                 (30.e6, 1500.) == relative_approx (0.230761299e-1, 5e-9));
+        CHECK(r5::massic_volume_pt                 (30.e6, 2000.) == relative_approx (0.311385219e-1, 5e-9));
+        CHECK(r5::massic_enthalpy_pt               (0.5e6, 1500.) == relative_approx (0.521976855e4  * 1e3, 5e-9));
+        CHECK(r5::massic_enthalpy_pt               (30.e6, 1500.) == relative_approx (0.516723514e4  * 1e3, 5e-9));
+        CHECK(r5::massic_enthalpy_pt               (30.e6, 2000.) == relative_approx (0.657122604e4  * 1e3, 5e-9));
+        CHECK(r5::massic_internal_energy_pt        (0.5e6, 1500.) == relative_approx (0.452749310e4  * 1e3, 5e-9));
+        CHECK(r5::massic_internal_energy_pt        (30.e6, 1500.) == relative_approx (0.447495124e4  * 1e3, 5e-9));
+        CHECK(r5::massic_internal_energy_pt        (30.e6, 2000.) == relative_approx (0.563707038e4  * 1e3, 5e-9));
+        CHECK(r5::massic_entropy_pt                (0.5e6, 1500.) == relative_approx (0.965408875e1  * 1e3, 5e-9));
+        CHECK(r5::massic_entropy_pt                (30.e6, 1500.) == relative_approx (0.772970133e1  * 1e3, 5e-9));
+        CHECK(r5::massic_entropy_pt                (30.e6, 2000.) == relative_approx (0.853640523e1  * 1e3, 5e-9));
+        CHECK(r5::massic_isobaric_heat_capacity_pt (0.5e6, 1500.) == relative_approx (0.261609445e1  * 1e3, 5e-9));
+        CHECK(r5::massic_isobaric_heat_capacity_pt (30.e6, 1500.) == relative_approx (0.272724317e1  * 1e3, 5e-9));
+        CHECK(r5::massic_isobaric_heat_capacity_pt (30.e6, 2000.) == relative_approx (0.288569882e1  * 1e3, 5e-9));
+        CHECK(r5::speed_of_sound_pt                (0.5e6, 1500.) == relative_approx (0.917068690e3, 5e-9));
+        CHECK(r5::speed_of_sound_pt                (30.e6, 1500.) == relative_approx (0.928548002e3, 5e-9));
+        CHECK(r5::speed_of_sound_pt                (30.e6, 2000.) == relative_approx (0.106736948e4, 5e-9));
     };
     SUBCASE("region P-T")
     {
@@ -504,42 +508,42 @@ TEST_CASE("r7.hpp")
         massic_isobaric_heat_capacity_ps (p, s);
         speed_of_sound_ps                (p, s);
 
-        CHECK(massic_enthalpy_pt               (0.0035e6, 300.  ) == Approx { 0.254991145e4 * 1e3 }.scale (0.254991145e4 * 1e3));
-        CHECK(massic_enthalpy_pt               (0.0035e6, 700.  ) == Approx { 0.333568375e4 * 1e3 }.scale (0.333568375e4 * 1e3));
-        CHECK(massic_enthalpy_pt               (0.5e6   , 1500. ) == Approx { 0.521976855e4 * 1e3 }.scale (0.521976855e4 * 1e3));
-        CHECK(massic_enthalpy_pt               (3. * 1e6, 300.  ) == Approx { 0.115331273e3 * 1e3 }.scale (0.115331273e3 * 1e3));
-        CHECK(massic_enthalpy_pt               (3. * 1e6, 500.  ) == Approx { 0.975542239e3 * 1e3 }.scale (0.975542239e3 * 1e3));
-        CHECK(massic_enthalpy_pt               (30.e6   , 1500. ) == Approx { 0.516723514e4 * 1e3 }.scale (0.516723514e4 * 1e3));
-        CHECK(massic_enthalpy_pt               (30.e6   , 2000. ) == Approx { 0.657122604e4 * 1e3 }.scale (0.657122604e4 * 1e3));
-        CHECK(massic_enthalpy_pt               (30e6    , 700.  ) == Approx { 0.263149474e4 * 1e3 }.scale (0.263149474e4 * 1e3));
-        CHECK(massic_enthalpy_pt               (80.* 1e6, 300.  ) == Approx { 0.184142828e3 * 1e3 }.scale (0.184142828e3 * 1e3));
-        CHECK(massic_entropy_pt                (0.0035e6, 300.  ) == Approx { 0.852238967e1 * 1e3 }.scale (0.852238967e1 * 1e3));
-        CHECK(massic_entropy_pt                (0.0035e6, 700.  ) == Approx { 0.101749996e2 * 1e3 }.scale (0.101749996e2 * 1e3));
-        CHECK(massic_entropy_pt                (0.5e6   , 1500. ) == Approx { 0.965408875e1 * 1e3 }.scale (0.965408875e1 * 1e3));
-        CHECK(massic_entropy_pt                (3. * 1e6, 300.  ) == Approx { 0.392294792   * 1e3 }.scale (0.392294792   * 1e3));
-        CHECK(massic_entropy_pt                (3. * 1e6, 500.  ) == Approx { 0.258041912e1 * 1e3 }.scale (0.258041912e1 * 1e3));
-        CHECK(massic_entropy_pt                (30.e6   , 1500. ) == Approx { 0.772970133e1 * 1e3 }.scale (0.772970133e1 * 1e3));
-        CHECK(massic_entropy_pt                (30.e6   , 2000. ) == Approx { 0.853640523e1 * 1e3 }.scale (0.853640523e1 * 1e3));
-        CHECK(massic_entropy_pt                (30e6    , 700.  ) == Approx { 0.517540298e1 * 1e3 }.scale (0.517540298e1 * 1e3));
-        CHECK(massic_entropy_pt                (80.* 1e6, 300.  ) == Approx { 0.368563852   * 1e3 }.scale (0.368563852   * 1e3));
-        CHECK(massic_internal_energy_pt        (0.0035e6, 300.  ) == Approx { 0.241169160e4 * 1e3 }.scale (0.241169160e4 * 1e3));
-        CHECK(massic_internal_energy_pt        (0.0035e6, 700.  ) == Approx { 0.301262819e4 * 1e3 }.scale (0.301262819e4 * 1e3));
-        CHECK(massic_internal_energy_pt        (0.5e6   , 1500. ) == Approx { 0.452749310e4 * 1e3 }.scale (0.452749310e4 * 1e3));
-        CHECK(massic_internal_energy_pt        (3. * 1e6, 300.  ) == Approx { 0.112324818e3 * 1e3 }.scale (0.112324818e3 * 1e3));
-        CHECK(massic_internal_energy_pt        (3. * 1e6, 500.  ) == Approx { 0.971934985e3 * 1e3 }.scale (0.971934985e3 * 1e3));
-        CHECK(massic_internal_energy_pt        (30.e6   , 1500. ) == Approx { 0.447495124e4 * 1e3 }.scale (0.447495124e4 * 1e3));
-        CHECK(massic_internal_energy_pt        (30.e6   , 2000. ) == Approx { 0.563707038e4 * 1e3 }.scale (0.563707038e4 * 1e3));
-        CHECK(massic_internal_energy_pt        (30e6    , 700.  ) == Approx { 0.246861076e4 * 1e3 }.scale (0.246861076e4 * 1e3));
-        CHECK(massic_internal_energy_pt        (80.* 1e6, 300.  ) == Approx { 0.106448356e3 * 1e3 }.scale (0.106448356e3 * 1e3));
-        CHECK(massic_isobaric_heat_capacity_pt (0.0035e6, 300.  ) == Approx { 0.191300162e1 * 1e3 }.scale (0.191300162e1 * 1e3));
-        CHECK(massic_isobaric_heat_capacity_pt (0.0035e6, 700.  ) == Approx { 0.208141274e1 * 1e3 }.scale (0.208141274e1 * 1e3));
-        CHECK(massic_isobaric_heat_capacity_pt (0.5e6   , 1500. ) == Approx { 0.261609445e1 * 1e3 }.scale (0.261609445e1 * 1e3));
-        CHECK(massic_isobaric_heat_capacity_pt (3. * 1e6, 300.  ) == Approx { 0.417301218e1 * 1e3 }.scale (0.417301218e1 * 1e3));
-        CHECK(massic_isobaric_heat_capacity_pt (3. * 1e6, 500.  ) == Approx { 0.465580682e1 * 1e3 }.scale (0.465580682e1 * 1e3));
-        CHECK(massic_isobaric_heat_capacity_pt (30.e6   , 1500. ) == Approx { 0.272724317e1 * 1e3 }.scale (0.272724317e1 * 1e3));
-        CHECK(massic_isobaric_heat_capacity_pt (30.e6   , 2000. ) == Approx { 0.288569882e1 * 1e3 }.scale (0.288569882e1 * 1e3));
-        CHECK(massic_isobaric_heat_capacity_pt (30e6    , 700.  ) == Approx { 0.103505092e2 * 1e3 }.scale (0.103505092e2 * 1e3));
-        CHECK(massic_isobaric_heat_capacity_pt (80.* 1e6, 300.  ) == Approx { 0.401008987e1 * 1e3 }.scale (0.401008987e1 * 1e3));
+        CHECK(massic_enthalpy_pt               (0.0035e6, 300.  ) == relative_approx (0.254991145e4 * 1e3, 5e-9));
+        CHECK(massic_enthalpy_pt               (0.0035e6, 700.  ) == relative_approx (0.333568375e4 * 1e3, 5e-9));
+        CHECK(massic_enthalpy_pt               (0.5e6   , 1500. ) == relative_approx (0.521976855e4 * 1e3, 5e-9));
+        CHECK(massic_enthalpy_pt               (3. * 1e6, 300.  ) == relative_approx (0.115331273e3 * 1e3, 5e-9));
+        CHECK(massic_enthalpy_pt               (3. * 1e6, 500.  ) == relative_approx (0.975542239e3 * 1e3, 5e-9));
+        CHECK(massic_enthalpy_pt               (30.e6   , 1500. ) == relative_approx (0.516723514e4 * 1e3, 5e-9));
+        CHECK(massic_enthalpy_pt               (30.e6   , 2000. ) == relative_approx (0.657122604e4 * 1e3, 5e-9));
+        CHECK(massic_enthalpy_pt               (30e6    , 700.  ) == relative_approx (0.263149474e4 * 1e3, 5e-9));
+        CHECK(massic_enthalpy_pt               (80.* 1e6, 300.  ) == relative_approx (0.184142828e3 * 1e3, 5e-9));
+        CHECK(massic_entropy_pt                (0.0035e6, 300.  ) == relative_approx (0.852238967e1 * 1e3, 5e-9));
+        CHECK(massic_entropy_pt                (0.0035e6, 700.  ) == relative_approx (0.101749996e2 * 1e3, 5e-9));
+        CHECK(massic_entropy_pt                (0.5e6   , 1500. ) == relative_approx (0.965408875e1 * 1e3, 5e-9));
+        CHECK(massic_entropy_pt                (3. * 1e6, 300.  ) == relative_approx (0.392294792   * 1e3, 5e-9));
+        CHECK(massic_entropy_pt                (3. * 1e6, 500.  ) == relative_approx (0.258041912e1 * 1e3, 5e-9));
+        CHECK(massic_entropy_pt                (30.e6   , 1500. ) == relative_approx (0.772970133e1 * 1e3, 5e-9));
+        CHECK(massic_entropy_pt                (30.e6   , 2000. ) == relative_approx (0.853640523e1 * 1e3, 5e-9));
+        CHECK(massic_entropy_pt                (30e6    , 700.  ) == relative_approx (0.517540298e1 * 1e3, 5e-9));
+        CHECK(massic_entropy_pt                (80.* 1e6, 300.  ) == relative_approx (0.368563852   * 1e3, 5e-9));
+        CHECK(massic_internal_energy_pt        (0.0035e6, 300.  ) == relative_approx (0.241169160e4 * 1e3, 5e-9));
+        CHECK(massic_internal_energy_pt        (0.0035e6, 700.  ) == relative_approx (0.301262819e4 * 1e3, 5e-9));
+        CHECK(massic_internal_energy_pt        (0.5e6   , 1500. ) == relative_approx (0.452749310e4 * 1e3, 5e-9));
+        CHECK(massic_internal_energy_pt        (3. * 1e6, 300.  ) == relative_approx (0.112324818e3 * 1e3, 5e-9));
+        CHECK(massic_internal_energy_pt        (3. * 1e6, 500.  ) == relative_approx (0.971934985e3 * 1e3, 5e-9));
+        CHECK(massic_internal_energy_pt        (30.e6   , 1500. ) == relative_approx (0.447495124e4 * 1e3, 5e-9));
+        CHECK(massic_internal_energy_pt        (30.e6   , 2000. ) == relative_approx (0.563707038e4 * 1e3, 5e-9));
+        CHECK(massic_internal_energy_pt        (30e6    , 700.  ) == relative_approx (0.246861076e4 * 1e3, 5e-9));
+        CHECK(massic_internal_energy_pt        (80.* 1e6, 300.  ) == relative_approx (0.106448356e3 * 1e3, 5e-9));
+        CHECK(massic_isobaric_heat_capacity_pt (0.0035e6, 300.  ) == relative_approx (0.191300162e1 * 1e3, 5e-9));
+        CHECK(massic_isobaric_heat_capacity_pt (0.0035e6, 700.  ) == relative_approx (0.208141274e1 * 1e3, 5e-9));
+        CHECK(massic_isobaric_heat_capacity_pt (0.5e6   , 1500. ) == relative_approx (0.261609445e1 * 1e3, 5e-9));
+        CHECK(massic_isobaric_heat_capacity_pt (3. * 1e6, 300.  ) == relative_approx (0.417301218e1 * 1e3, 5e-9));
+        CHECK(massic_isobaric_heat_capacity_pt (3. * 1e6, 500.  ) == relative_approx (0.465580682e1 * 1e3, 5e-9));
+        CHECK(massic_isobaric_heat_capacity_pt (30.e6   , 1500. ) == relative_approx (0.272724317e1 * 1e3, 5e-9));
+        CHECK(massic_isobaric_heat_capacity_pt (30.e6   , 2000. ) == relative_approx (0.288569882e1 * 1e3, 5e-9));
+        CHECK(massic_isobaric_heat_capacity_pt (30e6    , 700.  ) == relative_approx (0.103505092e2 * 1e3, 5e-9));
+        CHECK(massic_isobaric_heat_capacity_pt (80.* 1e6, 300.  ) == relative_approx (0.401008987e1 * 1e3, 5e-9));
         CHECK(massic_volume_ph                 (100e6   , 2100e3) == Approx { 1.676229776e-3      }.scale (1.676229776e-3     ));
         CHECK(massic_volume_ph                 (100e6   , 2700e3) == Approx { 2.404234998e-3      }.scale (2.404234998e-3     ));
         CHECK(massic_volume_ph                 (20e6    , 1700e3) == Approx { 1.749903962e-3      }.scale (1.749903962e-3     ));
@@ -552,9 +556,9 @@ TEST_CASE("r7.hpp")
         CHECK(massic_volume_ps                 (20e6    , 5.0e3 ) == Approx { 6.262101987e-3      }.scale (6.262101987e-3     ));
         CHECK(massic_volume_ps                 (50e6    , 3.6e3 ) == Approx { 1.469680170e-3      }.scale (1.469680170e-3     ));
         CHECK(massic_volume_ps                 (50e6    , 4.5e3 ) == Approx { 2.332634294e-3      }.scale (2.332634294e-3     ));
-        CHECK(massic_volume_pt                 (0.0035e6, 300.  ) == Approx { 0.394913866e2       }.scale (0.394913866e2      ));
-        CHECK(massic_volume_pt                 (0.0035e6, 700.  ) == Approx { 0.923015898e2       }.scale (0.923015898e2      ));
-        CHECK(massic_volume_pt                 (0.5e6   , 1500. ) == Approx { 0.138455090e1       }.scale (0.138455090e1      ));
+        CHECK(massic_volume_pt                 (0.0035e6, 300.  ) == relative_approx (0.394913866e2, 5e-9));
+        CHECK(massic_volume_pt                 (0.0035e6, 700.  ) == relative_approx (0.923015898e2, 5e-9));
+        CHECK(massic_volume_pt                 (0.5e6   , 1500. ) == relative_approx (0.138455090e1, 5e-9));
         CHECK(massic_volume_pt                 (17.0e6  , 626.00) == Approx { 8.483262001e-3      }.scale (8.483262001e-3     ));
         CHECK(massic_volume_pt                 (19.1e6  , 635.00) == Approx { 1.932829079e-3      }.scale (1.932829079e-3     ));
         CHECK(massic_volume_pt                 (20.0e6  , 630.00) == Approx { 1.761696406e-3      }.scale (1.761696406e-3     ));
@@ -599,18 +603,18 @@ TEST_CASE("r7.hpp")
         CHECK(massic_volume_pt                 (26.0e6  , 656.00) == Approx { 2.245587720e-3      }.scale (2.245587720e-3     ));
         CHECK(massic_volume_pt                 (26.0e6  , 661.00) == Approx { 2.970225962e-3      }.scale (2.970225962e-3     ));
         CHECK(massic_volume_pt                 (26.0e6  , 671.00) == Approx { 5.019029401e-3      }.scale (5.019029401e-3     ));
-        CHECK(massic_volume_pt                 (3. * 1e6, 300.  ) == Approx { 0.100215168e-2      }.scale (0.100215168e-2     ));
-        CHECK(massic_volume_pt                 (3. * 1e6, 500.  ) == Approx { 0.120241800e-2      }.scale (0.120241800e-2     ));
+        CHECK(massic_volume_pt                 (3. * 1e6, 300.  ) == relative_approx (0.100215168e-2, 5e-9));
+        CHECK(massic_volume_pt                 (3. * 1e6, 500.  ) == relative_approx (0.120241800e-2, 5e-9));
         CHECK(massic_volume_pt                 (30.0e6  , 650.00) == Approx { 1.819560617e-3      }.scale (1.819560617e-3     ));
         CHECK(massic_volume_pt                 (30.0e6  , 670.00) == Approx { 2.506897702e-3      }.scale (2.506897702e-3     ));
         CHECK(massic_volume_pt                 (30.0e6  , 675.00) == Approx { 3.004627086e-3      }.scale (3.004627086e-3     ));
         CHECK(massic_volume_pt                 (30.0e6  , 690.00) == Approx { 4.656470142e-3      }.scale (4.656470142e-3     ));
-        CHECK(massic_volume_pt                 (30.e6   , 1500. ) == Approx { 0.230761299e-1      }.scale (0.230761299e-1     ));
-        CHECK(massic_volume_pt                 (30.e6   , 2000. ) == Approx { 0.311385219e-1      }.scale (0.311385219e-1     ));
-        CHECK(massic_volume_pt                 (30e6    , 700.  ) == Approx { 0.542946619e-2      }.scale (0.542946619e-2     ));
+        CHECK(massic_volume_pt                 (30.e6   , 1500. ) == relative_approx (0.230761299e-1, 5e-9));
+        CHECK(massic_volume_pt                 (30.e6   , 2000. ) == relative_approx (0.311385219e-1, 5e-9));
+        CHECK(massic_volume_pt                 (30e6    , 700.  ) == relative_approx (0.542946619e-2, 5e-9));
         CHECK(massic_volume_pt                 (50.0e6  , 630.00) == Approx { 1.470853100e-3      }.scale (1.470853100e-3     ));
         CHECK(massic_volume_pt                 (50.0e6  , 710.00) == Approx { 2.204728587e-3      }.scale (2.204728587e-3     ));
-        CHECK(massic_volume_pt                 (80.* 1e6, 300.  ) == Approx { 0.971180894e-3      }.scale (0.971180894e-3     ));
+        CHECK(massic_volume_pt                 (80.* 1e6, 300.  ) == relative_approx (0.971180894e-3, 5e-9));
         CHECK(massic_volume_pt                 (80.0e6  , 670.00) == Approx { 1.503831359e-3      }.scale (1.503831359e-3     ));
         CHECK(massic_volume_pt                 (80.0e6  , 750.00) == Approx { 1.973692940e-3      }.scale (1.973692940e-3     ));
         CHECK(pressure_hs                      (0.001e3 , 0.    ) == Approx { 9.800980612e-4      }.scale (9.800980612e-4     ));
@@ -631,15 +635,15 @@ TEST_CASE("r7.hpp")
         CHECK(pressure_hs                      (3600e3  , 7.0e3 ) == Approx { 7.527161441e6       }.scale (7.527161441e6      ));
         CHECK(pressure_hs                      (4100e3  , 9.5e3 ) == Approx { 1.024788997e5       }.scale (1.024788997e5      ));
         CHECK(pressure_hs                      (90e3    , 0.    ) == Approx { 9.192954727e1       }.scale (9.192954727e1      ));
-        CHECK(speed_of_sound_pt                (0.0035e6, 300.  ) == Approx { 0.427920172e3       }.scale (0.427920172e3      ));
-        CHECK(speed_of_sound_pt                (0.0035e6, 700.  ) == Approx { 0.644289068e3       }.scale (0.644289068e3      ));
-        CHECK(speed_of_sound_pt                (0.5e6   , 1500. ) == Approx { 0.917068690e3       }.scale (0.917068690e3      ));
-        CHECK(speed_of_sound_pt                (3. * 1e6, 300.  ) == Approx { 0.150773921e4       }.scale (0.150773921e4      ));
-        CHECK(speed_of_sound_pt                (3. * 1e6, 500.  ) == Approx { 0.124071337e4       }.scale (0.124071337e4      ));
-        CHECK(speed_of_sound_pt                (30.e6   , 1500. ) == Approx { 0.928548002e3       }.scale (0.928548002e3      ));
-        CHECK(speed_of_sound_pt                (30.e6   , 2000. ) == Approx { 0.106736948e4       }.scale (0.106736948e4      ));
-        CHECK(speed_of_sound_pt                (30e6    , 700.  ) == Approx { 0.480386523e3       }.scale (0.480386523e3      ));
-        CHECK(speed_of_sound_pt                (80.* 1e6, 300.  ) == Approx { 0.163469054e4       }.scale (0.163469054e4      ));
+        CHECK(speed_of_sound_pt                (0.0035e6, 300.  ) == relative_approx (0.427920172e3, 5e-9));
+        CHECK(speed_of_sound_pt                (0.0035e6, 700.  ) == relative_approx (0.644289068e3, 5e-9));
+        CHECK(speed_of_sound_pt                (0.5e6   , 1500. ) == relative_approx (0.917068690e3, 5e-9));
+        CHECK(speed_of_sound_pt                (3. * 1e6, 300.  ) == relative_approx (0.150773921e4, 5e-9));
+        CHECK(speed_of_sound_pt                (3. * 1e6, 500.  ) == relative_approx (0.124071337e4, 5e-9));
+        CHECK(speed_of_sound_pt                (30.e6   , 1500. ) == relative_approx (0.928548002e3, 5e-9));
+        CHECK(speed_of_sound_pt                (30.e6   , 2000. ) == relative_approx (0.106736948e4, 5e-9));
+        CHECK(speed_of_sound_pt                (30e6    , 700.  ) == relative_approx (0.480386523e3, 5e-9));
+        CHECK(speed_of_sound_pt                (80.* 1e6, 300.  ) == relative_approx (0.163469054e4, 5e-9));
         CHECK(temperature_ph                   (0.001e6 , 3000e3) == Approx { 0.534433241e3       }.scale (0.534433241e3      ));
         CHECK(temperature_ph                   (100e6   , 2100e3) == Approx { 7.336163014e2       }.scale (7.336163014e2      ));
         CHECK(temperature_ph                   (100e6   , 2700e3) == Approx { 8.420460876e2       }.scale (8.420460876e2      ));

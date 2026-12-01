@@ -11,6 +11,12 @@ calculisto::thermodynamics::iapws::r7
     inline namespace
 r7_97_2012
 {
+// Eq. (1) of R7-97(2012): the specific gas constant of IAPWS-IF97, in
+// J/(kg K). It differs from that of IAPWS-95 (iapws::massic_gas_constant,
+// 461.518 05), and the check values of the release are computed with it.
+    constexpr auto
+massic_gas_constant = 0.461526e3;
+
 // §5  Equations for Region 1.
     namespace
 r1
