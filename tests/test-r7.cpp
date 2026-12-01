@@ -100,28 +100,28 @@ TEST_CASE("r7.hpp")
         CHECK(r2::speed_of_sound_pt                (0.0035e6, 700.) == relative_approx (0.644289068e3, 5e-9));
         CHECK(r2::speed_of_sound_pt                (    30e6, 700.) == relative_approx (0.480386523e3, 5e-9));
 
-        CHECK(r2::b2bc_p (0.100000000e9)  == relative_approx (0.3516004323e7, 5e-10));
-        CHECK(r2::b2bc_h (0.3516004323e7) == relative_approx (0.100000000e9, 5e-9));
+        CHECK(r2::detail::b2bc_p (0.100000000e9)  == relative_approx (0.3516004323e7, 5e-10));
+        CHECK(r2::detail::b2bc_h (0.3516004323e7) == relative_approx (0.100000000e9, 5e-9));
 
-        CHECK(r2::subregion_ph (0.001e6, 3000e3) == 1);
-        CHECK(r2::subregion_ph (    3e6, 3000e3) == 1);
-        CHECK(r2::subregion_ph (    3e6, 4000e3) == 1);
-        CHECK(r2::subregion_ph (    5e6, 3500e3) == 2);
-        CHECK(r2::subregion_ph (    5e6, 4000e3) == 2);
-        CHECK(r2::subregion_ph (   25e6, 3500e3) == 2);
-        CHECK(r2::subregion_ph (   40e6, 2700e3) == 3);
-        CHECK(r2::subregion_ph (   60e6, 2700e3) == 3);
-        CHECK(r2::subregion_ph (   60e6, 3200e3) == 3);
+        CHECK(r2::detail::subregion_ph (0.001e6, 3000e3) == 1);
+        CHECK(r2::detail::subregion_ph (    3e6, 3000e3) == 1);
+        CHECK(r2::detail::subregion_ph (    3e6, 4000e3) == 1);
+        CHECK(r2::detail::subregion_ph (    5e6, 3500e3) == 2);
+        CHECK(r2::detail::subregion_ph (    5e6, 4000e3) == 2);
+        CHECK(r2::detail::subregion_ph (   25e6, 3500e3) == 2);
+        CHECK(r2::detail::subregion_ph (   40e6, 2700e3) == 3);
+        CHECK(r2::detail::subregion_ph (   60e6, 2700e3) == 3);
+        CHECK(r2::detail::subregion_ph (   60e6, 3200e3) == 3);
 
-        CHECK(r2::subregion_ps (  0.1e6,  7.5e3) == 1);
-        CHECK(r2::subregion_ps (  0.1e6,    8e3) == 1);
-        CHECK(r2::subregion_ps (  2.5e6,    8e3) == 1);
-        CHECK(r2::subregion_ps (    8e6,    6e3) == 2);
-        CHECK(r2::subregion_ps (    8e6,  7.5e3) == 2);
-        CHECK(r2::subregion_ps (   90e6,    6e3) == 2);
-        CHECK(r2::subregion_ps (   20e6, 5.75e3) == 3);
-        CHECK(r2::subregion_ps (   80e6, 5.25e3) == 3);
-        CHECK(r2::subregion_ps (   80e6, 5.75e3) == 3);
+        CHECK(r2::detail::subregion_ps (  0.1e6,  7.5e3) == 1);
+        CHECK(r2::detail::subregion_ps (  0.1e6,    8e3) == 1);
+        CHECK(r2::detail::subregion_ps (  2.5e6,    8e3) == 1);
+        CHECK(r2::detail::subregion_ps (    8e6,    6e3) == 2);
+        CHECK(r2::detail::subregion_ps (    8e6,  7.5e3) == 2);
+        CHECK(r2::detail::subregion_ps (   90e6,    6e3) == 2);
+        CHECK(r2::detail::subregion_ps (   20e6, 5.75e3) == 3);
+        CHECK(r2::detail::subregion_ps (   80e6, 5.25e3) == 3);
+        CHECK(r2::detail::subregion_ps (   80e6, 5.75e3) == 3);
 
         CHECK(r2::temperature_ph (0.001e6, 3000e3) == relative_approx (0.534433241e3, 5e-9));
         CHECK(r2::temperature_ph (    3e6, 3000e3) == relative_approx (0.575373370e3, 5e-9));
@@ -143,16 +143,16 @@ TEST_CASE("r7.hpp")
         CHECK(r2::temperature_ps (   80e6, 5.25e3) == relative_approx (0.854011484e3, 5e-9));
         CHECK(r2::temperature_ps (   80e6, 5.75e3) == relative_approx (0.949017998e3, 5e-9));
 
-        CHECK(r2::b2ab_s (7e3) == relative_approx (3376.437884e3, 5e-10));
-        CHECK(r2::subregion_hs (2800e3, 6.5e3) == 1);
-        CHECK(r2::subregion_hs (2800e3, 9.5e3) == 1);
-        CHECK(r2::subregion_hs (4100e3, 9.5e3) == 1);
-        CHECK(r2::subregion_hs (2800e3, 6.0e3) == 2);
-        CHECK(r2::subregion_hs (3600e3, 6.0e3) == 2);
-        CHECK(r2::subregion_hs (3600e3, 7.0e3) == 2);
-        CHECK(r2::subregion_hs (2800e3, 5.1e3) == 3);
-        CHECK(r2::subregion_hs (2800e3, 5.8e3) == 3);
-        CHECK(r2::subregion_hs (3400e3, 5.8e3) == 3);
+        CHECK(r2::detail::b2ab_s (7e3) == relative_approx (3376.437884e3, 5e-10));
+        CHECK(r2::detail::subregion_hs (2800e3, 6.5e3) == 1);
+        CHECK(r2::detail::subregion_hs (2800e3, 9.5e3) == 1);
+        CHECK(r2::detail::subregion_hs (4100e3, 9.5e3) == 1);
+        CHECK(r2::detail::subregion_hs (2800e3, 6.0e3) == 2);
+        CHECK(r2::detail::subregion_hs (3600e3, 6.0e3) == 2);
+        CHECK(r2::detail::subregion_hs (3600e3, 7.0e3) == 2);
+        CHECK(r2::detail::subregion_hs (2800e3, 5.1e3) == 3);
+        CHECK(r2::detail::subregion_hs (2800e3, 5.8e3) == 3);
+        CHECK(r2::detail::subregion_hs (3400e3, 5.8e3) == 3);
         CHECK(r2::pressure_hs (2800e3, 6.5e3) == relative_approx (1.371012767e6, 5e-10));
         CHECK(r2::pressure_hs (2800e3, 9.5e3) == relative_approx (1.879743844e3, 5e-10));
         CHECK(r2::pressure_hs (4100e3, 9.5e3) == relative_approx (1.024788997e5, 5e-10));
@@ -206,7 +206,7 @@ TEST_CASE("r7.hpp")
         CHECK(r3::speed_of_sound_dt                (200., 650.) == relative_approx (0.383444594e3, 5e-9));
         CHECK(r3::speed_of_sound_dt                (500., 750.) == relative_approx (0.760696041e3, 5e-9));
 
-        CHECK(r3::b3ab_p (25e6) == relative_approx (2.095936454e6, 5e-10));
+        CHECK(r3::detail::b3ab_p (25e6) == relative_approx (2.095936454e6, 5e-10));
         CHECK(r3::temperature_ph ( 20e6, 1700e3) == relative_approx (6.293083892e2, 5e-10));
         CHECK(r3::temperature_ph ( 50e6, 2000e3) == relative_approx (6.905718338e2, 5e-10));
         CHECK(r3::temperature_ph (100e6, 2100e3) == relative_approx (7.336163014e2, 5e-10));
@@ -239,71 +239,71 @@ TEST_CASE("r7.hpp")
         CHECK(r3::pressure_hs (2400e3, 4.7e3) == relative_approx (6.363924887e7, 5e-10));
         CHECK(r3::pressure_hs (2700e3, 5.0e3) == relative_approx (8.839043281e7, 5e-10));
 
-        CHECK(r3::t_3ab_p (40.0e6) == relative_approx (6.930341408e2, 5e-10));
-        CHECK(r3::t_3cd_p (25.0e6) == relative_approx (6.493659208e2, 5e-10));
-        CHECK(r3::t_3ef_p (40.0e6) == relative_approx (7.139593992e2, 5e-10));
-        CHECK(r3::t_3gh_p (23.0e6) == relative_approx (6.498873759e2, 5e-10));
-        CHECK(r3::t_3ij_p (23.0e6) == relative_approx (6.515778091e2, 5e-10));
-        CHECK(r3::t_3jk_p (23.0e6) == relative_approx (6.558338344e2, 5e-10));
-        CHECK(r3::t_3mn_p (22.8e6) == relative_approx (6.496054133e2, 5e-10));
-        CHECK(r3::t_3op_p (22.8e6) == relative_approx (6.500106943e2, 5e-10));
-        CHECK(r3::t_3qu_p (22.0e6) == relative_approx (6.456355027e2, 5e-10));
-        CHECK(r3::t_3rx_p (22.0e6) == relative_approx (6.482622754e2, 5e-10));
-        CHECK(r3::t_3uv_p (22.3e6) == relative_approx (6.477996121e2, 5e-10));
-        CHECK(r3::t_3wx_p (22.3e6) == relative_approx (6.482049480e2, 5e-10));
+        CHECK(r3::detail::t_3ab_p (40.0e6) == relative_approx (6.930341408e2, 5e-10));
+        CHECK(r3::detail::t_3cd_p (25.0e6) == relative_approx (6.493659208e2, 5e-10));
+        CHECK(r3::detail::t_3ef_p (40.0e6) == relative_approx (7.139593992e2, 5e-10));
+        CHECK(r3::detail::t_3gh_p (23.0e6) == relative_approx (6.498873759e2, 5e-10));
+        CHECK(r3::detail::t_3ij_p (23.0e6) == relative_approx (6.515778091e2, 5e-10));
+        CHECK(r3::detail::t_3jk_p (23.0e6) == relative_approx (6.558338344e2, 5e-10));
+        CHECK(r3::detail::t_3mn_p (22.8e6) == relative_approx (6.496054133e2, 5e-10));
+        CHECK(r3::detail::t_3op_p (22.8e6) == relative_approx (6.500106943e2, 5e-10));
+        CHECK(r3::detail::t_3qu_p (22.0e6) == relative_approx (6.456355027e2, 5e-10));
+        CHECK(r3::detail::t_3rx_p (22.0e6) == relative_approx (6.482622754e2, 5e-10));
+        CHECK(r3::detail::t_3uv_p (22.3e6) == relative_approx (6.477996121e2, 5e-10));
+        CHECK(r3::detail::t_3wx_p (22.3e6) == relative_approx (6.482049480e2, 5e-10));
 
-        CHECK(r3::detail::subregion_pt (50.0e6,   630.00) == r3::detail::a);
-        CHECK(r3::detail::subregion_pt (80.0e6,   670.00) == r3::detail::a);
-        CHECK(r3::detail::subregion_pt (50.0e6,   710.00) == r3::detail::b);
-        CHECK(r3::detail::subregion_pt (80.0e6,   750.00) == r3::detail::b);
-        CHECK(r3::detail::subregion_pt (20.0e6,   630.00) == r3::detail::c);
-        CHECK(r3::detail::subregion_pt (30.0e6,   650.00) == r3::detail::c);
-        CHECK(r3::detail::subregion_pt (26.0e6,   656.00) == r3::detail::d);
-        CHECK(r3::detail::subregion_pt (30.0e6,   670.00) == r3::detail::d);
-        CHECK(r3::detail::subregion_pt (26.0e6,   661.00) == r3::detail::e);
-        CHECK(r3::detail::subregion_pt (30.0e6,   675.00) == r3::detail::e);
-        CHECK(r3::detail::subregion_pt (26.0e6,   671.00) == r3::detail::f);
-        CHECK(r3::detail::subregion_pt (30.0e6,   690.00) == r3::detail::f);
-        CHECK(r3::detail::subregion_pt (23.6e6,   649.00) == r3::detail::g);
-        CHECK(r3::detail::subregion_pt (24.0e6,   650.00) == r3::detail::g);
-        CHECK(r3::detail::subregion_pt (23.6e6,   652.00) == r3::detail::h);
-        CHECK(r3::detail::subregion_pt (24.0e6,   654.00) == r3::detail::h);
-        CHECK(r3::detail::subregion_pt (23.6e6,   653.00) == r3::detail::i);
-        CHECK(r3::detail::subregion_pt (24.0e6,   655.00) == r3::detail::i);
-        CHECK(r3::detail::subregion_pt (23.5e6,   655.00) == r3::detail::j);
-        CHECK(r3::detail::subregion_pt (24.0e6,   660.00) == r3::detail::j);
-        CHECK(r3::detail::subregion_pt (23.0e6,   660.00) == r3::detail::k);
-        CHECK(r3::detail::subregion_pt (24.0e6,   670.00) == r3::detail::k);
-        CHECK(r3::detail::subregion_pt (22.6e6,   646.00) == r3::detail::l);
-        CHECK(r3::detail::subregion_pt (23.0e6,   646.00) == r3::detail::l);
-        CHECK(r3::detail::subregion_pt (22.6e6,   648.60) == r3::detail::m);
-        CHECK(r3::detail::subregion_pt (22.8e6,   649.30) == r3::detail::m);
-        CHECK(r3::detail::subregion_pt (22.6e6,   649.00) == r3::detail::n);
-        CHECK(r3::detail::subregion_pt (22.8e6,   649.70) == r3::detail::n);
-        CHECK(r3::detail::subregion_pt (22.6e6,   649.10) == r3::detail::o);
-        CHECK(r3::detail::subregion_pt (22.8e6,   649.90) == r3::detail::o);
-        CHECK(r3::detail::subregion_pt (22.6e6,   649.40) == r3::detail::p);
-        CHECK(r3::detail::subregion_pt (22.8e6,   650.20) == r3::detail::p);
-        CHECK(r3::detail::subregion_pt (21.1e6,   640.00) == r3::detail::q);
-        CHECK(r3::detail::subregion_pt (21.8e6,   643.00) == r3::detail::q);
-        CHECK(r3::detail::subregion_pt (21.1e6,   644.00) == r3::detail::r);
-        CHECK(r3::detail::subregion_pt (21.8e6,   648.00) == r3::detail::r);
-        CHECK(r3::detail::subregion_pt (19.1e6,   635.00) == r3::detail::s);
-        CHECK(r3::detail::subregion_pt (20.0e6,   638.00) == r3::detail::s);
-        CHECK(r3::detail::subregion_pt (17.0e6,   626.00) == r3::detail::t);
-        CHECK(r3::detail::subregion_pt (20.0e6,   640.00) == r3::detail::t);
-        CHECK(r3::detail::subregion_pt (21.5e6,   644.60) == r3::detail::u);
-        CHECK(r3::detail::subregion_pt (22.0e6,   646.10) == r3::detail::u);
-        CHECK(r3::detail::subregion_pt (22.5e6,   648.60) == r3::detail::v);
-        CHECK(r3::detail::subregion_pt (22.3e6,   647.90) == r3::detail::v);
-        CHECK(r3::detail::subregion_pt (22.15e6,  647.50) == r3::detail::w);
-        CHECK(r3::detail::subregion_pt (22.3e6,   648.10) == r3::detail::w);
-        CHECK(r3::detail::subregion_pt (22.11e6,  648.00) == r3::detail::x);
-        CHECK(r3::detail::subregion_pt (22.3e6,   649.00) == r3::detail::x);
-        CHECK(r3::detail::subregion_pt (22.0e6,   646.84) == r3::detail::y);
-        CHECK(r3::detail::subregion_pt (22.064e6, 647.05) == r3::detail::y);
-        CHECK(r3::detail::subregion_pt (22.0e6,   646.89) == r3::detail::z);
-        CHECK(r3::detail::subregion_pt (22.064e6, 647.15) == r3::detail::z);
+        CHECK(r3::detail::subregion_pt (50.0e6,   630.00) == r3::detail::subregion::a);
+        CHECK(r3::detail::subregion_pt (80.0e6,   670.00) == r3::detail::subregion::a);
+        CHECK(r3::detail::subregion_pt (50.0e6,   710.00) == r3::detail::subregion::b);
+        CHECK(r3::detail::subregion_pt (80.0e6,   750.00) == r3::detail::subregion::b);
+        CHECK(r3::detail::subregion_pt (20.0e6,   630.00) == r3::detail::subregion::c);
+        CHECK(r3::detail::subregion_pt (30.0e6,   650.00) == r3::detail::subregion::c);
+        CHECK(r3::detail::subregion_pt (26.0e6,   656.00) == r3::detail::subregion::d);
+        CHECK(r3::detail::subregion_pt (30.0e6,   670.00) == r3::detail::subregion::d);
+        CHECK(r3::detail::subregion_pt (26.0e6,   661.00) == r3::detail::subregion::e);
+        CHECK(r3::detail::subregion_pt (30.0e6,   675.00) == r3::detail::subregion::e);
+        CHECK(r3::detail::subregion_pt (26.0e6,   671.00) == r3::detail::subregion::f);
+        CHECK(r3::detail::subregion_pt (30.0e6,   690.00) == r3::detail::subregion::f);
+        CHECK(r3::detail::subregion_pt (23.6e6,   649.00) == r3::detail::subregion::g);
+        CHECK(r3::detail::subregion_pt (24.0e6,   650.00) == r3::detail::subregion::g);
+        CHECK(r3::detail::subregion_pt (23.6e6,   652.00) == r3::detail::subregion::h);
+        CHECK(r3::detail::subregion_pt (24.0e6,   654.00) == r3::detail::subregion::h);
+        CHECK(r3::detail::subregion_pt (23.6e6,   653.00) == r3::detail::subregion::i);
+        CHECK(r3::detail::subregion_pt (24.0e6,   655.00) == r3::detail::subregion::i);
+        CHECK(r3::detail::subregion_pt (23.5e6,   655.00) == r3::detail::subregion::j);
+        CHECK(r3::detail::subregion_pt (24.0e6,   660.00) == r3::detail::subregion::j);
+        CHECK(r3::detail::subregion_pt (23.0e6,   660.00) == r3::detail::subregion::k);
+        CHECK(r3::detail::subregion_pt (24.0e6,   670.00) == r3::detail::subregion::k);
+        CHECK(r3::detail::subregion_pt (22.6e6,   646.00) == r3::detail::subregion::l);
+        CHECK(r3::detail::subregion_pt (23.0e6,   646.00) == r3::detail::subregion::l);
+        CHECK(r3::detail::subregion_pt (22.6e6,   648.60) == r3::detail::subregion::m);
+        CHECK(r3::detail::subregion_pt (22.8e6,   649.30) == r3::detail::subregion::m);
+        CHECK(r3::detail::subregion_pt (22.6e6,   649.00) == r3::detail::subregion::n);
+        CHECK(r3::detail::subregion_pt (22.8e6,   649.70) == r3::detail::subregion::n);
+        CHECK(r3::detail::subregion_pt (22.6e6,   649.10) == r3::detail::subregion::o);
+        CHECK(r3::detail::subregion_pt (22.8e6,   649.90) == r3::detail::subregion::o);
+        CHECK(r3::detail::subregion_pt (22.6e6,   649.40) == r3::detail::subregion::p);
+        CHECK(r3::detail::subregion_pt (22.8e6,   650.20) == r3::detail::subregion::p);
+        CHECK(r3::detail::subregion_pt (21.1e6,   640.00) == r3::detail::subregion::q);
+        CHECK(r3::detail::subregion_pt (21.8e6,   643.00) == r3::detail::subregion::q);
+        CHECK(r3::detail::subregion_pt (21.1e6,   644.00) == r3::detail::subregion::r);
+        CHECK(r3::detail::subregion_pt (21.8e6,   648.00) == r3::detail::subregion::r);
+        CHECK(r3::detail::subregion_pt (19.1e6,   635.00) == r3::detail::subregion::s);
+        CHECK(r3::detail::subregion_pt (20.0e6,   638.00) == r3::detail::subregion::s);
+        CHECK(r3::detail::subregion_pt (17.0e6,   626.00) == r3::detail::subregion::t);
+        CHECK(r3::detail::subregion_pt (20.0e6,   640.00) == r3::detail::subregion::t);
+        CHECK(r3::detail::subregion_pt (21.5e6,   644.60) == r3::detail::subregion::u);
+        CHECK(r3::detail::subregion_pt (22.0e6,   646.10) == r3::detail::subregion::u);
+        CHECK(r3::detail::subregion_pt (22.5e6,   648.60) == r3::detail::subregion::v);
+        CHECK(r3::detail::subregion_pt (22.3e6,   647.90) == r3::detail::subregion::v);
+        CHECK(r3::detail::subregion_pt (22.15e6,  647.50) == r3::detail::subregion::w);
+        CHECK(r3::detail::subregion_pt (22.3e6,   648.10) == r3::detail::subregion::w);
+        CHECK(r3::detail::subregion_pt (22.11e6,  648.00) == r3::detail::subregion::x);
+        CHECK(r3::detail::subregion_pt (22.3e6,   649.00) == r3::detail::subregion::x);
+        CHECK(r3::detail::subregion_pt (22.0e6,   646.84) == r3::detail::subregion::y);
+        CHECK(r3::detail::subregion_pt (22.064e6, 647.05) == r3::detail::subregion::y);
+        CHECK(r3::detail::subregion_pt (22.0e6,   646.89) == r3::detail::subregion::z);
+        CHECK(r3::detail::subregion_pt (22.064e6, 647.15) == r3::detail::subregion::z);
 
         CHECK(r3::massic_volume_pt (50.0e6,   630.00) == relative_approx (1.470853100e-3, 5e-10));
         CHECK(r3::massic_volume_pt (80.0e6,   670.00) == relative_approx (1.503831359e-3, 5e-10));
@@ -392,12 +392,12 @@ TEST_CASE("r7.hpp")
         {
             switch (subregion)
             {
-                case r3::detail::u: return 9.7e-4;
-                case r3::detail::v: return 8.2e-4;
-                case r3::detail::w: return 6.5e-4;
-                case r3::detail::x: return 9.0e-4;
-                case r3::detail::y: return 1.77e-2;
-                case r3::detail::z: return 2e-2;
+                case r3::detail::subregion::u: return 9.7e-4;
+                case r3::detail::subregion::v: return 8.2e-4;
+                case r3::detail::subregion::w: return 6.5e-4;
+                case r3::detail::subregion::x: return 9.0e-4;
+                case r3::detail::subregion::y: return 1.77e-2;
+                case r3::detail::subregion::z: return 2e-2;
                 default: return 1e-5;
             }
         };
@@ -480,8 +480,8 @@ TEST_CASE("r7.hpp")
     };
     SUBCASE("region P-T")
     {
-        CHECK(p_b23_t (0.62315e3)     == relative_approx (0.165291643e8, 5e-9));
-        CHECK(t_b23_p (0.165291643e8) == relative_approx (0.623150000e3, 5e-9));
+        CHECK(boundary_23_pressure_t (0.623150000e3) == relative_approx (0.165291643e8, 5e-9));
+        CHECK(boundary_23_temperature_p (0.165291643e8) == relative_approx (0.623150000e3, 5e-9));
         CHECK(region_pt (50e6, 280.) == 1);
         CHECK(region_pt (50e6, 1070.) == 2);
         CHECK(region_pt (50e6, 630.) == 3);
@@ -826,7 +826,7 @@ TEST_CASE("r7.hpp")
                     auto const
                 near_critical
                     =  r == 3
-                    && r3::detail::subregion_pt (p, t) >= r3::detail::u;
+                    && r3::detail::subregion_pt (p, t) >= r3::detail::subregion::u;
                     auto const
                 tolerance = near_critical ? 5e-3 : r == 3 ? 1e-4 : 5e-5;
                 CHECK (
