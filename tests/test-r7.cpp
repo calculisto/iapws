@@ -373,7 +373,7 @@ TEST_CASE("r7.hpp")
     */
     SUBCASE("Region 3 densities")
     {
-        // The density of the backward equations v(p, T) of Supp-VPT3-2016
+        // The density of the backward equations v(p, T) of SR5-05(2016)
         // against the root of the basic equation, p(rho, T) = p, found by
         // Newton's method from it, on three grids: two near the critical
         // point, where the subregions are small (20 to 25 MPa and 640 to

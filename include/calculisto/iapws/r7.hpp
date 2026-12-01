@@ -8585,7 +8585,7 @@ region_pt (auto const& pressure, auto const& temperature)
     return 5;
 }
 
-// Region (h, s) (Supp-phs3-2014.pdf, sec. 4)
+// Region of (h, s) (SR4-04(2014), Section 4)
     namespace
 detail
 {
@@ -9174,7 +9174,8 @@ region_hs (auto const& massic_enthalpy, auto const& massic_entropy)
     return 2;
 }
 
-// Region (p, h) (Supp-phs3-2014.pdf, sec. 4)   
+// Regions of (p, h) and (p, s) (R7-97(2012), and SR3-03(2014), Section 4,
+// for region 3)
     namespace
 detail
 {
