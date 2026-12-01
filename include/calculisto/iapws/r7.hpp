@@ -8134,139 +8134,7 @@ n = array_t //{{{
         if (temperature <= saturation_temperature_p (pressure)) return c;
         return t;
     }
-#define ISTO_IAPWS_GEN_DERIVED                                                                        \
-    constexpr auto                                                                                    \
-density_pt (auto const& pressure, auto const& temperature)                                            \
-{                                                                                                     \
-    return 1 / massic_volume_pt (pressure, temperature);                                              \
-}                                                                                                     \
-    constexpr auto                                                                                    \
-massic_internal_energy_pt (auto const& pressure, auto const& temperature)                             \
-{                                                                                                     \
-    return massic_internal_energy_dt (density_pt (pressure, temperature), temperature);               \
-}                                                                                                     \
-    constexpr auto                                                                                    \
-massic_entropy_pt (auto const& pressure, auto const& temperature)                                     \
-{                                                                                                     \
-    return massic_entropy_dt (density_pt (pressure, temperature), temperature);                       \
-}                                                                                                     \
-    constexpr auto                                                                                    \
-massic_enthalpy_pt (auto const& pressure, auto const& temperature)                                    \
-{                                                                                                     \
-    return massic_enthalpy_dt (density_pt (pressure, temperature), temperature);                      \
-}                                                                                                     \
-    constexpr auto                                                                                    \
-massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature)                     \
-{                                                                                                     \
-    return massic_isochoric_heat_capacity_dt (density_pt (pressure, temperature), temperature);       \
-}                                                                                                     \
-    constexpr auto                                                                                    \
-massic_isobaric_heat_capacity_pt (auto const& pressure, auto const& temperature)                      \
-{                                                                                                     \
-    return massic_isobaric_heat_capacity_dt (density_pt (pressure, temperature), temperature);        \
-}                                                                                                     \
-    constexpr auto                                                                                    \
-speed_of_sound_pt (auto const& pressure, auto const& temperature)                                     \
-{                                                                                                     \
-    return speed_of_sound_dt (density_pt (pressure, temperature), temperature);                       \
-}                                                                                                     \
-    constexpr auto                                                                                    \
-isobaric_cubic_expansion_coefficient_pt (auto const& pressure, auto const& temperature)               \
-{                                                                                                     \
-    return isobaric_cubic_expansion_coefficient_dt (density_pt (pressure, temperature), temperature); \
-}                                                                                                     \
-    constexpr auto                                                                                    \
-isothermal_compressibility_pt (auto const& pressure, auto const& temperature)                         \
-{                                                                                                     \
-    return isothermal_compressibility_dt (density_pt (pressure, temperature), temperature);           \
-}                                                                                                     \
-    constexpr auto                                                                                    \
-relative_pressure_coefficient_pt (auto const& pressure, auto const& temperature)                      \
-{                                                                                                     \
-    return relative_pressure_coefficient_dt (density_pt (pressure, temperature), temperature);        \
-}                                                                                                     \
-    constexpr auto                                                                                    \
-isothermal_stress_coefficient_pt (auto const& pressure, auto const& temperature)                      \
-{                                                                                                     \
-    return isothermal_stress_coefficient_dt (density_pt (pressure, temperature), temperature);        \
-}                                                                                                     \
-    constexpr auto                                                                                    \
-massic_helmholtz_free_energy_pt (auto const& pressure, auto const& temperature)                       \
-{                                                                                                     \
-    return massic_helmholtz_free_energy_dt (density_pt (pressure, temperature), temperature);         \
-}                                                                                                     \
-    constexpr auto                                                                                    \
-massic_gibbs_free_energy_pt (auto const& pressure, auto const& temperature)                           \
-{                                                                                                     \
-    return massic_gibbs_free_energy_dt (density_pt (pressure, temperature), temperature);             \
-}
 
-#define ISTO_IAPWS_GEN_R3_FUNC(X)     \
-    namespace                         \
-r##X                                  \
-{                                     \
-    constexpr auto                    \
-massic_volume_pt (                    \
-      auto const& pressure            \
-    , auto const& temperature         \
-){                                    \
-        using namespace v_3##X;       \
-        using std::pow;               \
-        auto const                    \
-    pi = pressure / p_s;              \
-        auto const                    \
-    theta = temperature / t_s;        \
-    return pow (sum (                 \
-          n                           \
-        * pow (pow (pi - a, c), I)    \
-        * pow (pow (theta - b, d), J) \
-    ), e) * v_s;                      \
-}                                     \
-ISTO_IAPWS_GEN_DERIVED                \
-} // namespace X
-ISTO_IAPWS_GEN_R3_FUNC(a)
-ISTO_IAPWS_GEN_R3_FUNC(b)
-ISTO_IAPWS_GEN_R3_FUNC(c)
-ISTO_IAPWS_GEN_R3_FUNC(d)
-ISTO_IAPWS_GEN_R3_FUNC(e)
-ISTO_IAPWS_GEN_R3_FUNC(f)
-ISTO_IAPWS_GEN_R3_FUNC(g)
-ISTO_IAPWS_GEN_R3_FUNC(h)
-ISTO_IAPWS_GEN_R3_FUNC(i)
-ISTO_IAPWS_GEN_R3_FUNC(j)
-ISTO_IAPWS_GEN_R3_FUNC(k)
-ISTO_IAPWS_GEN_R3_FUNC(l)
-ISTO_IAPWS_GEN_R3_FUNC(m)
-ISTO_IAPWS_GEN_R3_FUNC(o)
-ISTO_IAPWS_GEN_R3_FUNC(p)
-ISTO_IAPWS_GEN_R3_FUNC(q)
-ISTO_IAPWS_GEN_R3_FUNC(r)
-ISTO_IAPWS_GEN_R3_FUNC(s)
-ISTO_IAPWS_GEN_R3_FUNC(t)
-ISTO_IAPWS_GEN_R3_FUNC(u)
-ISTO_IAPWS_GEN_R3_FUNC(v)
-ISTO_IAPWS_GEN_R3_FUNC(w)
-ISTO_IAPWS_GEN_R3_FUNC(x)
-ISTO_IAPWS_GEN_R3_FUNC(y)
-ISTO_IAPWS_GEN_R3_FUNC(z)
-#undef ISTO_IAPWS_GEN_R3_FUNC
-    namespace
-rn
-{
-    constexpr auto
-massic_volume_pt (
-      auto const& pressure
-    , auto const& temperature
-){
-        using namespace v_3n;
-        using std::exp, std::pow;
-        auto const
-    pi = pressure / p_s;
-        auto const
-    theta = temperature / t_s;
-    return exp (sum (n * pow (pi - a, I) * pow (theta - b, J))) * v_s;
-}
-} // namespace n
 } // namespace detail
 
     constexpr auto
@@ -8329,9 +8197,71 @@ massic_volume_pt (auto const& pressure, auto const& temperature)
     throw internal_error_e {};
 }
 
-ISTO_IAPWS_GEN_DERIVED
-#undef ISTO_IAPWS_GEN_ALL
-#undef ISTO_IAPWS_GEN_DERIVED
+    constexpr auto
+density_pt (auto const& pressure, auto const& temperature)
+{
+    return 1 / massic_volume_pt (pressure, temperature);
+}
+    constexpr auto
+massic_internal_energy_pt (auto const& pressure, auto const& temperature)
+{
+    return massic_internal_energy_dt (density_pt (pressure, temperature), temperature);
+}
+    constexpr auto
+massic_entropy_pt (auto const& pressure, auto const& temperature)
+{
+    return massic_entropy_dt (density_pt (pressure, temperature), temperature);
+}
+    constexpr auto
+massic_enthalpy_pt (auto const& pressure, auto const& temperature)
+{
+    return massic_enthalpy_dt (density_pt (pressure, temperature), temperature);
+}
+    constexpr auto
+massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature)
+{
+    return massic_isochoric_heat_capacity_dt (density_pt (pressure, temperature), temperature);
+}
+    constexpr auto
+massic_isobaric_heat_capacity_pt (auto const& pressure, auto const& temperature)
+{
+    return massic_isobaric_heat_capacity_dt (density_pt (pressure, temperature), temperature);
+}
+    constexpr auto
+speed_of_sound_pt (auto const& pressure, auto const& temperature)
+{
+    return speed_of_sound_dt (density_pt (pressure, temperature), temperature);
+}
+    constexpr auto
+isobaric_cubic_expansion_coefficient_pt (auto const& pressure, auto const& temperature)
+{
+    return isobaric_cubic_expansion_coefficient_dt (density_pt (pressure, temperature), temperature);
+}
+    constexpr auto
+isothermal_compressibility_pt (auto const& pressure, auto const& temperature)
+{
+    return isothermal_compressibility_dt (density_pt (pressure, temperature), temperature);
+}
+    constexpr auto
+relative_pressure_coefficient_pt (auto const& pressure, auto const& temperature)
+{
+    return relative_pressure_coefficient_dt (density_pt (pressure, temperature), temperature);
+}
+    constexpr auto
+isothermal_stress_coefficient_pt (auto const& pressure, auto const& temperature)
+{
+    return isothermal_stress_coefficient_dt (density_pt (pressure, temperature), temperature);
+}
+    constexpr auto
+massic_helmholtz_free_energy_pt (auto const& pressure, auto const& temperature)
+{
+    return massic_helmholtz_free_energy_dt (density_pt (pressure, temperature), temperature);
+}
+    constexpr auto
+massic_gibbs_free_energy_pt (auto const& pressure, auto const& temperature)
+{
+    return massic_gibbs_free_energy_dt (density_pt (pressure, temperature), temperature);
+}
 } // namespace r3
     namespace
 r5
