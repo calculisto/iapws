@@ -11,7 +11,7 @@ calculisto::thermodynamics::iapws::r6_inverse
     inline namespace
 r6_95_2016
 {
-    constexpr auto
+    auto
 initial_density_pt (
       auto const& pressure
     , auto const& temperature
@@ -28,7 +28,7 @@ initial_density_pt (
 }
 
     template <info_tag_t InfoTag = info::tag::none>
-    constexpr auto
+    auto
 density_pt (
       auto const& pressure
     , auto const& temperature
@@ -57,7 +57,7 @@ density_pt (
     );
 }
     template <info_tag_t InfoTag>
-    constexpr auto
+    auto
 density_pt (
       auto const& pressure
     , auto const& temperature
@@ -65,7 +65,7 @@ density_pt (
 ){
     return density_pt (pressure, temperature, initial_density_pt (pressure, temperature), info);
 }
-    constexpr auto
+    auto
 density_pt (
       auto const& pressure
     , auto const& temperature
@@ -73,7 +73,7 @@ density_pt (
     return density_pt (pressure, temperature, initial_density_pt (pressure, temperature), info::none);
 }
     template <info_tag_t InfoTag = info::tag::none>
-    constexpr auto
+    auto
 density_tp (
       auto const& temperature
     , auto const& pressure
@@ -83,7 +83,7 @@ density_tp (
     return density_pt (pressure, temperature, initial_guess, info);
 }
     template <info_tag_t InfoTag>
-    constexpr auto
+    auto
 density_tp (
       auto const& temperature
     , auto const& pressure
@@ -91,7 +91,7 @@ density_tp (
 ){
     return density_pt (pressure, temperature, info);
 }
-    constexpr auto
+    auto
 density_tp (
       auto const& temperature
     , auto const& pressure
@@ -101,7 +101,7 @@ density_tp (
 
 #define ISTO_IAPWS_R6_INVERSE_GEN(NAME)                                      \
     template <info_tag_t InfoTag = info::tag::none>                          \
-    constexpr auto                                                           \
+    auto                                                                     \
 NAME##_pt (                                                                  \
       auto const& pressure                                                   \
     , auto const& temperature                                                \
@@ -121,7 +121,7 @@ NAME##_pt (                                                                  \
 }                                                                            \
                                                                              \
     template <info_tag_t InfoTag>                                            \
-    constexpr auto                                                           \
+    auto                                                                     \
 NAME##_pt (                                                                  \
       auto const& pressure                                                   \
     , auto const& temperature                                                \
@@ -135,7 +135,7 @@ NAME##_pt (                                                                  \
     );                                                                       \
 }                                                                            \
                                                                              \
-    constexpr auto                                                           \
+    auto                                                                     \
 NAME##_pt (                                                                  \
       auto const& pressure                                                   \
     , auto const& temperature                                                \
@@ -149,7 +149,7 @@ NAME##_pt (                                                                  \
 }                                                                            \
                                                                              \
     template <info_tag_t InfoTag = info::tag::none>                          \
-    constexpr auto                                                           \
+    auto                                                                     \
 NAME##_tp (                                                                  \
       auto const& temperature                                                \
     , auto const& pressure                                                   \
@@ -165,7 +165,7 @@ NAME##_tp (                                                                  \
 }                                                                            \
                                                                              \
     template <info_tag_t InfoTag>                                            \
-    constexpr auto                                                           \
+    auto                                                                     \
 NAME##_tp (                                                                  \
       auto const& temperature                                                \
     , auto const& pressure                                                   \
@@ -178,7 +178,7 @@ NAME##_tp (                                                                  \
     );                                                                       \
 }                                                                            \
                                                                              \
-    constexpr auto                                                           \
+    auto                                                                     \
 NAME##_tp (                                                                  \
       auto const& temperature                                                \
     , auto const& pressure                                                   \
@@ -584,7 +584,7 @@ saturation_temperature_p (
 }
 
 // Temperature
-    constexpr auto
+    auto
 initial_temperature_pd (
       auto const& pressure [[maybe_unused]]
     , auto const& density  [[maybe_unused]]
@@ -592,7 +592,7 @@ initial_temperature_pd (
     return critical_temperature;
 }
     template <info_tag_t InfoTag = info::tag::none>
-    constexpr auto
+    auto
 temperature_pd (
       auto const& pressure
     , auto const& density
@@ -621,7 +621,7 @@ temperature_pd (
     );
 }
     template <info_tag_t InfoTag>
-    constexpr auto
+    auto
 temperature_pd (
       auto const& pressure
     , auto const& density
@@ -629,7 +629,7 @@ temperature_pd (
 ){
     return temperature_pd (pressure, density, initial_temperature_pd (pressure, density), info);
 }
-    constexpr auto
+    auto
 temperature_pd (
       auto const& pressure
     , auto const& density
@@ -637,7 +637,7 @@ temperature_pd (
     return temperature_pd (pressure, density, initial_temperature_pd (pressure, density), info::none);
 }
     template <info_tag_t InfoTag = info::tag::none>
-    constexpr auto
+    auto
 temperature_dp (
       auto const& density
     , auto const& pressure
@@ -647,7 +647,7 @@ temperature_dp (
     return temperature_pd (pressure, density, initial_guess, info);
 }
     template <info_tag_t InfoTag>
-    constexpr auto
+    auto
 temperature_dp (
       auto const& density
     , auto const& pressure
@@ -655,7 +655,7 @@ temperature_dp (
 ){
     return temperature_pd (pressure, density, info);
 }
-    constexpr auto
+    auto
 temperature_dp (
       auto const& density
     , auto const& pressure
@@ -665,7 +665,7 @@ temperature_dp (
 
 #define ISTO_IAPWS_R6_INVERSE_GEN(NAME)                                      \
     template <info_tag_t InfoTag = info::tag::none>                          \
-    constexpr auto                                                           \
+    auto                                                                     \
 NAME##_pd (                                                                  \
       auto const& pressure                                                   \
     , auto const& density                                                    \
@@ -685,7 +685,7 @@ NAME##_pd (                                                                  \
 }                                                                            \
                                                                              \
     template <info_tag_t InfoTag>                                            \
-    constexpr auto                                                           \
+    auto                                                                     \
 NAME##_pd (                                                                  \
       auto const& pressure                                                   \
     , auto const& density                                                    \
@@ -699,7 +699,7 @@ NAME##_pd (                                                                  \
     );                                                                       \
 }                                                                            \
                                                                              \
-    constexpr auto                                                           \
+    auto                                                                     \
 NAME##_pd (                                                                  \
       auto const& pressure                                                   \
     , auto const& density                                                    \
@@ -713,7 +713,7 @@ NAME##_pd (                                                                  \
 }                                                                            \
                                                                              \
     template <info_tag_t InfoTag = info::tag::none>                          \
-    constexpr auto                                                           \
+    auto                                                                     \
 NAME##_dp (                                                                  \
       auto const& density                                                    \
     , auto const& pressure                                                   \
@@ -729,7 +729,7 @@ NAME##_dp (                                                                  \
 }                                                                            \
                                                                              \
     template <info_tag_t InfoTag>                                            \
-    constexpr auto                                                           \
+    auto                                                                     \
 NAME##_dp (                                                                  \
       auto const& density                                                    \
     , auto const& pressure                                                   \
@@ -742,7 +742,7 @@ NAME##_dp (                                                                  \
     );                                                                       \
 }                                                                            \
                                                                              \
-    constexpr auto                                                           \
+    auto                                                                     \
 NAME##_dp (                                                                  \
       auto const& density                                                    \
     , auto const& pressure                                                   \
