@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
+#include <array>
     using doctest::Approx;
 #include <calculisto/iapws/r7.hpp>
     using namespace calculisto::thermodynamics::iapws::r7;
@@ -55,10 +56,27 @@ TEST_CASE("r7.hpp")
         CHECK(r1::temperature_ps ( 3e6,  0.5e3) == Approx { 0.307842258e3 }.scale (0.307842258e3)); 
         CHECK(r1::temperature_ps (80e6,  0.5e3) == Approx { 0.309979785e3 }.scale (0.309979785e3)); 
         CHECK(r1::temperature_ps (80e6,  3.0e3) == Approx { 0.565899909e3 }.scale (0.565899909e3));
-        CHECK(r1::pressure_hs (0.001e3,    0.) == Approx { 9.800980612e-4 }.scale (9.800980612e-4));
-        CHECK(r1::pressure_hs (   90e3,    0.) == Approx { 9.192954727e1  }.scale (9.192954727e1 ));
-        CHECK(r1::pressure_hs ( 1500e3, 3.4e3) == Approx { 5.868294423e1  }.scale (5.868294423e1 ));
-        // temperature_hs ?
+        CHECK(r1::pressure_hs (0.001e3,    0.) == Approx { 9.800980612e2 }.scale (9.800980612e2));
+        CHECK(r1::pressure_hs (   90e3,    0.) == Approx { 9.192954727e7 }.scale (9.192954727e7));
+        CHECK(r1::pressure_hs ( 1500e3, 3.4e3) == Approx { 5.868294423e7 }.scale (5.868294423e7));
+        // T(h, s) is T(p(h, s), h): at the states of the check values of
+        // p(h, s), it is T(p, h) at their pressures, within the effect of
+        // their rounding (measured: 2.8e-12 relative).
+        for (auto const& [ h, s, p ]: {
+              std::array { 0.001e3,    0., 9.800980612e2 }
+            , std::array {    90e3,    0., 9.192954727e7 }
+            , std::array {  1500e3, 3.4e3, 5.868294423e7 }
+        }){
+            INFO ("h = ", h, ", s = ", s);
+            CHECK (
+                   r1::temperature_hs (h, s)
+                == relative_approx (r1::temperature_ph (p, h), 1e-11)
+            );
+            CHECK (
+                   temperature_hs (h, s)
+                == relative_approx (r1::temperature_ph (p, h), 1e-11)
+            );
+        }
     };
     SUBCASE("iapws-r7-region-2")
     {
@@ -617,8 +635,8 @@ TEST_CASE("r7.hpp")
         CHECK(massic_volume_pt                 (80.* 1e6, 300.  ) == relative_approx (0.971180894e-3, 5e-9));
         CHECK(massic_volume_pt                 (80.0e6  , 670.00) == Approx { 1.503831359e-3      }.scale (1.503831359e-3     ));
         CHECK(massic_volume_pt                 (80.0e6  , 750.00) == Approx { 1.973692940e-3      }.scale (1.973692940e-3     ));
-        CHECK(pressure_hs                      (0.001e3 , 0.    ) == Approx { 9.800980612e-4      }.scale (9.800980612e-4     ));
-        CHECK(pressure_hs                      (1500e3  , 3.4e3 ) == Approx { 5.868294423e1       }.scale (5.868294423e1      ));
+        CHECK(pressure_hs                      (0.001e3 , 0.    ) == Approx { 9.800980612e2       }.scale (9.800980612e2      ));
+        CHECK(pressure_hs                      (1500e3  , 3.4e3 ) == Approx { 5.868294423e7       }.scale (5.868294423e7      ));
         CHECK(pressure_hs                      (1700e3  , 3.8e3 ) == Approx { 2.555703246e7       }.scale (2.555703246e7      ));
         CHECK(pressure_hs                      (2000e3  , 4.2e3 ) == Approx { 4.540873468e7       }.scale (4.540873468e7      ));
         CHECK(pressure_hs                      (2100e3  , 4.3e3 ) == Approx { 6.078123340e7       }.scale (6.078123340e7      ));
@@ -634,7 +652,7 @@ TEST_CASE("r7.hpp")
         CHECK(pressure_hs                      (3600e3  , 6.0e3 ) == Approx { 8.395519209e7       }.scale (8.395519209e7      ));
         CHECK(pressure_hs                      (3600e3  , 7.0e3 ) == Approx { 7.527161441e6       }.scale (7.527161441e6      ));
         CHECK(pressure_hs                      (4100e3  , 9.5e3 ) == Approx { 1.024788997e5       }.scale (1.024788997e5      ));
-        CHECK(pressure_hs                      (90e3    , 0.    ) == Approx { 9.192954727e1       }.scale (9.192954727e1      ));
+        CHECK(pressure_hs                      (90e3    , 0.    ) == Approx { 9.192954727e7       }.scale (9.192954727e7      ));
         CHECK(speed_of_sound_pt                (0.0035e6, 300.  ) == relative_approx (0.427920172e3, 5e-9));
         CHECK(speed_of_sound_pt                (0.0035e6, 700.  ) == relative_approx (0.644289068e3, 5e-9));
         CHECK(speed_of_sound_pt                (0.5e6   , 1500. ) == relative_approx (0.917068690e3, 5e-9));

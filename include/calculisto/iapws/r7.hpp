@@ -566,7 +566,7 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy)
     eta = massic_enthalpy / (3400e3);
         auto const
     sigma = massic_entropy / (7.6e3);
-    return sum (n_ * pow (eta + 0.05, I_) * pow (sigma + 0.05, J_)) * (100.);
+    return sum (n_ * pow (eta + 0.05, I_) * pow (sigma + 0.05, J_)) * (100e6);
 }
     constexpr auto
 temperature_hs (auto const& massic_enthalpy, auto const& massic_entropy)
