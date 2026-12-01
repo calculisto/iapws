@@ -9124,6 +9124,13 @@ t_b23_hs (auto const& massic_enthalpy, auto const& massic_entropy)
     constexpr int
 region_hs (auto const& massic_enthalpy, auto const& massic_entropy)
 {
+    // Below s(100 MPa, 623.15 K), region 3 is out of reach, and h_b13_s
+    // out of its range (SR4-04(2014), Section 4.5).
+    if (massic_entropy <= (3.397782955e3))
+    {
+        if (massic_enthalpy <= detail::h_p_1_s (massic_entropy)) return 4;
+        return 1;
+    }
     if (massic_entropy <= (3.778281340e3))
     {
         if (massic_enthalpy <= detail::h_p_1_s (massic_entropy)) return 4;
@@ -9160,6 +9167,9 @@ region_hs (auto const& massic_enthalpy, auto const& massic_entropy)
         return 2;
         
     }
+    // Above s''(273.15 K), there is no two-phase state, and h_pp_2ab_s is
+    // out of its range (SR4-04(2014), Section 4.4).
+    if (massic_entropy > (9.155759395e3)) return 2;
     if (massic_enthalpy <= detail::h_pp_2ab_s (massic_entropy)) return 4;
     return 2;
 }

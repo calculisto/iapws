@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
 #include <array>
+#include <cmath>
 #include <string>
 #include <calculisto/root_finding/root_finding.hpp>
 #include <calculisto/iapws/r7.hpp>
@@ -454,6 +455,72 @@ TEST_CASE("r7.hpp")
             for (auto j = 0; j <= 50; ++j)
             {
                 check (16.5e6 + 83.5e6 * i / 50, 623.15 + 240. * j / 50);
+            }
+        }
+    }
+    SUBCASE("Regions of the pairs of variables")
+    {
+        // On a grid of regions 1, 2 and 3 in (p, T), the regions given by
+        // (p, h), (p, s) and (h, s) are those of (p, T), but within 0.1 K
+        // of a boundary, where the boundary equations in (h, s)
+        // approximate the isotherms and B23 (within 25 mK). In region 3,
+        // h and s at the root of the basic equation.
+            namespace
+        root_finding = calculisto::root_finding;
+        for (auto i = 0; i <= 100; ++i)
+        {
+            for (auto j = 0; j <= 100; ++j)
+            {
+                    auto const
+                pressure = std::pow (
+                      10.
+                    , std::log10 (611.2127)
+                    + (8. - std::log10 (611.2127)) * i / 100
+                );
+                    auto const
+                temperature = 273.15 + 800. * j / 100;
+                    auto const
+                region = region_pt (pressure, temperature);
+                if (
+                       region < 1
+                    || region > 3
+                    || region_pt (pressure, temperature - 0.1) != region
+                    || region_pt (pressure, temperature + 0.1) != region
+                ){
+                    continue;
+                }
+                    double
+                enthalpy, entropy;
+                if (region == 3)
+                {
+                        auto const
+                    density = root_finding::newton (
+                          [&] (double d)
+                          {
+                            return r3::pressure_dt (d, temperature) - pressure;
+                          }
+                        , [&] (double d)
+                          {
+                            return
+                                1 / (d * r3::isothermal_compressibility_dt (
+                                      d
+                                    , temperature
+                                ));
+                          }
+                        , r3::density_pt (pressure, temperature)
+                    );
+                    enthalpy = r3::massic_enthalpy_dt (density, temperature);
+                    entropy = r3::massic_entropy_dt (density, temperature);
+                }
+                else
+                {
+                    enthalpy = massic_enthalpy_pt (pressure, temperature);
+                    entropy = massic_entropy_pt (pressure, temperature);
+                }
+                INFO ("p = ", pressure, ", T = ", temperature);
+                CHECK (region_ph (pressure, enthalpy) == region);
+                CHECK (region_ps (pressure, entropy) == region);
+                CHECK (region_hs (enthalpy, entropy) == region);
             }
         }
     }
