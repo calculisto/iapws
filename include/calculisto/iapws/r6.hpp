@@ -1452,6 +1452,110 @@ d_density_d_temperature_density_at_pressure_temperature_td (auto const& temperat
 
 }
 
+
+// The second and third virial coefficients (Table 3 of R6-95(2018)), the
+// limits at zero density of (d (p / (rho R T)) / d rho)_T and of
+// (d2 (p / (rho R T)) / d rho2)_T / 2: B rho_c = lim phi^r_delta and
+// C rho_c^2 = lim phi^r_delta delta. Only the terms with d_i = 1 contribute
+// to B, and those with d_i = 2, or d_i = 1 and c_i = 1, to C, with the
+// non-analytical terms, where theta = A + 1 - tau.
+    namespace
+detail
+{
+    // The terms the limits use, by their numbers in Table 2 (n_2 begins at
+    // term 8).
+    static_assert (d_1[0] == 1 and d_1[1] == 1 and d_1[2] == 1);
+    static_assert (d_1[3] == 2 and d_1[4] == 2);
+    // Terms 8 to 10: delta exp (-delta), whose second derivative at zero is
+    // -2; term 23: delta exp (-delta^2), whose second derivative is zero.
+    static_assert (d_2[8 - 8] == 1 and c_2[8 - 8] == 1);
+    static_assert (d_2[9 - 8] == 1 and c_2[9 - 8] == 1);
+    static_assert (d_2[10 - 8] == 1 and c_2[10 - 8] == 1);
+    static_assert (d_2[23 - 8] == 1 and c_2[23 - 8] == 2);
+    static_assert (d_2[11 - 8] == 2 and d_2[12 - 8] == 2);
+    static_assert (
+           d_2[24 - 8] == 2 and d_2[25 - 8] == 2 and d_2[26 - 8] == 2
+    );
+
+    // The parts of the non-analytical terms 55 and 56: lim phi_4_r_d and
+    // lim phi_4_r_dd at zero density. They are less than exp (-28) of the
+    // others, but tested on their own.
+        constexpr auto
+    virial_b_non_analytical (auto const& tau)
+    {
+            const auto
+        theta = A + 1. - tau;
+        return sum (
+              n_4
+            * pow (theta * theta + B, b)
+            * exp (-C - D * pow (tau - 1., 2))
+        );
+    }
+        constexpr auto
+    virial_c_non_analytical (auto const& tau)
+    {
+            const auto
+        theta = A + 1. - tau;
+            const auto
+        delta_function = theta * theta + B;
+        return 4 * sum (
+              n_4
+            * exp (-C - D * pow (tau - 1., 2))
+            * pow (delta_function, b - 1.)
+            * (C * delta_function - b * (A * theta / beta_2 + a * B))
+        );
+    }
+} // namespace detail
+
+    constexpr auto
+second_virial_coefficient_t (auto const& temperature)
+{
+        using namespace detail;
+        const auto
+    tau = critical_temperature / temperature;
+        const auto
+    polynomial =
+          n_1[0] * pow (tau, t_1[0])
+        + n_1[1] * pow (tau, t_1[1])
+        + n_1[2] * pow (tau, t_1[2])
+        + n_2[8 - 8] * pow (tau, t_2[8 - 8])
+        + n_2[9 - 8] * pow (tau, t_2[9 - 8])
+        + n_2[10 - 8] * pow (tau, t_2[10 - 8])
+        + n_2[23 - 8] * pow (tau, t_2[23 - 8])
+    ;
+    return (polynomial + virial_b_non_analytical (tau)) / critical_density;
+}
+
+    constexpr auto
+third_virial_coefficient_t (auto const& temperature)
+{
+        using namespace detail;
+        const auto
+    tau = critical_temperature / temperature;
+        const auto
+    polynomial =
+          2 * (
+              n_1[3] * pow (tau, t_1[3])
+            + n_1[4] * pow (tau, t_1[4])
+            + n_2[11 - 8] * pow (tau, t_2[11 - 8])
+            + n_2[12 - 8] * pow (tau, t_2[12 - 8])
+            + n_2[24 - 8] * pow (tau, t_2[24 - 8])
+            + n_2[25 - 8] * pow (tau, t_2[25 - 8])
+            + n_2[26 - 8] * pow (tau, t_2[26 - 8])
+          )
+        - 2 * (
+              n_2[8 - 8] * pow (tau, t_2[8 - 8])
+            + n_2[9 - 8] * pow (tau, t_2[9 - 8])
+            + n_2[10 - 8] * pow (tau, t_2[10 - 8])
+          )
+    ;
+    return
+          (polynomial + virial_c_non_analytical (tau))
+        / critical_density
+        / critical_density
+    ;
+}
+
 } // inline namespace r6_95_2016
 } // namespace calculisto::thermodynamics::iapws::r6
 // vim: foldmethod=marker

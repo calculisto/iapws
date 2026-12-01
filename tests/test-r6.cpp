@@ -537,6 +537,71 @@ SUBCASE("Joule-Thomson and isentropic coefficients")
         );
     }
 }
+SUBCASE("virial coefficients")
+{
+    // The values of Table 3 of R6-95(2018) at 600 K, to their 9 digits.
+    CHECK (
+           second_virial_coefficient_t (600.)
+        == relative_approx (-0.555366808e-2, 5e-9)
+    );
+    CHECK (
+           third_virial_coefficient_t (600.)
+        == relative_approx (-0.669015050e-5, 5e-9)
+    );
+    // Their definitions, B rho_c = lim phi^r_delta and C rho_c^2 =
+    // lim phi^r_delta delta at zero density, by the extrapolation
+    // 2 L (delta) - L (2 delta) of the limits, which converge linearly, at
+    // delta = 1e-10: within 1e-10 relative (measured: 4.9e-12 for B, at
+    // 273.16 K, where the higher terms are largest; 5.1e-15 for C).
+    for (auto const temperature: {
+          273.16, 300., 400., 500., 600., 640., 647.096, 655., 700., 900.
+        , 1273.
+    }){
+        INFO ("T = ", temperature);
+            using namespace r6::detail;
+            const auto
+        tau = critical_temperature / temperature;
+            const auto
+        delta = 1e-10;
+            const auto
+        b = 2 * phi_r_d (delta, tau) - phi_r_d (2 * delta, tau);
+            const auto
+        c = 2 * phi_r_dd (delta, tau) - phi_r_dd (2 * delta, tau);
+        CHECK (
+               second_virial_coefficient_t (temperature)
+            == relative_approx (b / critical_density, 1e-10)
+        );
+        CHECK (
+               third_virial_coefficient_t (temperature)
+            == relative_approx (
+                     c / critical_density / critical_density
+                   , 1e-10
+               )
+        );
+        // The parts of the non-analytical terms, less than exp (-28) of the
+        // others, on their own (measured: 5.6e-14). Far from the critical
+        // temperature, they underflow to 0, as do their limits: the floor of
+        // an absolute tolerance of the smallest double lets those zeros pass.
+            const auto
+        underflow = std::numeric_limits <double>::min ();
+        CHECK (
+               virial_b_non_analytical (tau)
+            == relative_approx (
+                     2 * phi_4_r_d (delta, tau) - phi_4_r_d (2 * delta, tau)
+                   , 1e-10
+                   , underflow
+               )
+        );
+        CHECK (
+               virial_c_non_analytical (tau)
+            == relative_approx (
+                     2 * phi_4_r_dd (delta, tau) - phi_4_r_dd (2 * delta, tau)
+                   , 1e-10
+                   , underflow
+               )
+        );
+    }
+}
 SUBCASE("isobaric heat capacity")
 {
     // Its definition, c_p = (dh/dT)_p, by central differences (within
