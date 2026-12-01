@@ -524,6 +524,133 @@ TEST_CASE("r7.hpp")
             }
         }
     }
+    SUBCASE("Properties of pairs of variables")
+    {
+        // On a grid of regions 1, 2 and 3 in (p, T), the functions of
+        // (p, h), (p, s) and (h, s) against the properties at (p, T) (in
+        // region 3, at the root of the basic equation), away from the
+        // boundaries (0.1 K). They take the temperature (and pressure)
+        // from the backward equations, which the releases keep within 25
+        // mK and the like: hence errors up to (measured) 2.2e-4 on v,
+        // 1.5e-3 on c_p, 4.4e-4 on w, 190 J/kg on u and h, and 0.33
+        // J/(kg K) on s. In region 3, the density comes from the backward
+        // equations of the pair too (v(p, h), v(p, s) of SR3-03(2014)).
+            namespace
+        root_finding = calculisto::root_finding;
+            auto const
+        volume = [] (double expected)
+        {
+            return relative_approx (expected, 2.5e-4);
+        };
+            auto const
+        heat_capacity = [] (double expected)
+        {
+            return relative_approx (expected, 1.5e-3);
+        };
+            auto const
+        speed = [] (double expected)
+        {
+            return relative_approx (expected, 5e-4);
+        };
+            auto const
+        energy = [] (double expected)
+        {
+            return relative_approx (expected, 1e-12, 200.);
+        };
+            auto const
+        entropy = [] (double expected)
+        {
+            return relative_approx (expected, 1e-12, 0.4);
+        };
+        for (auto i = 0; i <= 50; ++i)
+        {
+            for (auto j = 0; j <= 50; ++j)
+            {
+                    auto const
+                p = std::pow (
+                      10.
+                    , std::log10 (611.2127)
+                    + (8. - std::log10 (611.2127)) * i / 50
+                );
+                    auto const
+                t = 273.15 + 800. * j / 50;
+                    auto const
+                region = region_pt (p, t);
+                if (
+                       region < 1
+                    || region > 3
+                    || region_pt (p, t - 0.1) != region
+                    || region_pt (p, t + 0.1) != region
+                ){
+                    continue;
+                }
+                    auto
+                d = density_pt (p, t);
+                if (region == 3)
+                {
+                    d = root_finding::newton (
+                          [&] (double x) { return r3::pressure_dt (x, t) - p; }
+                        , [&] (double x)
+                          {
+                            return
+                                1 / (x * r3::isothermal_compressibility_dt (x, t));
+                          }
+                        , d
+                    );
+                }
+                    auto const
+                property = [&] (auto const& of_pt, auto const& of_dt)
+                {
+                    return region == 3 ? of_dt (d, t) : of_pt (p, t);
+                };
+                    auto const
+                v = 1 / d;
+                    auto const
+                u = property (
+                      [] (double x, double y) { return massic_internal_energy_pt (x, y); }
+                    , [] (double x, double y) { return r3::massic_internal_energy_dt (x, y); }
+                );
+                    auto const
+                h = property (
+                      [] (double x, double y) { return massic_enthalpy_pt (x, y); }
+                    , [] (double x, double y) { return r3::massic_enthalpy_dt (x, y); }
+                );
+                    auto const
+                s = property (
+                      [] (double x, double y) { return massic_entropy_pt (x, y); }
+                    , [] (double x, double y) { return r3::massic_entropy_dt (x, y); }
+                );
+                    auto const
+                cp = property (
+                      [] (double x, double y) { return massic_isobaric_heat_capacity_pt (x, y); }
+                    , [] (double x, double y) { return r3::massic_isobaric_heat_capacity_dt (x, y); }
+                );
+                    auto const
+                w = property (
+                      [] (double x, double y) { return speed_of_sound_pt (x, y); }
+                    , [] (double x, double y) { return r3::speed_of_sound_dt (x, y); }
+                );
+                INFO ("p = ", p, ", T = ", t, ", region ", region);
+                CHECK (massic_volume_ph (p, h) == volume (v));
+                CHECK (density_ph (p, h) == volume (d));
+                CHECK (massic_internal_energy_ph (p, h) == energy (u));
+                CHECK (massic_entropy_ph (p, h) == entropy (s));
+                CHECK (massic_isobaric_heat_capacity_ph (p, h) == heat_capacity (cp));
+                CHECK (speed_of_sound_ph (p, h) == speed (w));
+                CHECK (massic_volume_ps (p, s) == volume (v));
+                CHECK (density_ps (p, s) == volume (d));
+                CHECK (massic_internal_energy_ps (p, s) == energy (u));
+                CHECK (massic_enthalpy_ps (p, s) == energy (h));
+                CHECK (massic_isobaric_heat_capacity_ps (p, s) == heat_capacity (cp));
+                CHECK (speed_of_sound_ps (p, s) == speed (w));
+                CHECK (massic_volume_hs (h, s) == volume (v));
+                CHECK (density_hs (h, s) == volume (d));
+                CHECK (massic_internal_energy_hs (h, s) == energy (u));
+                CHECK (massic_isobaric_heat_capacity_hs (h, s) == heat_capacity (cp));
+                CHECK (speed_of_sound_hs (h, s) == speed (w));
+            }
+        }
+    }
     SUBCASE("iapws-r7-region-5")
     {
         CHECK(r5::massic_volume_pt                 (0.5e6, 1500.) == relative_approx (0.138455090e1, 5e-9));
