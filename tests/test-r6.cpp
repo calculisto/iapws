@@ -574,17 +574,17 @@ SUBCASE("virial coefficients")
             const auto
         delta = 1e-10;
             const auto
-        b = 2 * phi_r_d (delta, tau) - phi_r_d (2 * delta, tau);
+        limit_d = 2 * phi_r_d (delta, tau) - phi_r_d (2 * delta, tau);
             const auto
-        c = 2 * phi_r_dd (delta, tau) - phi_r_dd (2 * delta, tau);
+        limit_dd = 2 * phi_r_dd (delta, tau) - phi_r_dd (2 * delta, tau);
         CHECK (
                second_virial_coefficient_t (temperature)
-            == relative_approx (b / critical_density, 1e-10)
+            == relative_approx (limit_d / critical_density, 1e-10)
         );
         CHECK (
                third_virial_coefficient_t (temperature)
             == relative_approx (
-                     c / critical_density / critical_density
+                     limit_dd / critical_density / critical_density
                    , 1e-10
                )
         );
