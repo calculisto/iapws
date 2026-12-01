@@ -249,10 +249,13 @@ SUBCASE("Derivatives needed by the Born functions")
                ))
         );
         // d_density_d_temperature_at_pressure_dt and
-        // d_density_d2_temperature_at_pressure_dt are tested in
+        // d2_density_d_temperature2_at_pressure_dt are tested in
         // test-r6_inverse.cpp.
         CHECK (
-               d_density_d2_temperature_at_pressure_density_dt (e.D, e.T)
+               d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
+                  e.D
+                , e.T
+               )
             == close_in_temperature (central_finite_difference <1, 1, 4> (
                   d_density_d_temperature
                 , temperature_step
@@ -261,7 +264,7 @@ SUBCASE("Derivatives needed by the Born functions")
                ))
         );
         CHECK (
-               d_density_d_temperature_density_at_pressure_temperature_dt (
+               d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
                   e.D
                 , e.T
                )
@@ -272,6 +275,7 @@ SUBCASE("Derivatives needed by the Born functions")
                 , e.T
                ))
         );
+            using namespace r6::detail;
             const auto
         delta = e.D / critical_density;
             const auto
@@ -279,15 +283,18 @@ SUBCASE("Derivatives needed by the Born functions")
             const auto
         numerator = [] (double const& d, double const& t)
         {
-            return r6::detail::dddt_numerator (d, t);
+            return d_density_d_temperature_at_pressure_numerator (d, t);
         };
             const auto
         denominator = [] (double const& d, double const& t)
         {
-            return r6::detail::dddt_denominator (d, t);
+            return d_density_d_temperature_at_pressure_denominator (d, t);
         };
         CHECK (
-               r6::detail::d_dddt_numerator_d_d (delta, tau)
+               d_density_d_temperature_at_pressure_numerator_d_delta (
+                  delta
+                , tau
+               )
             == close (central_finite_difference <0, 1, 4> (
                   numerator
                 , 1e-4 * delta
@@ -296,7 +303,10 @@ SUBCASE("Derivatives needed by the Born functions")
                ))
         );
         CHECK (
-               r6::detail::d_dddt_denominator_d_d (delta, tau)
+               d_density_d_temperature_at_pressure_denominator_d_delta (
+                  delta
+                , tau
+               )
             == close (central_finite_difference <0, 1, 4> (
                   denominator
                 , 1e-4 * delta

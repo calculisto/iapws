@@ -1212,7 +1212,7 @@ phi_r_dtt (auto const& delta, auto const& tau)
 
 // These are for the derivatives of the density
     constexpr auto
-dddt_numerator (const auto& delta, const auto& tau)
+d_density_d_temperature_at_pressure_numerator (const auto& delta, const auto& tau)
 {
     return 
           1 
@@ -1221,7 +1221,7 @@ dddt_numerator (const auto& delta, const auto& tau)
     ;
 }
     constexpr auto
-dddt_denominator (const auto& delta, const auto& tau)
+d_density_d_temperature_at_pressure_denominator (const auto& delta, const auto& tau)
 {
     return 
           1 
@@ -1231,7 +1231,7 @@ dddt_denominator (const auto& delta, const auto& tau)
 }
 
     constexpr auto
-d_dddt_numerator_d_t (const auto& delta, const auto& tau)
+d_density_d_temperature_at_pressure_numerator_d_tau (const auto& delta, const auto& tau)
 {
     return
           delta * phi_r_dt (delta, tau)
@@ -1240,7 +1240,7 @@ d_dddt_numerator_d_t (const auto& delta, const auto& tau)
     ;
 }
     constexpr auto
-d_dddt_denominator_d_t (const auto& delta, const auto& tau)
+d_density_d_temperature_at_pressure_denominator_d_tau (const auto& delta, const auto& tau)
 {
     return
           2 * delta * phi_r_dt (delta, tau)
@@ -1248,7 +1248,7 @@ d_dddt_denominator_d_t (const auto& delta, const auto& tau)
     ;
 }
     constexpr auto
-d_dddt_numerator_d_d (const auto& delta, const auto& tau)
+d_density_d_temperature_at_pressure_numerator_d_delta (const auto& delta, const auto& tau)
 {
     return
           phi_r_d (delta, tau) 
@@ -1258,7 +1258,7 @@ d_dddt_numerator_d_d (const auto& delta, const auto& tau)
     ;
 }
     constexpr auto
-d_dddt_denominator_d_d (const auto& delta, const auto& tau)
+d_density_d_temperature_at_pressure_denominator_d_delta (const auto& delta, const auto& tau)
 {
     return
           2 * phi_r_d (delta, tau) 
@@ -1339,9 +1339,9 @@ d_density_d_temperature_at_pressure_dt (auto const& density, auto const& tempera
         const auto
     tau = critical_temperature / temperature;
         const auto
-    N = detail::dddt_numerator (delta, tau);
+    N = detail::d_density_d_temperature_at_pressure_numerator (delta, tau);
         const auto
-    D = detail::dddt_denominator (delta, tau);
+    D = detail::d_density_d_temperature_at_pressure_denominator (delta, tau);
     return - density / temperature * N / D;
 }
     constexpr auto
@@ -1350,16 +1350,16 @@ d_density_d_temperature_at_pressure_td (auto const& temperature, auto const& den
     return d_density_d_temperature_at_pressure_dt (density, temperature);
 }
     constexpr auto
-d_density_d2_temperature_at_pressure_dt (auto const& density, auto const& temperature)
+d2_density_d_temperature2_at_pressure_dt (auto const& density, auto const& temperature)
 {
         const auto
     delta = density / critical_density;
         const auto
     tau = critical_temperature / temperature;
         const auto
-    N = detail::dddt_numerator (delta, tau);
+    N = detail::d_density_d_temperature_at_pressure_numerator (delta, tau);
         const auto
-    D = detail::dddt_denominator (delta, tau);
+    D = detail::d_density_d_temperature_at_pressure_denominator (delta, tau);
         const auto
     E = 
           1
@@ -1383,25 +1383,25 @@ d_density_d2_temperature_at_pressure_dt (auto const& density, auto const& temper
     );
 }
     constexpr auto
-d_density_d2_temperature_at_pressure_td (auto const& temperature, auto const& density)
+d2_density_d_temperature2_at_pressure_td (auto const& temperature, auto const& density)
 {
-    return d_density_d2_temperature_at_pressure_dt (density, temperature);
+    return d2_density_d_temperature2_at_pressure_dt (density, temperature);
 }
     constexpr auto
-d_density_d2_temperature_at_pressure_density_dt (auto const& density, auto const& temperature)
+d_density_d_temperature_at_pressure_d_temperature_at_density_dt (auto const& density, auto const& temperature)
 {
         const auto
     delta = density / critical_density;
         const auto
     tau = critical_temperature / temperature;
         const auto
-    N = detail::dddt_numerator (delta, tau);
+    N = detail::d_density_d_temperature_at_pressure_numerator (delta, tau);
         const auto
-    D = detail::dddt_denominator (delta, tau);
+    D = detail::d_density_d_temperature_at_pressure_denominator (delta, tau);
         const auto
-    NT = - detail::d_dddt_numerator_d_t (delta, tau) * tau / temperature;
+    NT = - detail::d_density_d_temperature_at_pressure_numerator_d_tau (delta, tau) * tau / temperature;
         const auto
-    DT = - detail::d_dddt_denominator_d_t (delta, tau) * tau / temperature;
+    DT = - detail::d_density_d_temperature_at_pressure_denominator_d_tau (delta, tau) * tau / temperature;
 
     return 
           density 
@@ -1416,26 +1416,26 @@ d_density_d2_temperature_at_pressure_density_dt (auto const& density, auto const
     ;
 }
     constexpr auto
-d_density_d2_temperature_at_pressure_density_td (auto const& temperature, auto const& density)
+d_density_d_temperature_at_pressure_d_temperature_at_density_td (auto const& temperature, auto const& density)
 {
-    return d_density_d2_temperature_at_pressure_density_dt (density, temperature);
+    return d_density_d_temperature_at_pressure_d_temperature_at_density_dt (density, temperature);
 }
 
     constexpr auto
-d_density_d_temperature_density_at_pressure_temperature_dt (auto const& density, auto const& temperature)
+d_density_d_temperature_at_pressure_d_density_at_temperature_dt (auto const& density, auto const& temperature)
 {
         const auto
     delta = density / critical_density;
         const auto
     tau = critical_temperature / temperature;
         const auto
-    N = detail::dddt_numerator (delta, tau);
+    N = detail::d_density_d_temperature_at_pressure_numerator (delta, tau);
         const auto
-    D = detail::dddt_denominator (delta, tau);
+    D = detail::d_density_d_temperature_at_pressure_denominator (delta, tau);
         const auto
-    ND = detail::d_dddt_numerator_d_d (delta, tau) / critical_density;
+    ND = detail::d_density_d_temperature_at_pressure_numerator_d_delta (delta, tau) / critical_density;
         const auto
-    DD = detail::d_dddt_denominator_d_d (delta, tau) / critical_density;
+    DD = detail::d_density_d_temperature_at_pressure_denominator_d_delta (delta, tau) / critical_density;
     // return - density / temperature * N / D;
     return 
         (
@@ -1445,10 +1445,10 @@ d_density_d_temperature_density_at_pressure_temperature_dt (auto const& density,
     ;
 }
     constexpr auto
-d_density_d_temperature_density_at_pressure_temperature_td (auto const& temperature, auto const& density)
+d_density_d_temperature_at_pressure_d_density_at_temperature_td (auto const& temperature, auto const& density)
 
 {
-    return d_density_d_temperature_density_at_pressure_temperature_dt (density, temperature);
+    return d_density_d_temperature_at_pressure_d_density_at_temperature_dt (density, temperature);
 
 }
 

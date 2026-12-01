@@ -439,7 +439,7 @@ TEST_CASE("r6_inverse.hpp")
                    )
             );
             CHECK (
-                   d_density_d2_temperature_at_pressure_dt (e.D, e.T)
+                   d2_density_d_temperature2_at_pressure_dt (e.D, e.T)
                 == relative_approx (
                          central_finite_difference <0, 1, 4> (
                               d_density_d_temperature

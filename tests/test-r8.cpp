@@ -601,9 +601,9 @@ SUBCASE ("Derivatives")
             CHECK(d_relative_permittivity_d_temperature_at_pressure == Approx { d_relative_permittivity_d_temperature_at_pressure_fd });
         }{
                 const auto
-            d_density_d2_temperature_at_pressure_density = r6::d_density_d2_temperature_at_pressure_density_dt (density, temperature);
+            d_density_d_temperature_at_pressure_d_temperature_at_density = r6::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (density, temperature);
                 const auto
-            d_density_d_temperature_density_at_pressure_temperature = r6::d_density_d_temperature_density_at_pressure_temperature_dt (density, temperature);
+            d_density_d_temperature_at_pressure_d_density_at_temperature = r6::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (density, temperature);
             {
                 CHECK(
                     d_density_d_temperature_at_pressure == Approx { 
@@ -615,14 +615,14 @@ SUBCASE ("Derivatives")
                         ) 
                 });
                 CHECK(
-                    d_density_d2_temperature_at_pressure_density == Approx { central_finite_difference <1> (
+                    d_density_d_temperature_at_pressure_d_temperature_at_density == Approx { central_finite_difference <1> (
                           r6::d_density_d_temperature_at_pressure_dt <double, double>
                         , 1e-6
                         , density
                         , temperature
                 ) });
                 CHECK(
-                    d_density_d_temperature_density_at_pressure_temperature == Approx { central_finite_difference <0> (
+                    d_density_d_temperature_at_pressure_d_density_at_temperature == Approx { central_finite_difference <0> (
                           r6::d_density_d_temperature_at_pressure_dt <double, double>
                         , 1e-6
                         , density
@@ -662,8 +662,8 @@ SUBCASE ("Derivatives")
                   density
                 , temperature
                 , d_density_d_temperature_at_pressure
-                , d_density_d2_temperature_at_pressure_density
-                , d_density_d_temperature_density_at_pressure_temperature
+                , d_density_d_temperature_at_pressure_d_temperature_at_density
+                , d_density_d_temperature_at_pressure_d_density_at_temperature
             );
                 const auto
             d_relative_permittivity_d2_temperature_at_pressure_fd = central_finite_difference <1> (
