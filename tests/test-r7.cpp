@@ -3,6 +3,7 @@
 #include <array>
 #include <cmath>
 #include <string>
+#include <calculisto/finite_difference/finite_difference.hpp>
 #include <calculisto/root_finding/root_finding.hpp>
 #include <calculisto/iapws/r7.hpp>
     using namespace calculisto::thermodynamics::iapws::r7;
@@ -518,6 +519,56 @@ TEST_CASE("r7.hpp")
                r2_metastable_vapor::speed_of_sound_pt (1.5e6, 450.)
             == relative_approx (0.481941819e3, 5e-9)
         );
+        // The properties without check values, against their definitions
+        // at the same states: alpha_v = (dv/dT)_p / v, kappa_T =
+        // -(dv/dp)_T / v, beta_p = (dp/dT)_v / p = -(dv/dT)_p / (dv/dp)_T
+        // / p, the isothermal stress coefficient -(dp/dv)_T / p, f = g - p v.
+        // Measured: within 4.7e-12 with central differences (of accuracy
+        // 4) of steps 100 Pa and 0.01 K, whose rounding reaches 4.7e-10
+        // with steps of 1e-4 K; f within 1.1e-15.
+        for (auto [p, t]: { std::array { 1.0e6, 450. }
+                          , std::array { 1.0e6, 440. }
+                          , std::array { 1.5e6, 450. } })
+        {
+                using calculisto::finite_difference::central_finite_difference;
+                namespace m = r2_metastable_vapor;
+                auto const
+            volume = [] (double pressure, double temperature)
+            {
+                return m::massic_volume_pt (pressure, temperature);
+            };
+                auto const
+            v = volume (p, t);
+                auto const
+            d_v_d_t = central_finite_difference <1, 1, 4> (volume, 0.01, p, t);
+                auto const
+            d_v_d_p = central_finite_difference <0, 1, 4> (volume, 100., p, t);
+            INFO ("p = ", p, ", T = ", t);
+            CHECK (m::density_pt (p, t) == 1 / v);
+            CHECK (
+                   m::isobaric_cubic_expansion_coefficient_pt (p, t)
+                == relative_approx (d_v_d_t / v, 1e-10)
+            );
+            CHECK (
+                   m::isothermal_compressibility_pt (p, t)
+                == relative_approx (-d_v_d_p / v, 1e-10)
+            );
+            CHECK (
+                   m::relative_pressure_coefficient_pt (p, t)
+                == relative_approx (-d_v_d_t / d_v_d_p / p, 1e-10)
+            );
+            CHECK (
+                   m::isothermal_stress_coefficient_pt (p, t)
+                == relative_approx (-1 / (d_v_d_p * p), 1e-10)
+            );
+            CHECK (
+                   m::massic_helmholtz_free_energy_pt (p, t)
+                == relative_approx (
+                         m::massic_gibbs_free_energy_pt (p, t) - p * v
+                       , 1e-14
+                   )
+            );
+        }
     };
     SUBCASE("iapws-r7-region-3")
     {

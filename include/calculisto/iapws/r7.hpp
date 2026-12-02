@@ -2694,6 +2694,57 @@ speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
     );
 }
     auto
+density_pt (auto const& pressure, auto const& temperature) noexcept
+{
+    return 1 / massic_volume_pt (pressure, temperature);
+}
+    auto
+isobaric_cubic_expansion_coefficient_pt (
+      auto const& pressure
+    , auto const& temperature
+) noexcept
+{
+        auto const
+    pi = pressure / 1e6;
+        auto const
+    tau = 540 * (1) / temperature;
+    return
+          (1. - tau * detail::gamma_pt (pi, tau) / detail::gamma_p (pi, tau))
+        / temperature;
+}
+    auto
+isothermal_compressibility_pt (
+      auto const& pressure
+    , auto const& temperature
+) noexcept
+{
+        auto const
+    pi = pressure / 1e6;
+        auto const
+    tau = 540 * (1) / temperature;
+    return
+          (-pi * detail::gamma_pp (pi, tau) / detail::gamma_p (pi, tau))
+        / pressure;
+}
+    auto
+relative_pressure_coefficient_pt (
+      auto const& pressure
+    , auto const& temperature
+) noexcept
+{
+    return isobaric_cubic_expansion_coefficient_pt (pressure, temperature)
+        / pressure / isothermal_compressibility_pt (pressure, temperature);
+}
+    auto
+isothermal_stress_coefficient_pt (
+      auto const& pressure
+    , auto const& temperature
+) noexcept
+{
+    return 1. / pressure / massic_volume_pt (pressure, temperature)
+        / isothermal_compressibility_pt (pressure, temperature);
+}
+    auto
 massic_gibbs_free_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -2704,6 +2755,15 @@ massic_gibbs_free_energy_pt (
         auto const
     tau = 540 * (1) / temperature;
     return detail::gamma (pi, tau) * massic_gas_constant * temperature;
+}
+    auto
+massic_helmholtz_free_energy_pt (
+      auto const& pressure
+    , auto const& temperature
+) noexcept
+{
+    return massic_internal_energy_pt (pressure, temperature)
+        - temperature * massic_entropy_pt (pressure, temperature);
 }
 } // namespace r2_metastable_vapor
 
