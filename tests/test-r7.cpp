@@ -1285,7 +1285,7 @@ TEST_CASE("r7.hpp")
         // 14 gives 1.80e-2, hence 2e-2.
             namespace
         root_finding = calculisto::root_finding;
-            const auto
+            auto const
         tolerance = [] (int subregion)
         {
             switch (subregion)
@@ -1299,23 +1299,23 @@ TEST_CASE("r7.hpp")
                 default: return 1e-5;
             }
         };
-            const auto
+            auto const
         check = [&] (double pressure, double temperature)
         {
             if (region_pt (pressure, temperature) != 3)
             {
                 return;
             }
-                const auto
+                auto const
             subregion = r3::detail::subregion_pt (pressure, temperature);
             INFO (
                   "p = ", pressure, ", T = ", temperature
                 , ", subregion 3"
                 , std::string (1, static_cast <char> ('a' + subregion - 1))
             );
-                const auto
+                auto const
             density = r3::density_pt (pressure, temperature);
-                const auto
+                auto const
             root = root_finding::newton (
                   [&] (double d)
                   {

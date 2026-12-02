@@ -146,17 +146,17 @@ TEST_CASE("r6_inverse.hpp")
     // rounded to 9 digits, which the inversion in the liquid amplifies),
     // against r6: within 1e-11 relative (measured: 6.3e-13 for the density,
     // 3.7e-14 for the temperature, 2.8e-12 for the properties, at 647 K).
-        const auto
+        auto const
     close = [] (double const& expected)
     {
         return relative_approx (expected, 1e-11);
     };
-    for(const auto& e: r6::detail::table_7)
+    for(auto const& e: r6::detail::table_7)
     {
         INFO ("D = ", e.D, ", T = ", e.T);
-            const auto
+            auto const
         pressure = r6::pressure_dt (e.D, e.T);
-            const auto
+            auto const
         guess = r7::density_pt (pressure, e.T);
 
         // Density, without and with an initial guess and info.
@@ -178,7 +178,7 @@ TEST_CASE("r6_inverse.hpp")
         CHECK (temperature_dp (e.D, pressure) == close (e.T));
 
         // Properties, in each form.
-            const auto
+            auto const
         isochoric_heat_capacity
             = r6::massic_isochoric_heat_capacity_dt (e.D, e.T);
         CHECK (
@@ -198,7 +198,7 @@ TEST_CASE("r6_inverse.hpp")
                ).first
             == close (isochoric_heat_capacity)
         );
-            const auto
+            auto const
         speed = r6::speed_of_sound_dt (e.D, e.T);
         CHECK (speed_of_sound_tp (e.T, pressure) == close (speed));
         CHECK (speed_of_sound_pt (pressure, e.T, guess) == close (speed));
@@ -206,7 +206,7 @@ TEST_CASE("r6_inverse.hpp")
                speed_of_sound_tp (e.T, pressure, guess, info::evaluations).first
             == close (speed)
         );
-            const auto
+            auto const
         entropy = r6::massic_entropy_dt (e.D, e.T);
         CHECK (massic_entropy_pt (pressure, e.T) == close (entropy));
         CHECK (massic_entropy_tp (e.T, pressure, guess) == close (entropy));
@@ -220,7 +220,7 @@ TEST_CASE("r6_inverse.hpp")
         );
     }
     {
-            const auto
+            auto const
         [ r, i ] = density_tp (300.0,  0.992418352e-1 * 1e6, info::convergence);
         CHECK(i.convergence.size () > 1);
     }
@@ -235,9 +235,9 @@ TEST_CASE("r6_inverse.hpp")
         for (auto const& e: r6::detail::table_7)
         {
             INFO ("D = ", e.D, ", T = ", e.T);
-                const auto
+                auto const
             pressure = r6::pressure_dt (e.D, e.T);
-                const auto
+                auto const
             check = [] (
                   auto const& expected
                 , auto const& pt
@@ -250,7 +250,7 @@ TEST_CASE("r6_inverse.hpp")
                 CHECK (pt_info.first == relative_approx (expected, 1e-10));
                 CHECK (tp_guess == relative_approx (expected, 1e-10));
             };
-                const auto
+                auto const
             guess = 1.001 * e.D;
             #define CHECK_PROPERTY(NAME)                                    \
                 INFO (#NAME);                                               \
@@ -298,9 +298,9 @@ TEST_CASE("r6_inverse.hpp")
         for (auto const& e: r6::detail::table_7)
         {
             INFO ("D = ", e.D, ", T = ", e.T);
-                const auto
+                auto const
             pressure = r6::pressure_dt (e.D, e.T);
-                const auto
+                auto const
             check = [] (
                   auto const& expected
                 , auto const& pd
@@ -313,7 +313,7 @@ TEST_CASE("r6_inverse.hpp")
                 CHECK (pd_info.first == relative_approx (expected, 1e-9));
                 CHECK (dp_guess == relative_approx (expected, 1e-9));
             };
-                const auto
+                auto const
             guess = 1.01 * e.T;
             #define CHECK_PROPERTY(NAME)                                    \
                 INFO (#NAME);                                               \
@@ -361,10 +361,10 @@ TEST_CASE("r6_inverse.hpp")
         // relative; measured: 5.6e-4, 9.9e-6, 7.3e-4).
         for (auto i = 0u; i < table_13_1_liquid.size (); ++i)
         {
-                const auto
+                auto const
             temperature = table_13_1_liquid.at (i).T;
             INFO("Temperature = ", temperature);
-                const auto
+                auto const
             [ pressure, density_liquid, density_gas ]
                 = saturation_pressure_t (temperature);
             CHECK (
@@ -387,17 +387,17 @@ TEST_CASE("r6_inverse.hpp")
         // entropy of the saturated liquid at the triple point are zero, and
         // its enthalpy is 0.611 782 J/kg (measured: u = -1.3e-8 J/kg,
         // s = -2.0e-11 J/(kg K), h = 0.611782 J/kg to 6 digits).
-            const auto
+            auto const
         temperature = 273.16;
-            const auto
+            auto const
         [ pressure, density_liquid, density_gas ]
             = saturation_pressure_t (temperature);
-            const auto
+            auto const
         internal_energy
             = r6::massic_internal_energy_dt (density_liquid, temperature);
-            const auto
+            auto const
         entropy = r6::massic_entropy_dt (density_liquid, temperature);
-            const auto
+            auto const
         enthalpy = r6::massic_enthalpy_dt (density_liquid, temperature);
         CHECK (fabs (internal_energy) <= 1e-7);
         CHECK (fabs (entropy) <= 1e-9);
@@ -420,7 +420,7 @@ TEST_CASE("r6_inverse.hpp")
                 double
             density_gas;
         };
-            const auto
+            auto const
         table_8 = std::array <saturation_t, 3> {{
               { 275., 0.698451167e3, 0.999887406e3, 0.550664919e-2 }
             , { 450., 0.932203564e6, 0.890341250e3, 0.481200360e1 }
@@ -429,7 +429,7 @@ TEST_CASE("r6_inverse.hpp")
         for (auto const& e: table_8)
         {
             INFO ("T = ", e.temperature);
-                const auto
+                auto const
             [ temperature, density_liquid, density_gas ]
                 = saturation_temperature_p (e.pressure);
             CHECK (temperature == relative_approx (e.temperature, 5e-9));
@@ -442,10 +442,10 @@ TEST_CASE("r6_inverse.hpp")
         for (auto const temperature: { 273.16, 300., 400., 500., 600., 647. })
         {
             INFO ("T = ", temperature);
-                const auto
+                auto const
             [ pressure, density_liquid, density_gas ]
                 = saturation_pressure_t (temperature);
-                const auto
+                auto const
             [ found, found_liquid, found_gas, info ]
                 = saturation_temperature_p (pressure, info::evaluations);
             CHECK (info.converged);
@@ -463,7 +463,7 @@ TEST_CASE("r6_inverse.hpp")
         // the default options; the guesses differ in their first point.
             namespace
         root_finding = calculisto::root_finding;
-            const auto
+            auto const
         check_forms = [&] (
               auto const& solve
             , auto const& split
@@ -473,7 +473,7 @@ TEST_CASE("r6_inverse.hpp")
         ){
                 using
             options_t = std::decay_t <decltype (options)>;
-                const auto
+                auto const
             complete = [&] (auto const& initial_guess, auto const&... rest)
             {
                 return std::apply (
@@ -484,9 +484,9 @@ TEST_CASE("r6_inverse.hpp")
                     , initial_guess
                 );
             };
-                const auto
+                auto const
             value = [&] (auto const& result) { return split (result).first; };
-                const auto
+                auto const
             first_point = [&] (auto const& result)
             {
                 return std::get <0> (
@@ -494,14 +494,14 @@ TEST_CASE("r6_inverse.hpp")
                 );
             };
             // The complete forms, with each guess and options.
-                const auto
+                auto const
             by_default
                 = complete (default_guess, options_t {}, info::convergence);
-                const auto
+                auto const
             by_guess = complete (guess, options_t {}, info::convergence);
-                const auto
+                auto const
             by_options = complete (default_guess, options, info::convergence);
-                const auto
+                auto const
             by_guess_options = complete (guess, options, info::convergence);
             REQUIRE (first_point (by_guess) != first_point (by_default));
             REQUIRE (value (by_options) != value (by_default));
@@ -515,7 +515,7 @@ TEST_CASE("r6_inverse.hpp")
             CHECK (complete (guess, options) == value (by_guess_options));
 
             // With info
-                const auto
+                auto const
             check_info = [&] (auto const& result, auto const& expected)
             {
                 CHECK (value (result) == value (expected));
@@ -529,21 +529,21 @@ TEST_CASE("r6_inverse.hpp")
                 , by_guess_options
             );
         };
-            const auto
+            auto const
         identity = [] (auto const& result) { return result; };
-            const auto
+            auto const
         options = root_finding::newton_options_t <double, double, double> {
             .converged = [] (auto const&...) { return true; }
         };
-            const auto
+            auto const
         density = 0.996556e3;
-            const auto
+            auto const
         temperature = 300.;
-            const auto
+            auto const
         pressure = r6::pressure_dt (density, temperature);
         {
             INFO ("density_pt");
-                const auto
+                auto const
             guess = initial_density_pt (pressure, temperature);
             check_forms (
                   [&] (auto const&... optional)
@@ -558,7 +558,7 @@ TEST_CASE("r6_inverse.hpp")
         }
         {
             INFO ("massic_entropy_pt");
-                const auto
+                auto const
             guess = initial_density_pt (pressure, temperature);
             check_forms (
                   [&] (auto const&... optional)
@@ -577,7 +577,7 @@ TEST_CASE("r6_inverse.hpp")
         }
         {
             INFO ("temperature_pd");
-                const auto
+                auto const
             guess = initial_temperature_pd (pressure, density);
             check_forms (
                   [&] (auto const&... optional)
@@ -592,7 +592,7 @@ TEST_CASE("r6_inverse.hpp")
         }
         {
             INFO ("massic_entropy_pd");
-                const auto
+                auto const
             guess = initial_temperature_pd (pressure, density);
             check_forms (
                   [&] (auto const&... optional)
@@ -605,23 +605,23 @@ TEST_CASE("r6_inverse.hpp")
                 , options
             );
         }
-            const auto
+            auto const
         saturation_options
             = root_finding::multidimensional_newton_options_t <3, double> {
                 .converged = [] (auto const&...) { return true; }
             };
-            const auto
+            auto const
         split_saturation = [] (auto const& result)
         {
-                const auto&
+                auto const&
             [ first, second, third, info ] = result;
             return std::pair { std::tuple { first, second, third }, info };
         };
         {
             INFO ("saturation_pressure_t");
-                const auto
+                auto const
             saturation_pressure = r7::saturation_pressure_t (temperature);
-                const auto
+                auto const
             guess = std::tuple {
                   saturation_pressure
                 , r7::r1::density_pt (saturation_pressure, temperature)
@@ -644,12 +644,12 @@ TEST_CASE("r6_inverse.hpp")
         }
         {
             INFO ("saturation_temperature_p");
-                const auto
+                auto const
             saturation_pressure = 0.1e6;
-                const auto
+                auto const
             saturation_temperature
                 = r7::saturation_temperature_p (saturation_pressure);
-                const auto
+                auto const
             guess = std::tuple {
                   saturation_temperature
                 , r7::r1::density_pt (
@@ -690,43 +690,43 @@ TEST_CASE("r6_inverse.hpp")
         for (auto const temperature: { 300., 450., 600., 640. })
         {
             INFO ("T = ", temperature);
-                const auto
+                auto const
             [ pressure, density_liquid, density_gas ]
                 = saturation_pressure_t (temperature);
-                const auto
+                auto const
             tau = critical_temperature / temperature;
-                const auto
+                auto const
             pi =
                   pressure
                 / massic_gas_constant
                 / temperature
                 / critical_density
             ;
-                const auto
+                auto const
             pi_per_tau = pi / tau;
-                const auto
+                auto const
             delta_p = density_liquid / critical_density;
-                const auto
+                auto const
             delta_pp = density_gas / critical_density;
             // The unknowns of the system at a given temperature, then of the
             // system at a given pressure.
             for (auto const at_pressure: { false, true })
             {
                 INFO ("at given pressure: ", at_pressure);
-                    const auto
+                    auto const
                 x = std::array {
                       delta_p
                     , delta_pp
                     , at_pressure ? tau : pi
                 };
-                    const auto
+                    auto const
                 function = [&] (std::array <double, 3> const& y)
                 {
                     return at_pressure
                         ? r6_inverse::detail::f_saturation_p (y, pi_per_tau)
                         : r6_inverse::detail::f_saturation (y, tau);
                 };
-                    const auto
+                    auto const
                 jacobian = at_pressure
                     ? r6_inverse::detail::j_saturation_p (x, pi_per_tau)
                     : r6_inverse::detail::j_saturation (x, tau);
@@ -735,7 +735,7 @@ TEST_CASE("r6_inverse.hpp")
                     // The errors relative to the largest entry of the row:
                     // some entries are differences of large terms, which
                     // nearly cancel.
-                        const auto
+                        auto const
                     scale = std::max ({
                           fabs (jacobian[i][0])
                         , fabs (jacobian[i][1])
@@ -744,7 +744,7 @@ TEST_CASE("r6_inverse.hpp")
                     for (auto k = 0u; k < 3; ++k)
                     {
                         INFO ("row ", i, ", column ", k);
-                            const auto
+                            auto const
                         component = [&] (double const& value)
                         {
                                 auto
@@ -752,7 +752,7 @@ TEST_CASE("r6_inverse.hpp")
                             y[k] = value;
                             return function (y)[i];
                         };
-                            const auto
+                            auto const
                         finite_difference = central_finite_difference <
                               0
                             , 1
@@ -775,23 +775,23 @@ TEST_CASE("r6_inverse.hpp")
         // 5.1e-9). Next to the critical point (647 K, 358 kg/m3), the
         // density varies too steeply with the temperature for that step:
         // there, a step of 1e-8 and a tolerance of 1e-6 (measured: 7.4e-8).
-        for(const auto& e: r6::detail::table_7)
+        for(auto const& e: r6::detail::table_7)
         {
             INFO("D= ", e.D, ", T= ", e.T);
-                const auto
+                auto const
             near_critical = e.T == 647.;
-                const auto
+                auto const
             temperature_step = (near_critical ? 1e-8 : 1e-4) * e.T;
-                const auto
+                auto const
             tolerance = near_critical ? 1e-6 : 1e-8;
-                const auto
+                auto const
             pressure = r6::pressure_dt (e.D, e.T);
-                const auto
+                auto const
             density = [] (double const& t, double const& p)
             {
                 return r6_inverse::density_tp (t, p);
             };
-                const auto
+                auto const
             d_density_d_temperature = [] (double const& t, double const& p)
             {
                 return d_density_d_temperature_at_pressure_dt (

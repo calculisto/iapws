@@ -15,7 +15,7 @@ SUBCASE("base functions")
 {
             using namespace r6::detail;
     // To their 9 significant digits: within 5e-9 relative.
-        const auto
+        auto const
     table = [] (double const& expected)
     {
         return relative_approx (expected, 5e-9);
@@ -67,11 +67,11 @@ SUBCASE("base functions")
 } // SUBCASE("base functions")
 SUBCASE("derivatives, including the third-orders")
 {
-    for(const auto& e: r6::detail::table_7)
+    for(auto const& e: r6::detail::table_7)
     {
-            const auto
+            auto const
         delta = e.D / critical_density;
-            const auto
+            auto const
         tau = critical_temperature / e.T;
         INFO ("D= ", e.D, ", T= ", e.T, ", delta= ", delta, ", tau= ", tau);
 
@@ -434,7 +434,7 @@ SUBCASE("derivatives, including the third-orders")
 }
 SUBCASE("main API")
 {
-    for(const auto& e: r6::detail::table_7)
+    for(auto const& e: r6::detail::table_7)
     {
         INFO (
               "D= "
@@ -467,31 +467,31 @@ SUBCASE("Derivatives needed by the Born functions")
     // (647 K, 358 kg/m3), the derivatives with respect to the temperature
     // vary too steeply for that step: there, a step of 1e-8 and a tolerance
     // of 1e-6 (measured: 1.9e-7).
-    for(const auto& e: r6::detail::table_7)
+    for(auto const& e: r6::detail::table_7)
     {
         INFO ("D= ", e.D, ", T= ", e.T);
-            const auto
+            auto const
         near_critical = e.T == 647.;
-            const auto
+            auto const
         density_step = 1e-4 * e.D;
-            const auto
+            auto const
         temperature_step = (near_critical ? 1e-8 : 1e-4) * e.T;
-            const auto
+            auto const
         close = [] (double const& expected)
         {
             return relative_approx (expected, 1e-8);
         };
-            const auto
+            auto const
         close_in_temperature = [near_critical] (double const& expected)
         {
             return relative_approx (expected, near_critical ? 1e-6 : 1e-8);
         };
-            const auto
+            auto const
         pressure = [] (double const& d, double const& t)
         {
             return pressure_dt (d, t);
         };
-            const auto
+            auto const
         d_density_d_temperature = [] (double const& d, double const& t)
         {
             return d_density_d_temperature_at_pressure_dt (d, t);
@@ -533,16 +533,16 @@ SUBCASE("Derivatives needed by the Born functions")
                ))
         );
             using namespace r6::detail;
-            const auto
+            auto const
         delta = e.D / critical_density;
-            const auto
+            auto const
         tau = critical_temperature / e.T;
-            const auto
+            auto const
         numerator = [] (double const& d, double const& t)
         {
             return d_density_d_temperature_at_pressure_numerator (d, t);
         };
-            const auto
+            auto const
         denominator = [] (double const& d, double const& t)
         {
             return d_density_d_temperature_at_pressure_denominator (d, t);
@@ -582,74 +582,74 @@ SUBCASE("definitions")
     // liquid it is a small difference of large terms). Not next to the
     // critical point (647 K, 358 kg/m3), where the derivatives vary too
     // steeply for central differences.
-    for (const auto& e: r6::detail::table_7)
+    for (auto const& e: r6::detail::table_7)
     {
         if (e.T == 647.)
         {
             continue;
         }
         INFO ("D = ", e.D, ", T = ", e.T);
-            const auto
+            auto const
         density = e.D;
-            const auto
+            auto const
         temperature = e.T;
-            const auto
+            auto const
         f = [] (double const& d, double const& t)
         {
             return massic_helmholtz_free_energy_dt (d, t);
         };
-            const auto
+            auto const
         p = [] (double const& d, double const& t)
         {
             return pressure_dt (d, t);
         };
-            const auto
+            auto const
         density_step = 1e-4 * density;
-            const auto
+            auto const
         temperature_step = 1e-4 * temperature;
-            const auto
+            auto const
         f_d = central_finite_difference <0, 1, 4> (
               f
             , density_step
             , density
             , temperature
         );
-            const auto
+            auto const
         f_t = central_finite_difference <1, 1, 4> (
               f
             , temperature_step
             , density
             , temperature
         );
-            const auto
+            auto const
         f_tt = central_finite_difference <1, 2, 4> (
               f
             , 10 * temperature_step
             , density
             , temperature
         );
-            const auto
+            auto const
         p_d = central_finite_difference <0, 1, 4> (
               p
             , density_step
             , density
             , temperature
         );
-            const auto
+            auto const
         p_t = central_finite_difference <1, 1, 4> (
               p
             , temperature_step
             , density
             , temperature
         );
-            const auto
+            auto const
         helmholtz = massic_helmholtz_free_energy_dt (density, temperature);
-            const auto
+            auto const
         pressure = pressure_dt (density, temperature);
-            const auto
+            auto const
         isochoric_heat_capacity
             = massic_isochoric_heat_capacity_dt (density, temperature);
-            const auto
+            auto const
         close = [] (double const& expected)
         {
             return relative_approx (expected, 1e-8);
@@ -713,14 +713,14 @@ SUBCASE("Joule-Thomson and isentropic coefficients")
     // differences of order 4: within 1e-8 relative (measured: 4.8e-10, and
     // 3.4e-9 at 647 K, 358 kg/m3, where the derivatives in the temperature
     // need a relative step of 1e-6 instead of 1e-4).
-    for (const auto& e: r6::detail::table_7)
+    for (auto const& e: r6::detail::table_7)
     {
         INFO ("D = ", e.D, ", T = ", e.T);
-            const auto
+            auto const
         density_step = 1e-4 * e.D;
-            const auto
+            auto const
         temperature_step = (e.T == 647. ? 1e-6 : 1e-4) * e.T;
-            const auto
+            auto const
         d_density = [&] (auto const& f)
         {
             return central_finite_difference <0, 1, 4> (
@@ -730,7 +730,7 @@ SUBCASE("Joule-Thomson and isentropic coefficients")
                 , e.T
             );
         };
-            const auto
+            auto const
         d_temperature = [&] (auto const& f)
         {
             return central_finite_difference <1, 1, 4> (
@@ -740,42 +740,42 @@ SUBCASE("Joule-Thomson and isentropic coefficients")
                 , e.T
             );
         };
-            const auto
+            auto const
         h = [] (double const& d, double const& t)
         {
             return massic_enthalpy_dt (d, t);
         };
-            const auto
+            auto const
         s = [] (double const& d, double const& t)
         {
             return massic_entropy_dt (d, t);
         };
-            const auto
+            auto const
         p = [] (double const& d, double const& t)
         {
             return pressure_dt (d, t);
         };
-            const auto
+            auto const
         h_d = d_density (h);
-            const auto
+            auto const
         h_t = d_temperature (h);
-            const auto
+            auto const
         s_d = d_density (s);
-            const auto
+            auto const
         s_t = d_temperature (s);
-            const auto
+            auto const
         p_d = d_density (p);
-            const auto
+            auto const
         p_t = d_temperature (p);
-            const auto
+            auto const
         d_enthalpy_d_pressure_at_temperature = h_d / p_d;
-            const auto
+            auto const
         d_enthalpy_d_temperature_at_pressure = h_t - h_d * p_t / p_d;
-            const auto
+            auto const
         d_entropy_d_pressure_at_temperature = s_d / p_d;
-            const auto
+            auto const
         d_entropy_d_temperature_at_pressure = s_t - s_d * p_t / p_d;
-            const auto
+            auto const
         close = [] (double const& expected)
         {
             return relative_approx (expected, 1e-8);
@@ -826,13 +826,13 @@ SUBCASE("virial coefficients")
     }){
         INFO ("T = ", temperature);
             using namespace r6::detail;
-            const auto
+            auto const
         tau = critical_temperature / temperature;
-            const auto
+            auto const
         delta = 1e-10;
-            const auto
+            auto const
         limit_d = 2 * phi_r_d (delta, tau) - phi_r_d (2 * delta, tau);
-            const auto
+            auto const
         limit_dd = 2 * phi_r_dd (delta, tau) - phi_r_dd (2 * delta, tau);
         CHECK (
                second_virial_coefficient_t (temperature)
@@ -849,7 +849,7 @@ SUBCASE("virial coefficients")
         // others, on their own (measured: 5.6e-14). Far from the critical
         // temperature, they underflow to 0, as do their limits: the floor of
         // an absolute tolerance of the smallest double lets those zeros pass.
-            const auto
+            auto const
         underflow = std::numeric_limits <double>::min ();
         CHECK (
                virial_b_non_analytical (tau)
@@ -874,16 +874,16 @@ SUBCASE("isobaric heat capacity")
     // Its definition, c_p = (dh/dT)_p, by central differences (within
     // 6.7e-10 relative at the states of Table 7). Not next to the critical
     // point (647 K, 358 kg/m3), where c_p varies too steeply for them.
-    for (const auto& e: r6::detail::table_7)
+    for (auto const& e: r6::detail::table_7)
     {
         if (e.T == 647.)
         {
             continue;
         }
         INFO ("D = ", e.D, ", T = ", e.T);
-            const auto
+            auto const
         pressure = pressure_dt (e.D, e.T);
-            const auto
+            auto const
         d_enthalpy_d_temperature_at_pressure = central_finite_difference <
               1
             , 1
