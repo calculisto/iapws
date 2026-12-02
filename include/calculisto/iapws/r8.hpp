@@ -783,5 +783,79 @@ d2_relative_permittivity_d_temperature2_at_pressure_td (
         , d_density_d_temperature_at_pressure_d_density_at_temperature
     );
 }
+
+// The derivatives at constant pressure, with the derivatives of the density
+// from R6 (IAPWS-95), as R8-97 prescribes for the density.
+    auto
+d_relative_permittivity_d_pressure_at_temperature_dt (
+      auto const& density
+    , auto const& temperature
+){
+    return d_relative_permittivity_d_pressure_at_temperature_dt (
+          density
+        , temperature
+        , 1 / r6::d_pressure_d_density_at_temperature_dt (density, temperature)
+    );
+}
+    auto
+d_relative_permittivity_d_pressure_at_temperature_td (
+      auto const& temperature
+    , auto const& density
+){
+    return d_relative_permittivity_d_pressure_at_temperature_dt (
+          density
+        , temperature
+    );
+}
+    auto
+d_relative_permittivity_d_temperature_at_pressure_dt (
+      auto const& density
+    , auto const& temperature
+){
+    return d_relative_permittivity_d_temperature_at_pressure_dt (
+          density
+        , temperature
+        , r6::d_density_d_temperature_at_pressure_dt (density, temperature)
+    );
+}
+    auto
+d_relative_permittivity_d_temperature_at_pressure_td (
+      auto const& temperature
+    , auto const& density
+){
+    return d_relative_permittivity_d_temperature_at_pressure_dt (
+          density
+        , temperature
+    );
+}
+    auto
+d2_relative_permittivity_d_temperature2_at_pressure_dt (
+      auto const& density
+    , auto const& temperature
+){
+    return d2_relative_permittivity_d_temperature2_at_pressure_dt (
+          density
+        , temperature
+        , r6::d_density_d_temperature_at_pressure_dt (density, temperature)
+        , r6::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
+              density
+            , temperature
+          )
+        , r6::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
+              density
+            , temperature
+          )
+    );
+}
+    auto
+d2_relative_permittivity_d_temperature2_at_pressure_td (
+      auto const& temperature
+    , auto const& density
+){
+    return d2_relative_permittivity_d_temperature2_at_pressure_dt (
+          density
+        , temperature
+    );
+}
 } // namespace r8_09_1997
 } // namespace calculisto::thermodynamics::iapws::r8

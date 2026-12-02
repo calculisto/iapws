@@ -10,50 +10,6 @@
     using namespace calculisto::thermodynamics::iapws::r6;
     using calculisto::finite_difference::central_finite_difference;
 
-// R8's derivatives at constant pressure at (rho, T), from R6's derivatives
-// of the density.
-    auto
-d_relative_permittivity_d_pressure_at_temperature (
-      double density
-    , double temperature
-){
-    return d_relative_permittivity_d_pressure_at_temperature_dt (
-          density
-        , temperature
-        , 1 / d_pressure_d_density_at_temperature_dt (density, temperature)
-    );
-}
-    auto
-d_relative_permittivity_d_temperature_at_pressure (
-      double density
-    , double temperature
-){
-    return d_relative_permittivity_d_temperature_at_pressure_dt (
-          density
-        , temperature
-        , d_density_d_temperature_at_pressure_dt (density, temperature)
-    );
-}
-    auto
-d2_relative_permittivity_d_temperature2_at_pressure (
-      double density
-    , double temperature
-){
-    return d2_relative_permittivity_d_temperature2_at_pressure_dt (
-          density
-        , temperature
-        , d_density_d_temperature_at_pressure_dt (density, temperature)
-        , d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
-              density
-            , temperature
-          )
-        , d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
-              density
-            , temperature
-          )
-    );
-}
-
 TEST_CASE("r8.hpp")
 {
     SUBCASE("Table 4 of R8-97")
@@ -220,7 +176,7 @@ TEST_CASE("r8.hpp")
                 == within_half_unit (row.relative_permittivity)
             );
             CHECK (
-                   d_relative_permittivity_d_pressure_at_temperature (
+                   d_relative_permittivity_d_pressure_at_temperature_dt (
                          density
                        , temperature
                    ) * 1e6
@@ -229,7 +185,7 @@ TEST_CASE("r8.hpp")
                    )
             );
             CHECK (
-                   d_relative_permittivity_d_temperature_at_pressure (
+                   d_relative_permittivity_d_temperature_at_pressure_dt (
                          density
                        , temperature
                    )
@@ -238,7 +194,7 @@ TEST_CASE("r8.hpp")
                    )
             );
             CHECK (
-                   d2_relative_permittivity_d_temperature2_at_pressure (
+                   d2_relative_permittivity_d_temperature2_at_pressure_dt (
                          density
                        , temperature
                    )
@@ -466,6 +422,36 @@ TEST_CASE("r8.hpp")
                    , d_density_d_temperature_at_pressure
                    , d_density_d_temperature_at_pressure_d_temperature_at_density
                    , d_density_d_temperature_at_pressure_d_density_at_temperature
+               )
+        );
+        CHECK (
+               d_relative_permittivity_d_pressure_at_temperature_td (
+                     temperature
+                   , density
+               )
+            == d_relative_permittivity_d_pressure_at_temperature_dt (
+                     density
+                   , temperature
+               )
+        );
+        CHECK (
+               d_relative_permittivity_d_temperature_at_pressure_td (
+                     temperature
+                   , density
+               )
+            == d_relative_permittivity_d_temperature_at_pressure_dt (
+                     density
+                   , temperature
+               )
+        );
+        CHECK (
+               d2_relative_permittivity_d_temperature2_at_pressure_td (
+                     temperature
+                   , density
+               )
+            == d2_relative_permittivity_d_temperature2_at_pressure_dt (
+                     density
+                   , temperature
                )
         );
     }
