@@ -194,11 +194,11 @@ detail
             using namespace r6::detail;
             auto
         r = std::array <T, 3> {};
-            const auto&
+            auto const&
         delta_p = x[0];
-            const auto&
+            auto const&
         delta_pp = x[1];
-            const auto&
+            auto const&
         pi = x[2];
         r[0] = delta_p + pow (delta_p,  2) * phi_r_d (delta_p,  tau) - pi;
         r[1] = delta_pp + pow (delta_pp, 2) * phi_r_d (delta_pp, tau) - pi;
@@ -218,11 +218,11 @@ detail
             using namespace r6::detail;
             auto
         r = root_finding::jacobian_t <T, 3> {};
-            const auto&
+            auto const&
         delta_p = x[0];
-            const auto&
+            auto const&
         delta_pp = x[1];
-            const auto&
+            auto const&
         pi = x[2];
         r[0][0] =
               1
@@ -257,13 +257,13 @@ detail
             using namespace r6::detail;
             auto
         r = std::array <T, 3> {};
-            const auto&
+            auto const&
         delta_p = x[0];
-            const auto&
+            auto const&
         delta_pp = x[1];
-            const auto&
+            auto const&
         tau = x[2];
-            const auto
+            auto const
         pi = pi_per_tau * tau;
         r[0] = delta_p + pow (delta_p, 2) * phi_r_d (delta_p, tau) - pi;
         r[1] = delta_pp + pow (delta_pp, 2) * phi_r_d (delta_pp, tau) - pi;
@@ -283,13 +283,13 @@ detail
             using namespace r6::detail;
             auto
         r = root_finding::jacobian_t <T, 3> {};
-            const auto&
+            auto const&
         delta_p = x[0];
-            const auto&
+            auto const&
         delta_pp = x[1];
-            const auto&
+            auto const&
         tau = x[2];
-            const auto
+            auto const
         pi = pi_per_tau * tau;
         r[0][0] =
               1

@@ -1270,8 +1270,8 @@ phi_r_dtt (auto const& delta, auto const& tau) noexcept
 // These are for the derivatives of the density
     auto
 d_density_d_temperature_at_pressure_numerator (
-      const auto& delta
-    , const auto& tau
+      auto const& delta
+    , auto const& tau
 ) noexcept
 {
     return 
@@ -1282,8 +1282,8 @@ d_density_d_temperature_at_pressure_numerator (
 }
     auto
 d_density_d_temperature_at_pressure_denominator (
-      const auto& delta
-    , const auto& tau
+      auto const& delta
+    , auto const& tau
 ) noexcept
 {
     return 
@@ -1295,8 +1295,8 @@ d_density_d_temperature_at_pressure_denominator (
 
     auto
 d_density_d_temperature_at_pressure_numerator_d_tau (
-      const auto& delta
-    , const auto& tau
+      auto const& delta
+    , auto const& tau
 ) noexcept
 {
     return
@@ -1307,8 +1307,8 @@ d_density_d_temperature_at_pressure_numerator_d_tau (
 }
     auto
 d_density_d_temperature_at_pressure_denominator_d_tau (
-      const auto& delta
-    , const auto& tau
+      auto const& delta
+    , auto const& tau
 ) noexcept
 {
     return
@@ -1318,8 +1318,8 @@ d_density_d_temperature_at_pressure_denominator_d_tau (
 }
     auto
 d_density_d_temperature_at_pressure_numerator_d_delta (
-      const auto& delta
-    , const auto& tau
+      auto const& delta
+    , auto const& tau
 ) noexcept
 {
     return
@@ -1331,8 +1331,8 @@ d_density_d_temperature_at_pressure_numerator_d_delta (
 }
     auto
 d_density_d_temperature_at_pressure_denominator_d_delta (
-      const auto& delta
-    , const auto& tau
+      auto const& delta
+    , auto const& tau
 ) noexcept
 {
     return
@@ -1602,13 +1602,13 @@ d_density_d_temperature_at_pressure_dt (
     , auto const& temperature
 ) noexcept
 {
-        const auto
+        auto const
     delta = density / critical_density;
-        const auto
+        auto const
     tau = critical_temperature / temperature;
-        const auto
+        auto const
     N = detail::d_density_d_temperature_at_pressure_numerator (delta, tau);
-        const auto
+        auto const
     D = detail::d_density_d_temperature_at_pressure_denominator (delta, tau);
     return - density / temperature * N / D;
 }
@@ -1626,15 +1626,15 @@ d2_density_d_temperature2_at_pressure_dt (
     , auto const& temperature
 ) noexcept
 {
-        const auto
+        auto const
     delta = density / critical_density;
-        const auto
+        auto const
     tau = critical_temperature / temperature;
-        const auto
+        auto const
     N = detail::d_density_d_temperature_at_pressure_numerator (delta, tau);
-        const auto
+        auto const
     D = detail::d_density_d_temperature_at_pressure_denominator (delta, tau);
-        const auto
+        auto const
     E = 
           1
         + 2 * delta * detail::phi_r_d (delta, tau)
@@ -1642,13 +1642,13 @@ d2_density_d_temperature2_at_pressure_dt (
         - 2 * delta * tau * detail::phi_r_dt (delta, tau)
         - pow (delta, 2) * tau * detail::phi_r_ddt (delta, tau)
     ;
-        const auto
+        auto const
     F =
           2 * detail::phi_r_d (delta, tau)
         + 4 * delta * detail::phi_r_dd (delta, tau)
         + pow (delta, 2) * detail::phi_r_ddd (delta, tau)
     ;
-        const auto
+        auto const
     G = delta * pow (tau, 2) * detail::phi_r_dtt (delta, tau);
     return - density / pow (temperature, 2) * (
           G / D
@@ -1670,20 +1670,20 @@ d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
     , auto const& temperature
 ) noexcept
 {
-        const auto
+        auto const
     delta = density / critical_density;
-        const auto
+        auto const
     tau = critical_temperature / temperature;
-        const auto
+        auto const
     N = detail::d_density_d_temperature_at_pressure_numerator (delta, tau);
-        const auto
+        auto const
     D = detail::d_density_d_temperature_at_pressure_denominator (delta, tau);
-        const auto
+        auto const
     NT = - detail::d_density_d_temperature_at_pressure_numerator_d_tau (
           delta
         , tau
     ) * tau / temperature;
-        const auto
+        auto const
     DT = - detail::d_density_d_temperature_at_pressure_denominator_d_tau (
           delta
         , tau
@@ -1719,20 +1719,20 @@ d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
     , auto const& temperature
 ) noexcept
 {
-        const auto
+        auto const
     delta = density / critical_density;
-        const auto
+        auto const
     tau = critical_temperature / temperature;
-        const auto
+        auto const
     N = detail::d_density_d_temperature_at_pressure_numerator (delta, tau);
-        const auto
+        auto const
     D = detail::d_density_d_temperature_at_pressure_denominator (delta, tau);
-        const auto
+        auto const
     ND = detail::d_density_d_temperature_at_pressure_numerator_d_delta (
           delta
         , tau
     ) / critical_density;
-        const auto
+        auto const
     DD = detail::d_density_d_temperature_at_pressure_denominator_d_delta (
           delta
         , tau
@@ -1788,7 +1788,7 @@ detail
         auto
     virial_b_non_analytical (auto const& tau) noexcept
     {
-            const auto
+            auto const
         theta = A + 1. - tau;
         return sum (
               n_4
@@ -1799,9 +1799,9 @@ detail
         auto
     virial_c_non_analytical (auto const& tau) noexcept
     {
-            const auto
+            auto const
         theta = A + 1. - tau;
-            const auto
+            auto const
         delta_function = theta * theta + B;
         return 4 * sum (
               n_4
@@ -1816,9 +1816,9 @@ detail
 second_virial_coefficient_t (auto const& temperature) noexcept
 {
         using namespace detail;
-        const auto
+        auto const
     tau = critical_temperature / temperature;
-        const auto
+        auto const
     polynomial =
           n_1[0] * pow (tau, t_1[0])
         + n_1[1] * pow (tau, t_1[1])
@@ -1835,9 +1835,9 @@ second_virial_coefficient_t (auto const& temperature) noexcept
 third_virial_coefficient_t (auto const& temperature) noexcept
 {
         using namespace detail;
-        const auto
+        auto const
     tau = critical_temperature / temperature;
-        const auto
+        auto const
     polynomial =
           2 * (
               n_1[3] * pow (tau, t_1[3])
