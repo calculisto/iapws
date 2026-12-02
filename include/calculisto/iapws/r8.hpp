@@ -584,7 +584,7 @@ detail
             using std::pow;
             using std::sqrt;
             auto const
-        sqrtC = sqrt (c (A, B));
+        sqrtC = sqrt (C);
             auto const
         dGdr = dgdr (molar_density, temperature);
             auto const
