@@ -1,5 +1,7 @@
 #pragma once
+#include <cmath>
 #include <complex>
+#include <utility>
 
     namespace 
 calculisto::thermodynamics::iapws::r10
@@ -33,18 +35,26 @@ s0_abs = 0.18913e3;
     constexpr auto
 s0 = -0.332733756492168e4;
 
+// The complex coefficients of Table 2, in the type of the computation: a
+// std::complex of double doesn't combine with a long double.
+    template <class T>
     constexpr auto
-t1  = std::complex {  0.368017112855051e-1,   0.510878114959572e-1  };
-   constexpr auto
-r1  = std::complex {  0.447050716285388e2,    0.656876847463481e2   };
-   constexpr auto
-t2  = std::complex {  0.337315741065416,      0.335449415919309     };
+t1 = std::complex <T> { 0.368017112855051e-1, 0.510878114959572e-1 };
+    template <class T>
     constexpr auto
-r20 = std::complex { -0.725974574329220e2,   -0.781008427112870e2   };
+r1 = std::complex <T> { 0.447050716285388e2, 0.656876847463481e2 };
+    template <class T>
     constexpr auto
-r21 = std::complex { -0.557107698030123e-4,   0.464578634580806e-4  };
+t2 = std::complex <T> { 0.337315741065416, 0.335449415919309 };
+    template <class T>
     constexpr auto
-r22 = std::complex {  0.234801409215913e-10, -0.285651142904972e-10 };
+r20 = std::complex <T> { -0.725974574329220e2, -0.781008427112870e2 };
+    template <class T>
+    constexpr auto
+r21 = std::complex <T> { -0.557107698030123e-4, 0.464578634580806e-4 };
+    template <class T>
+    constexpr auto
+r22 = std::complex <T> { 0.234801409215913e-10, -0.285651142904972e-10 };
 
     constexpr auto
 pi0 = 101325. / 611.657;
@@ -85,24 +95,28 @@ g0_pp (auto const& pi) noexcept
     ;
 }
 
+    template <class T>
     auto
-r2 (auto const& pi) noexcept
+r2 (T const& pi) noexcept
 {
         using std::pow;
     return
-          r20
-        + r21 * pow (pi - pi0, 1)
-        + r22 * pow (pi - pi0, 2)
+          r20 <T>
+        + r21 <T> * pow (pi - pi0, 1)
+        + r22 <T> * pow (pi - pi0, 2)
     ;
 }
 
+    template <class T>
     auto
-r2_p (auto const& pi) noexcept
+r2_p (T const& pi) noexcept
 {
         using std::pow;
+        auto const
+    p_t = T (triple_point_pressure);
     return
-          r21 * 1. / triple_point_pressure * pow (pi - pi0, 0)
-        + r22 * 2. / triple_point_pressure * pow (pi - pi0, 1)
+          r21 <T> * T (1.) / p_t * pow (pi - pi0, 0)
+        + r22 <T> * T (2.) / p_t * pow (pi - pi0, 1)
     ;
 }
 
@@ -110,90 +124,138 @@ r2_p (auto const& pi) noexcept
 // component: clang can't evaluate the compound assignments by which
 // libstdc++ multiplies and divides a complex number by a real one at compile
 // time.
+    template <class T>
     constexpr auto
-r2_pp = std::complex {
-      r22.real () * 2. / triple_point_pressure / triple_point_pressure
-    , r22.imag () * 2. / triple_point_pressure / triple_point_pressure
+r2_pp = std::complex <T> {
+      r22 <T>.real () * 2. / triple_point_pressure / triple_point_pressure
+    , r22 <T>.imag () * 2. / triple_point_pressure / triple_point_pressure
 };
+
+// The type in which the functions of (p, T) compute: that of their
+// arguments, at least double, the type of the coefficients.
+    template <class Pressure, class Temperature>
+    using
+value_t = decltype (
+    std::declval <Pressure> () * std::declval <Temperature> () * 1.
+);
+
+// The bracket of Eq. (1) for t_k, and its derivatives in tau (Table 4).
+    template <class T>
+    auto
+bracket (std::complex <T> const& t, T const& tau) noexcept
+{
+        using std::log;
+    return
+          (t - tau) * log (t - tau)
+        + (t + tau) * log (t + tau)
+        - T (2.) * t * log (t)
+        - tau * tau / t
+    ;
+}
+
+    template <class T>
+    auto
+d_bracket_d_tau (std::complex <T> const& t, T const& tau) noexcept
+{
+        using std::log;
+    return -log (t - tau) + log (t + tau) - T (2.) * tau / t;
+}
+
+    template <class T>
+    auto
+d2_bracket_d_tau2 (std::complex <T> const& t, T const& tau) noexcept
+{
+    return T (1.) / (t - tau) + T (1.) / (t + tau) - T (2.) / t;
+}
 
     auto
 g (auto const& pressure, auto const& temperature) noexcept
 {
-        using std::real, std::log;
+        using
+    value_t = detail::value_t <decltype (pressure), decltype (temperature)>;
         auto const
-    tau = temperature / triple_point_temperature;
+    tau = value_t (temperature) / triple_point_temperature;
         auto const
-    pi = pressure / triple_point_pressure;
+    pi = value_t (pressure) / triple_point_pressure;
+        using std::real;
     return g0 (pi) - s0 * temperature + triple_point_temperature * real (
-          r1      * ((t1 - tau) * log (t1 - tau) + (t1 + tau) * log (t1 + tau) - 2. * t1 * log (t1) - tau * tau / t1)
-        + r2 (pi) * ((t2 - tau) * log (t2 - tau) + (t2 + tau) * log (t2 + tau) - 2. * t2 * log (t2) - tau * tau / t2)
+          r1 <value_t> * bracket (t1 <value_t>, tau)
+        + r2 (pi) * bracket (t2 <value_t>, tau)
     );
 }
 
     auto
 g_t (auto const& pressure, auto const& temperature) noexcept
 {
-        using std::real, std::log;
+        using
+    value_t = detail::value_t <decltype (pressure), decltype (temperature)>;
         auto const
-    tau = temperature / triple_point_temperature;
+    tau = value_t (temperature) / triple_point_temperature;
         auto const
-    pi = pressure / triple_point_pressure;
+    pi = value_t (pressure) / triple_point_pressure;
+        using std::real;
     return - s0 + real (
-          r1      * (-log (t1 - tau) + log (t1 + tau) - 2. * tau / t1)
-        + r2 (pi) * (-log (t2 - tau) + log (t2 + tau) - 2. * tau / t2)
+          r1 <value_t> * d_bracket_d_tau (t1 <value_t>, tau)
+        + r2 (pi) * d_bracket_d_tau (t2 <value_t>, tau)
     );
 }
 
     auto
 g_p (auto const& pressure, auto const& temperature) noexcept
 {
-        using std::real, std::log;
+        using
+    value_t = detail::value_t <decltype (pressure), decltype (temperature)>;
         auto const
-    tau = temperature / triple_point_temperature;
+    tau = value_t (temperature) / triple_point_temperature;
         auto const
-    pi = pressure / triple_point_pressure;
+    pi = value_t (pressure) / triple_point_pressure;
+        using std::real;
     return g0_p (pi) + triple_point_temperature * real (
-        + r2_p (pi) * ((t2 - tau) * log (t2 - tau) + (t2 + tau) * log (t2 + tau) - 2. * t2 * log (t2) - tau * tau / t2)
+        r2_p (pi) * bracket (t2 <value_t>, tau)
     );
 }
 
     auto
 g_tt (auto const& pressure, auto const& temperature) noexcept
 {
-        using std::real, std::log;
+        using
+    value_t = detail::value_t <decltype (pressure), decltype (temperature)>;
         auto const
-    tau = temperature / triple_point_temperature;
+    tau = value_t (temperature) / triple_point_temperature;
         auto const
-    pi = pressure / triple_point_pressure;
+    pi = value_t (pressure) / triple_point_pressure;
+        using std::real;
     return 1. / triple_point_temperature * real (
-          r1      * (1. / (t1 - tau) + 1. / (t1 + tau) - 2. / t1)
-        + r2 (pi) * (1. / (t2 - tau) + 1. / (t2 + tau) - 2. / t2)
+          r1 <value_t> * d2_bracket_d_tau2 (t1 <value_t>, tau)
+        + r2 (pi) * d2_bracket_d_tau2 (t2 <value_t>, tau)
     );
 }
 
     auto
 g_tp (auto const& pressure, auto const& temperature) noexcept
 {
-        using std::real, std::log;
+        using
+    value_t = detail::value_t <decltype (pressure), decltype (temperature)>;
         auto const
-    tau = temperature / triple_point_temperature;
+    tau = value_t (temperature) / triple_point_temperature;
         auto const
-    pi = pressure / triple_point_pressure;
-    return real (
-        + r2_p (pi) * (-log (t2 - tau) + log (t2 + tau) - 2. * tau / t2)
-    );
+    pi = value_t (pressure) / triple_point_pressure;
+        using std::real;
+    return real (r2_p (pi) * d_bracket_d_tau (t2 <value_t>, tau));
 }
 
     auto
 g_pp (auto const& pressure, auto const& temperature) noexcept
 {
-        using std::real, std::log;
+        using
+    value_t = detail::value_t <decltype (pressure), decltype (temperature)>;
         auto const
-    tau = temperature / triple_point_temperature;
+    tau = value_t (temperature) / triple_point_temperature;
         auto const
-    pi = pressure / triple_point_pressure;
+    pi = value_t (pressure) / triple_point_pressure;
+        using std::real;
     return g0_pp (pi) + triple_point_temperature * real (
-        + r2_pp * ((t2 - tau) * log (t2 - tau) + (t2 + tau) * log (t2 + tau) - 2. * t2 * log (t2) - tau * tau / t2)
+        r2_pp <value_t> * bracket (t2 <value_t>, tau)
     );
 }
 } // namespace detail

@@ -1,8 +1,40 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
+#include <type_traits>
 #include <utility>
 #include <calculisto/iapws/r10.hpp>
     using namespace calculisto::thermodynamics::iapws::r10;
+
+// Each function computes in the type of its arguments, at least double:
+// long double if one of them is a long double.
+    namespace
+r10_argument_types_test
+{
+        using
+    d = double;
+        using
+    ld = long double;
+#define CALCULISTO_IAPWS_TEST_TYPES(NAME)                                     \
+    static_assert (std::is_same_v <decltype (NAME##_pt (d {}, d {})), d>);   \
+    static_assert (std::is_same_v <decltype (NAME##_pt (ld {}, ld {})), ld>);\
+    static_assert (std::is_same_v <decltype (NAME##_pt (d {}, ld {})), ld>); \
+    static_assert (std::is_same_v <decltype (NAME##_pt (ld {}, d {})), ld>); \
+    static_assert (std::is_same_v <decltype (NAME##_tp (ld {}, d {})), ld>); \
+    static_assert (std::is_same_v <decltype (NAME##_tp (d {}, ld {})), ld>);
+CALCULISTO_IAPWS_TEST_TYPES(massic_volume)
+CALCULISTO_IAPWS_TEST_TYPES(density)
+CALCULISTO_IAPWS_TEST_TYPES(massic_gibbs_free_energy)
+CALCULISTO_IAPWS_TEST_TYPES(massic_entropy)
+CALCULISTO_IAPWS_TEST_TYPES(massic_isobaric_heat_capacity)
+CALCULISTO_IAPWS_TEST_TYPES(massic_enthalpy)
+CALCULISTO_IAPWS_TEST_TYPES(massic_internal_energy)
+CALCULISTO_IAPWS_TEST_TYPES(massic_helmholtz_free_energy)
+CALCULISTO_IAPWS_TEST_TYPES(isobaric_cubic_expansion_coefficient)
+CALCULISTO_IAPWS_TEST_TYPES(pressure_coefficient)
+CALCULISTO_IAPWS_TEST_TYPES(isothermal_compressibility)
+CALCULISTO_IAPWS_TEST_TYPES(isentropic_compressibility)
+#undef CALCULISTO_IAPWS_TEST_TYPES
+} // namespace r10_argument_types_test
 
 TEST_CASE("r10.hpp")
 {
@@ -94,83 +126,93 @@ TEST_CASE("r10.hpp")
                 , { 0.886060982687e-10, 5e-23 }
               }
         };
-        for (auto const& row: table_6)
+        // In double and in long double (measured: the same worst cases).
+            auto const
+        check_row = [] <class T> (std::type_identity <T>, row_t const& row)
         {
                 auto const
-            p = row.pressure;
+            p = T (row.pressure);
                 auto const
-            t = row.temperature;
-            INFO ("p = ", p, ", T = ", t);
-            CHECK (detail::g (p, t) == within_half_unit (row.gibbs_energy));
+            t = T (row.temperature);
+                auto const
+            d = [] (T value) { return static_cast <double> (value); };
+            INFO ("p = ", row.pressure, ", T = ", row.temperature);
+            INFO ("sizeof (T) = ", sizeof (T));
+            CHECK (d (detail::g (p, t)) == within_half_unit (row.gibbs_energy));
             CHECK (
-                   detail::g_p (p, t)
+                   d (detail::g_p (p, t))
                 == within_half_unit (row.d_gibbs_energy_d_pressure)
             );
             CHECK (
-                   detail::g_t (p, t)
+                   d (detail::g_t (p, t))
                 == within_half_unit (row.d_gibbs_energy_d_temperature)
             );
             CHECK (
-                   detail::g_pp (p, t)
+                   d (detail::g_pp (p, t))
                 == within_half_unit (row.d2_gibbs_energy_d_pressure2)
             );
             CHECK (
-                   detail::g_tp (p, t)
+                   d (detail::g_tp (p, t))
                 == within_half_unit (
                     row.d2_gibbs_energy_d_temperature_d_pressure
                    )
             );
             CHECK (
-                   detail::g_tt (p, t)
+                   d (detail::g_tt (p, t))
                 == within_half_unit (row.d2_gibbs_energy_d_temperature2)
             );
             CHECK (
-                   massic_gibbs_free_energy_pt (p, t)
+                   d (massic_gibbs_free_energy_pt (p, t))
                 == within_half_unit (row.gibbs_energy)
             );
             CHECK (
-                   massic_volume_pt (p, t)
+                   d (massic_volume_pt (p, t))
                 == within_half_unit (row.d_gibbs_energy_d_pressure)
             );
             CHECK (
-                   massic_enthalpy_pt (p, t)
+                   d (massic_enthalpy_pt (p, t))
                 == within_half_unit (row.enthalpy)
             );
             CHECK (
-                   massic_helmholtz_free_energy_pt (p, t)
+                   d (massic_helmholtz_free_energy_pt (p, t))
                 == within_half_unit (row.helmholtz_free_energy)
             );
             CHECK (
-                   massic_internal_energy_pt (p, t)
+                   d (massic_internal_energy_pt (p, t))
                 == within_half_unit (row.internal_energy)
             );
             CHECK (
-                   massic_entropy_pt (p, t)
+                   d (massic_entropy_pt (p, t))
                 == within_half_unit (row.entropy)
             );
             CHECK (
-                   massic_isobaric_heat_capacity_pt (p, t)
+                   d (massic_isobaric_heat_capacity_pt (p, t))
                 == within_half_unit (row.isobaric_heat_capacity)
             );
-            CHECK (density_pt (p, t) == within_half_unit (row.density));
+            CHECK (d (density_pt (p, t)) == within_half_unit (row.density));
             CHECK (
-                   isobaric_cubic_expansion_coefficient_pt (p, t)
+                   d (isobaric_cubic_expansion_coefficient_pt (p, t))
                 == within_half_unit (
                     row.isobaric_cubic_expansion_coefficient
                    )
             );
             CHECK (
-                   pressure_coefficient_pt (p, t)
+                   d (pressure_coefficient_pt (p, t))
                 == within_half_unit (row.pressure_coefficient)
             );
             CHECK (
-                   isothermal_compressibility_pt (p, t)
+                   d (isothermal_compressibility_pt (p, t))
                 == within_half_unit (row.isothermal_compressibility)
             );
             CHECK (
-                   isentropic_compressibility_pt (p, t)
+                   d (isentropic_compressibility_pt (p, t))
                 == within_half_unit (row.isentropic_compressibility)
             );
+        };
+        for (auto const& row: table_6)
+        {
+            check_row (std::type_identity <double> {}, row);
+            check_row (std::type_identity <long double> {}, row);
         }
     }
     SUBCASE("Arguments in temperature and pressure")
