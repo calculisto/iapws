@@ -73,6 +73,18 @@ detail
         constexpr auto
     molecular_dipole_moment = 6.138e-30;
 
+    // As Table 1 of R8-97 gives them: the CODATA 1986 values, not the
+    // current ones.
+        constexpr auto
+    boltzmann_constant = 1.380658e-23;
+
+        constexpr auto
+    avogadro_number = 6.0221367e23;
+
+    // The reducing density of g (Table 2 of R8-97), mol/m3.
+        constexpr auto
+    critical_molar_density = 322 / molar_mass;
+
         constexpr auto
     g (auto const& molar_density, auto const& temperature)
     {

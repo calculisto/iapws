@@ -31,14 +31,5 @@ calculisto::thermodynamics::iapws
     triple_point_pressure = 611.657;
 
         constexpr auto
-    boltzmann_constant = 1.380658e-23;
-
-        constexpr auto
-    avogadro_number = 6.0221367e23;
-
-        constexpr auto
     molar_mass = 0.018015268;
-    
-        constexpr auto
-    critical_molar_density = 322 / molar_mass;
 }
