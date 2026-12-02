@@ -99,4 +99,33 @@ SUBCASE("inversion")
         );
     }
 } // SUBCASE("inversion")
+SUBCASE("argument orders")
+{
+    // Each form in (T, v), (rho, T) and (T, rho) gives the value of the form
+    // in (v, T), bit for bit.
+        auto const
+    temperature = 250.;
+        auto const
+    massic_volume = 1.08e-3;
+        auto const
+    density = 1. / massic_volume;
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
+    CHECK (NAME##_tv (temperature, massic_volume)                            \
+        == NAME##_vt (massic_volume, temperature));                          \
+    CHECK (NAME##_dt (density, temperature)                                  \
+        == NAME##_vt (massic_volume, temperature));                          \
+    CHECK (NAME##_td (temperature, density)                                  \
+        == NAME##_vt (massic_volume, temperature));
+    CALCULISTO_IAPWS_TEST_FUNCTION(pressure)
+    CALCULISTO_IAPWS_TEST_FUNCTION(massic_entropy)
+    CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
+    CALCULISTO_IAPWS_TEST_FUNCTION(massic_enthalpy)
+    CALCULISTO_IAPWS_TEST_FUNCTION(massic_internal_energy)
+    CALCULISTO_IAPWS_TEST_FUNCTION(massic_helmholtz_energy)
+    CALCULISTO_IAPWS_TEST_FUNCTION(cubic_expansion_coefficient)
+    CALCULISTO_IAPWS_TEST_FUNCTION(pressure_coefficient)
+    CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_compressibility)
+    CALCULISTO_IAPWS_TEST_FUNCTION(isentropic_compressibility)
+#undef CALCULISTO_IAPWS_TEST_FUNCTION
+} // SUBCASE("argument orders")
 } // TEST_CASE("r10.hpp")

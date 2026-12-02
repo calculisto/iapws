@@ -240,7 +240,7 @@ NAME##_tv (                                                                     
       auto const& temperature                                                    \
     , auto const& massic_volume                                                  \
 ){                                                                               \
-    return pressure_vt (massic_volume, temperature);                             \
+    return NAME##_vt (massic_volume, temperature);                              \
 }                                                                                \
     template <info_tag_t InfoTag = info::tag::none>                              \
     constexpr auto                                                               \
