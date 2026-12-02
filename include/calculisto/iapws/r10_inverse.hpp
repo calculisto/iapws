@@ -1,283 +1,188 @@
 #pragma once
 #include "r10.hpp"
 #include "detail/root_finding.hpp"
+#include <tuple>
+#include <utility>
 
+// The functions of R10 at (v, T) and (rho, T), the pressure found by Newton's
+// method. They follow the common interface described in
+// detail/root_finding.hpp: after their arguments, an initial guess of the
+// pressure, the options of the method (root_finding::newton_options_t) and
+// the info to return, each of which may be omitted.
     namespace
 calculisto::thermodynamics::iapws::r10_inverse
 {
-    namespace
-detail
-{
-    template <class T>
-    constexpr auto
-initial_pressure_vt (
-      [[maybe_unused]] T const& massic_volume
-    , [[maybe_unused]] T const& temperature
-){
-    return T { 1e5 };
-}
-} // namespace detail
     inline namespace
 r10_06_2009
 {
-    template <info_tag_t InfoTag = info::tag::none>
-    constexpr auto
-pressure_vt (
+// Pressure
+    auto
+initial_pressure_vt (
       auto const& massic_volume
     , auto const& temperature
-    , auto const& initial_guess
-    , info_t <InfoTag> info = info::none
+) noexcept
+{
+        using
+    value_t = r10::detail::value_t <
+          decltype (massic_volume)
+        , decltype (temperature)
+    >;
+    return value_t (1e5);
+}
+
+    namespace
+detail
+{
+        template <class Options, info_tag_t InfoTag>
+        auto
+    pressure_vt (
+          auto const& massic_volume
+        , auto const& temperature
+        , auto const& pressure_initial_guess
+        , Options const& options
+        , info_t <InfoTag> info
+    ){
+        return iapws::detail::newton (
+              [=](auto pressure)
+              {
+                return r10::detail::g_p (pressure, temperature) - massic_volume;
+              }
+            , [=](auto pressure)
+              {
+                return r10::detail::g_pp (pressure, temperature);
+              }
+            , pressure_initial_guess
+            , options
+            , info
+        );
+    }
+} // namespace detail
+
+    template <class MassicVolume, class Temperature, class... Optional>
+    requires iapws::detail::newton_arguments <Optional...>
+    auto
+pressure_vt (
+      MassicVolume const& massic_volume
+    , Temperature const& temperature
+    , Optional const&... optional
 ){
-        using namespace r10::detail;
-    return root_finding::newton (
-          [=](auto pressure)
-          { 
-                return g_p (pressure, temperature) - massic_volume; 
-          }
-        , [=](auto pressure)
+    return iapws::detail::with_newton_arguments (
+          [&](auto const&... arguments)
           {
-            return g_pp (pressure, temperature) ;
+            return detail::pressure_vt (
+                  massic_volume
+                , temperature
+                , arguments...
+            );
           }
-        , initial_guess
-        , {}
-        , info
+        , [&]
+          {
+            return std::tuple {
+                initial_pressure_vt (massic_volume, temperature)
+            };
+          }
+        , optional...
     );
 }
-    template <info_tag_t InfoTag>
-    constexpr auto
-pressure_vt (
-      auto const& massic_volume
-    , auto const& temperature
-    , info_t <InfoTag> info = info::none
-){
-    return pressure_vt (
-          massic_volume
-        , temperature
-        , detail::initial_pressure_vt (massic_volume, temperature)
-        , info
-    );
-}
-    constexpr auto
-pressure_vt (
-      auto const& massic_volume
-    , auto const& temperature
-){
-    return pressure_vt (
-          massic_volume
-        , temperature
-        , detail::initial_pressure_vt (massic_volume, temperature)
-        , info::none
-    );
-}
-    template <info_tag_t InfoTag = info::tag::none>
-    constexpr auto
-pressure_dt (
-      auto const& density
-    , auto const& temperature
-    , auto const& initial_guess
-    , info_t <InfoTag> info = info::none
-){
-    return pressure_vt (1. / density, temperature, initial_guess, info);
-}
-    template <info_tag_t InfoTag>
-    constexpr auto
-pressure_dt (
-      auto const& density
-    , auto const& temperature
-    , info_t <InfoTag> info = info::none
-){
-    return pressure_vt (1. / density, temperature, info);
-}
-    constexpr auto
-pressure_dt (
-      auto const& density
-    , auto const& temperature
-){
-    return pressure_vt (1. / density, temperature);
-}
-    template <info_tag_t InfoTag = info::tag::none>
-    constexpr auto
+    template <class Temperature, class MassicVolume, class... Optional>
+    requires iapws::detail::newton_arguments <Optional...>
+    auto
 pressure_tv (
-      auto const& temperature
-    , auto const& massic_volume
-    , auto const& initial_guess
-    , info_t <InfoTag> info = info::none
+      Temperature const& temperature
+    , MassicVolume const& massic_volume
+    , Optional const&... optional
 ){
-    return pressure_vt (massic_volume, temperature, initial_guess, info);
+    return pressure_vt (massic_volume, temperature, optional...);
 }
-    template <info_tag_t InfoTag>
-    constexpr auto
-pressure_tv (
-      auto const& temperature
-    , auto const& massic_volume
-    , info_t <InfoTag> info = info::none
+    template <class Density, class Temperature, class... Optional>
+    requires iapws::detail::newton_arguments <Optional...>
+    auto
+pressure_dt (
+      Density const& density
+    , Temperature const& temperature
+    , Optional const&... optional
 ){
-    return pressure_vt (massic_volume, temperature, info);
+    return pressure_vt (1. / density, temperature, optional...);
 }
-    constexpr auto
-pressure_tv (
-      auto const& temperature
-    , auto const& massic_volume
-){
-    return pressure_vt (massic_volume, temperature);
-}
-    template <info_tag_t InfoTag = info::tag::none>
-    constexpr auto
+    template <class Temperature, class Density, class... Optional>
+    requires iapws::detail::newton_arguments <Optional...>
+    auto
 pressure_td (
-      auto const& temperature
-    , auto const& density
-    , auto const& initial_guess
-    , info_t <InfoTag> info = info::none
+      Temperature const& temperature
+    , Density const& density
+    , Optional const&... optional
 ){
-    return pressure_dt (density, temperature, initial_guess, info);
-}
-    template <info_tag_t InfoTag>
-    constexpr auto
-pressure_td (
-      auto const& temperature
-    , auto const& density
-    , info_t <InfoTag> info = info::none
-){
-    return pressure_dt (density, temperature, info);
-}
-    constexpr auto
-pressure_td (
-      auto const& temperature
-    , auto const& density
-){
-    return pressure_dt (density, temperature);
+    return pressure_vt (1. / density, temperature, optional...);
 }
 
+#define CALCULISTO_IAPWS_R10_INVERSE_GEN(NAME)                               \
+    template <class MassicVolume, class Temperature, class... Optional>      \
+    requires iapws::detail::newton_arguments <Optional...>                   \
+    auto                                                                     \
+NAME##_vt (                                                                  \
+      MassicVolume const& massic_volume                                      \
+    , Temperature const& temperature                                         \
+    , Optional const&... optional                                            \
+){                                                                           \
+        auto const                                                           \
+    pressure = pressure_vt (massic_volume, temperature, optional...);        \
+    if constexpr (                                                           \
+        iapws::detail::optional_info_tag <Optional...> == info::tag::none    \
+    ){                                                                       \
+        return r10::NAME##_pt (pressure, temperature);                       \
+    }                                                                        \
+    else                                                                     \
+    {                                                                        \
+        return std::pair {                                                   \
+              r10::NAME##_pt (pressure.first, temperature)                   \
+            , pressure.second                                                \
+        };                                                                   \
+    }                                                                        \
+}                                                                            \
+                                                                             \
+    template <class Temperature, class MassicVolume, class... Optional>      \
+    requires iapws::detail::newton_arguments <Optional...>                   \
+    auto                                                                     \
+NAME##_tv (                                                                  \
+      Temperature const& temperature                                         \
+    , MassicVolume const& massic_volume                                      \
+    , Optional const&... optional                                            \
+){                                                                           \
+    return NAME##_vt (massic_volume, temperature, optional...);              \
+}                                                                            \
+                                                                             \
+    template <class Density, class Temperature, class... Optional>           \
+    requires iapws::detail::newton_arguments <Optional...>                   \
+    auto                                                                     \
+NAME##_dt (                                                                  \
+      Density const& density                                                 \
+    , Temperature const& temperature                                         \
+    , Optional const&... optional                                            \
+){                                                                           \
+    return NAME##_vt (1. / density, temperature, optional...);               \
+}                                                                            \
+                                                                             \
+    template <class Temperature, class Density, class... Optional>           \
+    requires iapws::detail::newton_arguments <Optional...>                   \
+    auto                                                                     \
+NAME##_td (                                                                  \
+      Temperature const& temperature                                         \
+    , Density const& density                                                 \
+    , Optional const&... optional                                            \
+){                                                                           \
+    return NAME##_vt (1. / density, temperature, optional...);               \
+}
 
-#define ISTO_IAPWS_R10_INVERSE_GEN(NAME)                                         \
-    template <info_tag_t InfoTag = info::tag::none>                              \
-    constexpr auto                                                               \
-NAME##_vt (                                                                      \
-      auto const& massic_volume                                                  \
-    , auto const& temperature                                                    \
-    , auto const& pressure_initial_guess                                         \
-    , info_t <InfoTag> info = info::none                                         \
-){                                                                               \
-        const auto                                                               \
-    p = pressure_vt (massic_volume, temperature, pressure_initial_guess, info);; \
-    if constexpr (InfoTag != info::tag::none)                                    \
-    {                                                                            \
-        return std::pair { r10::NAME##_pt (p.first, temperature), p.second };    \
-    }                                                                            \
-    else                                                                         \
-    {                                                                            \
-        return r10::NAME##_pt (p, temperature);                                  \
-    }                                                                            \
-}                                                                                \
-    template <info_tag_t InfoTag>                                                \
-    constexpr auto                                                               \
-NAME##_vt (                                                                      \
-      auto const& massic_volume                                                  \
-    , auto const& temperature                                                    \
-    , info_t <InfoTag> info = info::none                                         \
-){                                                                               \
-    return NAME##_vt (                                                           \
-          massic_volume                                                          \
-        , temperature                                                            \
-        , detail::initial_pressure_vt (massic_volume, temperature)               \
-        , info                                                                   \
-    );                                                                           \
-}                                                                                \
-    constexpr auto                                                               \
-NAME##_vt (                                                                      \
-      auto const& massic_volume                                                  \
-    , auto const& temperature                                                    \
-){                                                                               \
-    return NAME##_vt (massic_volume, temperature, info::none);                   \
-}                                                                                \
-    template <info_tag_t InfoTag = info::tag::none>                              \
-    constexpr auto                                                               \
-NAME##_dt (                                                                      \
-      auto const& density                                                        \
-    , auto const& temperature                                                    \
-    , auto const& initial_guess                                                  \
-    , info_t <InfoTag> info = info::none                                         \
-){                                                                               \
-    return NAME##_vt (1. / density, temperature, initial_guess, info);           \
-}                                                                                \
-    template <info_tag_t InfoTag>                                                \
-    constexpr auto                                                               \
-NAME##_dt (                                                                      \
-      auto const& density                                                        \
-    , auto const& temperature                                                    \
-    , info_t <InfoTag> info = info::none                                         \
-){                                                                               \
-    return NAME##_vt (1. / density, temperature, info);                          \
-}                                                                                \
-    constexpr auto                                                               \
-NAME##_dt (                                                                      \
-      auto const& density                                                        \
-    , auto const& temperature                                                    \
-){                                                                               \
-    return NAME##_dt (density, temperature, info::none);                         \
-}                                                                                \
-    template <info_tag_t InfoTag = info::tag::none>                              \
-    constexpr auto                                                               \
-NAME##_tv (                                                                      \
-      auto const& temperature                                                    \
-    , auto const& massic_volume                                                  \
-    , auto const& initial_guess                                                  \
-    , info_t <InfoTag> info = info::none                                         \
-){                                                                               \
-    return NAME##_vt (massic_volume, temperature, initial_guess, info);          \
-}                                                                                \
-    template <info_tag_t InfoTag>                                                \
-    constexpr auto                                                               \
-NAME##_tv (                                                                      \
-      auto const& temperature                                                    \
-    , auto const& massic_volume                                                  \
-    , info_t <InfoTag> info = info::none                                         \
-){                                                                               \
-    return NAME##_vt (massic_volume, temperature, info);                         \
-}                                                                                \
-    constexpr auto                                                               \
-NAME##_tv (                                                                      \
-      auto const& temperature                                                    \
-    , auto const& massic_volume                                                  \
-){                                                                               \
-    return NAME##_vt (massic_volume, temperature);                              \
-}                                                                                \
-    template <info_tag_t InfoTag = info::tag::none>                              \
-    constexpr auto                                                               \
-NAME##_td (                                                                      \
-      auto const& temperature                                                    \
-    , auto const& density                                                        \
-    , auto const& initial_guess                                                  \
-    , info_t <InfoTag> info = info::none                                         \
-){                                                                               \
-    return NAME##_dt (density, temperature, initial_guess, info);                \
-}                                                                                \
-    template <info_tag_t InfoTag>                                                \
-    constexpr auto                                                               \
-NAME##_td (                                                                      \
-      auto const& temperature                                                    \
-    , auto const& density                                                        \
-    , info_t <InfoTag> info = info::none                                         \
-){                                                                               \
-    return NAME##_dt (density, temperature, info);                               \
-}                                                                                \
-    constexpr auto                                                               \
-NAME##_td (                                                                      \
-      auto const& temperature                                                    \
-    , auto const& density                                                        \
-){                                                                               \
-    return NAME##_dt (density, temperature);                                     \
-}                                                                                \
-
-ISTO_IAPWS_R10_INVERSE_GEN(massic_gibbs_free_energy)
-ISTO_IAPWS_R10_INVERSE_GEN(massic_entropy)
-ISTO_IAPWS_R10_INVERSE_GEN(massic_isobaric_heat_capacity)
-ISTO_IAPWS_R10_INVERSE_GEN(massic_enthalpy)
-ISTO_IAPWS_R10_INVERSE_GEN(massic_internal_energy)
-ISTO_IAPWS_R10_INVERSE_GEN(massic_helmholtz_free_energy)
-ISTO_IAPWS_R10_INVERSE_GEN(isobaric_cubic_expansion_coefficient)
-ISTO_IAPWS_R10_INVERSE_GEN(pressure_coefficient)
-ISTO_IAPWS_R10_INVERSE_GEN(isothermal_compressibility)
-ISTO_IAPWS_R10_INVERSE_GEN(isentropic_compressibility)
-} // inline namespace r10_06_2009
+CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_gibbs_free_energy)
+CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_entropy)
+CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_isobaric_heat_capacity)
+CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_enthalpy)
+CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_internal_energy)
+CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_helmholtz_free_energy)
+CALCULISTO_IAPWS_R10_INVERSE_GEN(isobaric_cubic_expansion_coefficient)
+CALCULISTO_IAPWS_R10_INVERSE_GEN(pressure_coefficient)
+CALCULISTO_IAPWS_R10_INVERSE_GEN(isothermal_compressibility)
+CALCULISTO_IAPWS_R10_INVERSE_GEN(isentropic_compressibility)
+#undef CALCULISTO_IAPWS_R10_INVERSE_GEN
+} // namespace r10_06_2009
 } // namespace calculisto::thermodynamics::iapws::r10_inverse
