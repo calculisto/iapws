@@ -1,44 +1,237 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
+#include <type_traits>
 #include <calculisto/iapws/r8_inverse.hpp>
+    using namespace calculisto::thermodynamics::iapws;
     using namespace calculisto::thermodynamics::iapws::r8_inverse;
+
+// The common interface of the functions that find roots: after their
+// arguments, a guess, the options and the info, each of which may be omitted,
+// in that order (detail/root_finding.hpp).
+    namespace
+r8_optional_arguments_test
+{
+        namespace
+    root_finding = calculisto::root_finding;
+        using
+    d = double;
+        using
+    options_t = root_finding::newton_options_t <double, double, double>;
+        using
+    info_e = decltype (info::evaluations);
+
+        template <class... Arguments>
+        concept
+    relative_permittivity_pt_accepts = requires (
+        Arguments const&... arguments
+    ){
+        relative_permittivity_pt (arguments...);
+    };
+        template <class... Arguments>
+        concept
+    relative_permittivity_tp_accepts = requires (
+        Arguments const&... arguments
+    ){
+        relative_permittivity_tp (arguments...);
+    };
+        template <class... Arguments>
+        concept
+    d2_at_pressure_pt_accepts = requires (Arguments const&... arguments)
+    {
+        d2_relative_permittivity_d_temperature2_at_pressure_pt (arguments...);
+    };
+
+#define CALCULISTO_IAPWS_TEST_FORMS(ACCEPTS)                                  \
+    static_assert (ACCEPTS <d, d>);                                          \
+    static_assert (ACCEPTS <d, d, d>);                                       \
+    static_assert (ACCEPTS <d, d, options_t>);                               \
+    static_assert (ACCEPTS <d, d, info_e>);                                  \
+    static_assert (ACCEPTS <d, d, d, options_t>);                            \
+    static_assert (ACCEPTS <d, d, d, info_e>);                               \
+    static_assert (ACCEPTS <d, d, options_t, info_e>);                       \
+    static_assert (ACCEPTS <d, d, d, options_t, info_e>);                    \
+    static_assert (not ACCEPTS <d, d, info_e, d>);                           \
+    static_assert (not ACCEPTS <d, d, options_t, d>);                        \
+    static_assert (not ACCEPTS <d, d, info_e, options_t>);                   \
+    static_assert (not ACCEPTS <d, d, d, d>);                                \
+    static_assert (not ACCEPTS <d, d, int>);                                 \
+    static_assert (not ACCEPTS <d, d, d, options_t, info_e, info_e>);
+CALCULISTO_IAPWS_TEST_FORMS(relative_permittivity_pt_accepts)
+CALCULISTO_IAPWS_TEST_FORMS(relative_permittivity_tp_accepts)
+CALCULISTO_IAPWS_TEST_FORMS(d2_at_pressure_pt_accepts)
+#undef CALCULISTO_IAPWS_TEST_FORMS
+
+// Each function can still be named with the types of its arguments, the
+// optional ones omitted, e.g. to be passed to central_finite_difference.
+    static_assert (
+        std::is_pointer_v <decltype (&relative_permittivity_pt <d, d>)>
+    );
+    static_assert (
+        std::is_pointer_v <decltype (&relative_permittivity_tp <d, d>)>
+    );
+} // namespace r8_optional_arguments_test
 
 TEST_CASE("r8_inverse.hpp")
 {
-    // The dielectric constant of the values for program verification of
-    // R8-97, at (p, T), within half a unit of its last digit (measured: 0.97
-    // half unit at worst).
-        struct
-    row_t
+    SUBCASE("Table 4 of R8-97")
     {
-            double
-        pressure, temperature;
-            printed_t
-        relative_permittivity;
-    };
-        row_t const
-    table_4[] {
-          { 0.101325e6, 240., { 104.34982, 5e-6 } }
-        , { 0.101325e6, 300., {  77.74735, 5e-6 } }
-        , {   10e6    , 300., {  78.11269, 5e-6 } }
-        , { 1000e6    , 300., { 103.69632, 5e-6 } }
-        , {   10e6    , 650., {   1.26715, 5e-6 } }
-        , {  100e6    , 650., {  17.71733, 5e-6 } }
-        , {  500e6    , 650., {  26.62132, 5e-6 } }
-        , {   10e6    , 870., {   1.12721, 5e-6 } }
-        , {  100e6    , 870., {   4.98281, 5e-6 } }
-        , {  500e6    , 870., {  15.09746, 5e-6 } }
-    };
-    for (auto const& row: table_4)
+        // The dielectric constant of the values for program verification of
+        // R8-97, at (p, T), within half a unit of its last digit (measured:
+        // 0.97 half unit at worst).
+            struct
+        row_t
+        {
+                double
+            pressure, temperature;
+                printed_t
+            relative_permittivity;
+        };
+            row_t const
+        table_4[] {
+              { 0.101325e6, 240., { 104.34982, 5e-6 } }
+            , { 0.101325e6, 300., {  77.74735, 5e-6 } }
+            , {   10e6    , 300., {  78.11269, 5e-6 } }
+            , { 1000e6    , 300., { 103.69632, 5e-6 } }
+            , {   10e6    , 650., {   1.26715, 5e-6 } }
+            , {  100e6    , 650., {  17.71733, 5e-6 } }
+            , {  500e6    , 650., {  26.62132, 5e-6 } }
+            , {   10e6    , 870., {   1.12721, 5e-6 } }
+            , {  100e6    , 870., {   4.98281, 5e-6 } }
+            , {  500e6    , 870., {  15.09746, 5e-6 } }
+        };
+        for (auto const& row: table_4)
+        {
+            INFO ("p = ", row.pressure, ", T = ", row.temperature);
+            CHECK (
+                   relative_permittivity_pt (row.pressure, row.temperature)
+                == within_half_unit (row.relative_permittivity)
+            );
+            CHECK (
+                   relative_permittivity_tp (row.temperature, row.pressure)
+                == within_half_unit (row.relative_permittivity)
+            );
+        }
+    }
+    SUBCASE("Every function")
     {
-        INFO ("p = ", row.pressure, ", T = ", row.temperature);
-        CHECK (
-               relative_permittivity_pt (row.pressure, row.temperature)
-            == within_half_unit (row.relative_permittivity)
+        // Each function at (p, T) is R8's at R6's density, bit for bit.
+        for (auto const& [pressure, temperature]: {
+              std::pair { 0.101325e6, 240. }
+            , std::pair { 10e6, 300. }
+            , std::pair { 1000e6, 300. }
+            , std::pair { 10e6, 650. }
+            , std::pair { 500e6, 870. }
+        })
+        {
+                auto const
+            density = r6_inverse::density_pt (pressure, temperature);
+            INFO ("p = ", pressure, ", T = ", temperature);
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
+            CHECK (                                                          \
+                   NAME##_pt (pressure, temperature)                         \
+                == r8::NAME##_dt (density, temperature)                      \
+            );                                                               \
+            CHECK (                                                          \
+                   NAME##_tp (temperature, pressure)                         \
+                == r8::NAME##_dt (density, temperature)                      \
+            );
+            CALCULISTO_IAPWS_TEST_FUNCTION(relative_permittivity)
+            CALCULISTO_IAPWS_TEST_FUNCTION(
+                d_relative_permittivity_d_density_at_temperature
+            )
+            CALCULISTO_IAPWS_TEST_FUNCTION(
+                d2_relative_permittivity_d_density2_at_temperature
+            )
+            CALCULISTO_IAPWS_TEST_FUNCTION(
+                d_relative_permittivity_d_temperature_at_density
+            )
+            CALCULISTO_IAPWS_TEST_FUNCTION(
+                d2_relative_permittivity_d_temperature2_at_density
+            )
+            CALCULISTO_IAPWS_TEST_FUNCTION(
+                d_relative_permittivity_d_density_at_temperature_d_temperature_at_density
+            )
+            CALCULISTO_IAPWS_TEST_FUNCTION(
+                d_relative_permittivity_d_pressure_at_temperature
+            )
+            CALCULISTO_IAPWS_TEST_FUNCTION(
+                d_relative_permittivity_d_temperature_at_pressure
+            )
+            CALCULISTO_IAPWS_TEST_FUNCTION(
+                d2_relative_permittivity_d_temperature2_at_pressure
+            )
+#undef CALCULISTO_IAPWS_TEST_FUNCTION
+        }
+    }
+    SUBCASE("Optional arguments")
+    {
+        // Each form passes its guess, options and info to R6's density: its
+        // result is R8's at the density found with the same optional
+        // arguments, with the same info. The options given stop at the
+        // first convergence test and the guess differs from the default
+        // one, so that each changes the density.
+            auto const
+        pressure = 10e6;
+            auto const
+        temperature = 300.;
+            auto const
+        guess = 1.01 * r6_inverse::initial_density_pt (pressure, temperature);
+            auto const
+        options = r8_optional_arguments_test::options_t {
+            .converged = [] (auto const&...) { return true; }
+        };
+        REQUIRE (
+               r6_inverse::density_pt (pressure, temperature, guess)
+            != r6_inverse::density_pt (pressure, temperature)
         );
-        CHECK (
-               relative_permittivity_tp (row.temperature, row.pressure)
-            == within_half_unit (row.relative_permittivity)
+        REQUIRE (
+               r6_inverse::density_pt (pressure, temperature, options)
+            != r6_inverse::density_pt (pressure, temperature)
         );
+            auto const
+        check_form = [&] (auto const&... optional)
+        {
+                auto const
+            density = r6_inverse::density_pt (
+                  pressure
+                , temperature
+                , optional...
+            );
+                auto const
+            pt = relative_permittivity_pt (pressure, temperature, optional...);
+                auto const
+            tp = relative_permittivity_tp (temperature, pressure, optional...);
+            if constexpr (std::is_floating_point_v <decltype (density)>)
+            {
+                    auto const
+                expected = r8::relative_permittivity_dt (density, temperature);
+                CHECK (pt == expected);
+                CHECK (tp == expected);
+            }
+            else
+            {
+                    auto const
+                expected
+                    = r8::relative_permittivity_dt (density.first, temperature);
+                CHECK (pt.first == expected);
+                CHECK (tp.first == expected);
+                CHECK (
+                       pt.second.evaluation_count
+                    == density.second.evaluation_count
+                );
+                CHECK (
+                       tp.second.evaluation_count
+                    == density.second.evaluation_count
+                );
+            }
+        };
+        check_form ();
+        check_form (guess);
+        check_form (options);
+        check_form (info::evaluations);
+        check_form (guess, options);
+        check_form (guess, info::evaluations);
+        check_form (options, info::evaluations);
+        check_form (guess, options, info::evaluations);
     }
 }

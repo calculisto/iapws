@@ -1,86 +1,82 @@
-
 #pragma once
 #include "r8.hpp"
 #include "r6_inverse.hpp"
 #include "detail/root_finding.hpp"
+#include <utility>
 
-
-    namespace 
+// The functions of R8 at (p, T), the density found by R6's inverse
+// (r6_inverse::density_pt), as R8-97 prescribes. They follow the common
+// interface described in detail/root_finding.hpp: after their arguments, an
+// initial guess of the density, the options of the method
+// (root_finding::newton_options_t) and the info to return, each of which may
+// be omitted.
+    namespace
 calculisto::thermodynamics::iapws::r8_inverse
 {
-    inline namespace 
-r8_08_2008
+    inline namespace
+r8_09_1997
 {
-    template <info_tag_t InfoTag = info::tag::none>
-    constexpr auto
-relative_permittivity_pt (
-      auto const& pressure
-    , auto const& temperature
-    , auto const& initial_guess
-    , info_t <InfoTag> info = info::none
-){
-        const auto
-    density = r6_inverse::density_pt (
-          pressure
-        , temperature
-        , initial_guess
-        , info
-    );
-    if constexpr (InfoTag != info::tag::none)
-    {
-        return std::pair { 
-              r8::relative_permittivity_dt (density.first, temperature)
-            , density.second 
-        };
-    }
-    else
-    {
-        return r8::relative_permittivity_dt (density, temperature);
-    }
-}
-    template <info_tag_t InfoTag>
-    constexpr auto
-relative_permittivity_pt (
-      auto const& pressure
-    , auto const& temperature
-    , info_t <InfoTag> info
-){
-    return relative_permittivity_pt (
-          pressure
-        , temperature
-        , r6_inverse::initial_density_pt (pressure, temperature)
-        , info
-    );
-}
-    constexpr auto
-relative_permittivity_pt (auto const& pressure, auto const& temperature)
-{
-    return relative_permittivity_pt (pressure, temperature, info::none);
+#define CALCULISTO_IAPWS_R8_INVERSE_GEN(NAME)                                \
+    template <class Pressure, class Temperature, class... Optional>          \
+    requires iapws::detail::newton_arguments <Optional...>                   \
+    auto                                                                     \
+NAME##_pt (                                                                  \
+      Pressure const& pressure                                               \
+    , Temperature const& temperature                                         \
+    , Optional const&... optional                                            \
+){                                                                           \
+        auto const                                                           \
+    density = r6_inverse::density_pt (pressure, temperature, optional...);   \
+    if constexpr (                                                           \
+        iapws::detail::optional_info_tag <Optional...> == info::tag::none    \
+    ){                                                                       \
+        return r8::NAME##_dt (density, temperature);                         \
+    }                                                                        \
+    else                                                                     \
+    {                                                                        \
+        return std::pair {                                                   \
+              r8::NAME##_dt (density.first, temperature)                     \
+            , density.second                                                 \
+        };                                                                   \
+    }                                                                        \
+}                                                                            \
+                                                                             \
+    template <class Temperature, class Pressure, class... Optional>          \
+    requires iapws::detail::newton_arguments <Optional...>                   \
+    auto                                                                     \
+NAME##_tp (                                                                  \
+      Temperature const& temperature                                         \
+    , Pressure const& pressure                                               \
+    , Optional const&... optional                                            \
+){                                                                           \
+    return NAME##_pt (pressure, temperature, optional...);                   \
 }
 
-    template <info_tag_t InfoTag = info::tag::none>
-    constexpr auto
-relative_permittivity_tp (
-      auto const& temperature
-    , auto const& pressure
-    , auto const& initial_guess
-    , info_t <InfoTag> info = info::none
-){
-    return relative_permittivity_pt (pressure, temperature, initial_guess, info);
-}
-    template <info_tag_t InfoTag>
-    constexpr auto
-relative_permittivity_tp (
-      auto const& temperature
-    , auto const& pressure
-    , info_t <InfoTag> info
-){
-    return relative_permittivity_pt (pressure, temperature, info);
-}
-    constexpr auto
-relative_permittivity_tp (auto const& temperature, auto const& pressure)
-{
-    return relative_permittivity_pt (pressure, temperature, info::none);
-}
-} // namespace r8_08_2008
+CALCULISTO_IAPWS_R8_INVERSE_GEN(relative_permittivity)
+CALCULISTO_IAPWS_R8_INVERSE_GEN(
+    d_relative_permittivity_d_density_at_temperature
+)
+CALCULISTO_IAPWS_R8_INVERSE_GEN(
+    d2_relative_permittivity_d_density2_at_temperature
+)
+CALCULISTO_IAPWS_R8_INVERSE_GEN(
+    d_relative_permittivity_d_temperature_at_density
+)
+CALCULISTO_IAPWS_R8_INVERSE_GEN(
+    d2_relative_permittivity_d_temperature2_at_density
+)
+CALCULISTO_IAPWS_R8_INVERSE_GEN(
+    d_relative_permittivity_d_density_at_temperature_d_temperature_at_density
+)
+CALCULISTO_IAPWS_R8_INVERSE_GEN(
+    d_relative_permittivity_d_pressure_at_temperature
+)
+CALCULISTO_IAPWS_R8_INVERSE_GEN(
+    d_relative_permittivity_d_temperature_at_pressure
+)
+CALCULISTO_IAPWS_R8_INVERSE_GEN(
+    d2_relative_permittivity_d_temperature2_at_pressure
+)
+#undef CALCULISTO_IAPWS_R8_INVERSE_GEN
+} // namespace r8_09_1997
 } // namespace calculisto::thermodynamics::iapws::r8_inverse
