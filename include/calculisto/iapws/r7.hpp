@@ -1,6 +1,8 @@
 #pragma once
 #include "detail/common.hpp"
 #include <cmath>
+#include <limits>
+#include <type_traits>
 
 // TODO long double coeffs ?
 
@@ -9211,7 +9213,173 @@ region_ps (auto const& pressure, auto const& massic_entropy)
     return 3;
 }
 
+// Region 4 (two phases): the saturated liquid and vapour at a pressure
+// below the critical one, and the properties of their mixture that add up
+// by mass (v, u, h, s, g, f), from the vapour fraction. The saturated states
+// are in regions 1 and 2 up to p_sat(623.15 K), in region 3 above, where
+// their densities are those of the backward equations v(p, T) of
+// SR5-05(2016) on either side of T_sat(p).
+    namespace
+detail
+{
+        template <class Pressure, class Temperature>
+        struct
+    saturation_t
+    {
+            Pressure
+        pressure;
+            Temperature
+        temperature;
+            bool
+        region_3;
+            decltype (r3::density_pt (pressure, temperature))
+        liquid_density;
+            decltype (r3::density_pt (pressure, temperature))
+        vapour_density;
+    };
+
+    // At a given pressure: T = T_sat(p) exactly, so that the backward
+    // equations of region 3 give the liquid at T (their liquid subregions
+    // end at T_sat(p)) and the vapour at the next temperature.
+        auto
+    saturation_p (auto const& pressure)
+    {
+        using std::nextafter, std::numeric_limits;
+            auto const
+        temperature = saturation_temperature_p (pressure);
+            using
+        result_t = saturation_t <
+              std::remove_cvref_t <decltype (pressure)>
+            , std::remove_cvref_t <decltype (temperature)>
+        >;
+            using
+        density_t = decltype (r3::density_pt (pressure, temperature));
+        if (pressure <= p_s_623_15)
+        {
+            return result_t {
+                  pressure
+                , temperature
+                , false
+                , density_t {}
+                , density_t {}
+            };
+        }
+        return result_t {
+              pressure
+            , temperature
+            , true
+            , r3::density_pt (pressure, temperature)
+            , r3::density_pt (
+                  pressure
+                , nextafter (
+                      temperature
+                    , numeric_limits <decltype (+temperature)>::infinity ()
+                  )
+              )
+        };
+    }
+
+    // A property of the saturated liquid or vapour, and of their mixture
+    // with a vapour fraction x.
+#define ISTO_IAPWS_R7_GEN_SATURATED(NAME)                                        \
+        auto                                                                     \
+    saturated_##NAME (auto const& saturation, bool vapour)                       \
+    {                                                                            \
+        if (saturation.region_3)                                                 \
+        {                                                                        \
+            return r3::NAME##_dt (                                               \
+                  vapour ? saturation.vapour_density : saturation.liquid_density \
+                , saturation.temperature                                         \
+            );                                                                   \
+        }                                                                        \
+        if (vapour)                                                              \
+        {                                                                        \
+            return r2::NAME##_pt (saturation.pressure, saturation.temperature);  \
+        }                                                                        \
+        return r1::NAME##_pt (saturation.pressure, saturation.temperature);      \
+    }                                                                            \
+        auto                                                                     \
+    mixture_##NAME (auto const& saturation, auto const& x)                       \
+    {                                                                            \
+        return                                                                   \
+              (1 - x) * saturated_##NAME (saturation, false)                     \
+            + x * saturated_##NAME (saturation, true);                           \
+    }
+ISTO_IAPWS_R7_GEN_SATURATED(massic_internal_energy)
+ISTO_IAPWS_R7_GEN_SATURATED(massic_enthalpy)
+ISTO_IAPWS_R7_GEN_SATURATED(massic_entropy)
+ISTO_IAPWS_R7_GEN_SATURATED(massic_gibbs_free_energy)
+ISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
+#undef ISTO_IAPWS_R7_GEN_SATURATED
+        auto
+    saturated_massic_volume (auto const& saturation, bool vapour)
+    {
+        if (saturation.region_3)
+        {
+            return 1 / (vapour ? saturation.vapour_density : saturation.liquid_density);
+        }
+        if (vapour)
+        {
+            return r2::massic_volume_pt (saturation.pressure, saturation.temperature);
+        }
+        return r1::massic_volume_pt (saturation.pressure, saturation.temperature);
+    }
+        auto
+    mixture_massic_volume (auto const& saturation, auto const& x)
+    {
+        return
+              (1 - x) * saturated_massic_volume (saturation, false)
+            + x * saturated_massic_volume (saturation, true);
+    }
+
+    // The vapour fraction of a mixture of given enthalpy, or entropy.
+        auto
+    vapour_fraction_h (auto const& saturation, auto const& massic_enthalpy)
+    {
+            auto const
+        liquid = saturated_massic_enthalpy (saturation, false);
+        return
+              (massic_enthalpy - liquid)
+            / (saturated_massic_enthalpy (saturation, true) - liquid);
+    }
+        auto
+    vapour_fraction_s (auto const& saturation, auto const& massic_entropy)
+    {
+            auto const
+        liquid = saturated_massic_entropy (saturation, false);
+        return
+              (massic_entropy - liquid)
+            / (saturated_massic_entropy (saturation, true) - liquid);
+    }
+
+    // The saturation of a mixture of given enthalpy and entropy, from the
+    // backward equation T_sat(h, s) of SR4-04(2014), which holds from
+    // s''(623.15 K) = 5.210887825 kJ/(kg K) up: below, finding it would take
+    // an iteration.
+        auto
+    saturation_hs (auto const& massic_enthalpy, auto const& massic_entropy)
+    {
+        if (massic_entropy < 5.210887825e3)
+        {
+            throw not_implemented_e {};
+        }
+        return saturation_p (saturation_pressure_t (
+            saturation_temperature_hs (massic_enthalpy, massic_entropy)
+        ));
+    }
+} // namespace detail
+
 // Main API
+// What the general functions give in region 4: the property of the mixture,
+// or NaN for the properties that don't add up by mass (c_p, w...).
+#define ISTO_IAPWS_R7_REGION_4_MIXED(NAME, SATURATION, FRACTION) \
+    {                                                            \
+            auto const                                           \
+        saturation = SATURATION;                                 \
+        return detail::mixture_##NAME (saturation, FRACTION);    \
+    }
+#define ISTO_IAPWS_R7_REGION_4_UNDEFINED(NAME, SATURATION, FRACTION) \
+    return std::numeric_limits <double>::quiet_NaN ();
 // P-T
 #define ISTO_IAPWS_R7_GEN_PT(NAME)                                                                      \
     constexpr auto                                                                                      \
@@ -9257,7 +9425,7 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy)
         case 1: return r1::pressure_hs (massic_enthalpy, massic_entropy);
         case 2: return r2::pressure_hs (massic_enthalpy, massic_entropy);
         case 3: return r3::pressure_hs (massic_enthalpy, massic_entropy);
-        case 4: throw not_implemented_e { /*TODO*/ };
+        case 4: return detail::saturation_hs (massic_enthalpy, massic_entropy).pressure;
         case 5: throw not_implemented_e {};
         default: throw internal_error_e {};
     }
@@ -9275,7 +9443,7 @@ temperature_hs (auto const& massic_enthalpy, auto const& massic_entropy)
         case 1: return r1::temperature_hs (massic_enthalpy, massic_entropy);
         case 2: return r2::temperature_hs (massic_enthalpy, massic_entropy);
         case 3: return r3::temperature_hs (massic_enthalpy, massic_entropy);
-        case 4: throw not_implemented_e { /*TODO*/ };
+        case 4: return detail::saturation_hs (massic_enthalpy, massic_entropy).temperature;
         case 5: throw not_implemented_e {};
         default: throw internal_error_e {};
     }
@@ -9288,39 +9456,39 @@ temperature_sh (auto const& massic_entropy, auto const& massic_enthalpy)
 // The properties at given (h, s) are those of the region of (h, s), at the
 // pressure and temperature of its backward equations, and in region 3, at
 // the density and temperature of its backward equations.
-#define ISTO_IAPWS_R7_GEN_HS(NAME)                                                                 \
-    constexpr auto                                                                                 \
-NAME##_hs (auto const& massic_enthalpy, auto const& massic_entropy)                                \
-{                                                                                                  \
-        auto const&                                                                                \
-    h = massic_enthalpy;                                                                           \
-        auto const&                                                                                \
-    s = massic_entropy;                                                                            \
-    switch (region_hs (h, s))                                                                      \
-    {                                                                                              \
-        case 1: return r1::NAME##_pt (r1::pressure_hs (h, s), r1::temperature_hs (h, s));          \
-        case 2: return r2::NAME##_pt (r2::pressure_hs (h, s), r2::temperature_hs (h, s));          \
-        case 3: return r3::NAME##_dt (1 / r3::massic_volume_hs (h, s), r3::temperature_hs (h, s)); \
-        case 4: throw not_implemented_e {};                                                        \
-        case 5: throw not_implemented_e {};                                                        \
-        default: throw internal_error_e {};                                                        \
-    }                                                                                              \
-}                                                                                                  \
-    constexpr auto                                                                                 \
-NAME##_sh (auto const& massic_entropy, auto const& massic_enthalpy)                                \
-{                                                                                                  \
-    return NAME##_hs (massic_enthalpy, massic_entropy);                                            \
+#define ISTO_IAPWS_R7_GEN_HS(NAME, REGION_4)                                                                                      \
+    constexpr auto                                                                                                                \
+NAME##_hs (auto const& massic_enthalpy, auto const& massic_entropy)                                                               \
+{                                                                                                                                 \
+        auto const&                                                                                                               \
+    h = massic_enthalpy;                                                                                                          \
+        auto const&                                                                                                               \
+    s = massic_entropy;                                                                                                           \
+    switch (region_hs (h, s))                                                                                                     \
+    {                                                                                                                             \
+        case 1: return r1::NAME##_pt (r1::pressure_hs (h, s), r1::temperature_hs (h, s));                                         \
+        case 2: return r2::NAME##_pt (r2::pressure_hs (h, s), r2::temperature_hs (h, s));                                         \
+        case 3: return r3::NAME##_dt (1 / r3::massic_volume_hs (h, s), r3::temperature_hs (h, s));                                \
+        case 4: ISTO_IAPWS_R7_REGION_4_##REGION_4 (NAME, detail::saturation_hs (h, s), detail::vapour_fraction_h (saturation, h)) \
+        case 5: throw not_implemented_e {};                                                                                       \
+        default: throw internal_error_e {};                                                                                       \
+    }                                                                                                                             \
+}                                                                                                                                 \
+    constexpr auto                                                                                                                \
+NAME##_sh (auto const& massic_entropy, auto const& massic_enthalpy)                                                               \
+{                                                                                                                                 \
+    return NAME##_hs (massic_enthalpy, massic_entropy);                                                                           \
 }
-ISTO_IAPWS_R7_GEN_HS(massic_internal_energy)
-ISTO_IAPWS_R7_GEN_HS(massic_isobaric_heat_capacity)
-ISTO_IAPWS_R7_GEN_HS(massic_isochoric_heat_capacity)
-ISTO_IAPWS_R7_GEN_HS(speed_of_sound)
-ISTO_IAPWS_R7_GEN_HS(isobaric_cubic_expansion_coefficient)
-ISTO_IAPWS_R7_GEN_HS(isothermal_compressibility)
-ISTO_IAPWS_R7_GEN_HS(relative_pressure_coefficient)
-ISTO_IAPWS_R7_GEN_HS(isothermal_stress_coefficient)
-ISTO_IAPWS_R7_GEN_HS(massic_gibbs_free_energy)
-ISTO_IAPWS_R7_GEN_HS(massic_helmholtz_free_energy)
+ISTO_IAPWS_R7_GEN_HS(massic_internal_energy, MIXED)
+ISTO_IAPWS_R7_GEN_HS(massic_isobaric_heat_capacity, UNDEFINED)
+ISTO_IAPWS_R7_GEN_HS(massic_isochoric_heat_capacity, UNDEFINED)
+ISTO_IAPWS_R7_GEN_HS(speed_of_sound, UNDEFINED)
+ISTO_IAPWS_R7_GEN_HS(isobaric_cubic_expansion_coefficient, UNDEFINED)
+ISTO_IAPWS_R7_GEN_HS(isothermal_compressibility, UNDEFINED)
+ISTO_IAPWS_R7_GEN_HS(relative_pressure_coefficient, UNDEFINED)
+ISTO_IAPWS_R7_GEN_HS(isothermal_stress_coefficient, UNDEFINED)
+ISTO_IAPWS_R7_GEN_HS(massic_gibbs_free_energy, MIXED)
+ISTO_IAPWS_R7_GEN_HS(massic_helmholtz_free_energy, MIXED)
 #undef ISTO_IAPWS_R7_GEN_HS
     constexpr auto
 massic_volume_hs (auto const& massic_enthalpy, auto const& massic_entropy)
@@ -9334,7 +9502,12 @@ massic_volume_hs (auto const& massic_enthalpy, auto const& massic_entropy)
         case 1: return r1::massic_volume_pt (r1::pressure_hs (h, s), r1::temperature_hs (h, s));
         case 2: return r2::massic_volume_pt (r2::pressure_hs (h, s), r2::temperature_hs (h, s));
         case 3: return r3::massic_volume_hs (h, s);
-        case 4: throw not_implemented_e {};
+        case 4:
+        {
+                auto const
+            saturation = detail::saturation_hs (h, s);
+            return detail::mixture_massic_volume (saturation, detail::vapour_fraction_h (saturation, h));
+        }
         case 5: throw not_implemented_e {};
         default: throw internal_error_e {};
     }
@@ -9364,7 +9537,7 @@ temperature_ph (auto const& pressure, auto const& massic_enthalpy)
         case 1: return r1::temperature_ph (pressure, massic_enthalpy);
         case 2: return r2::temperature_ph (pressure, massic_enthalpy);
         case 3: return r3::temperature_ph (pressure, massic_enthalpy);
-        case 4: throw not_implemented_e { /*TODO*/ };
+        case 4: return saturation_temperature_p (pressure);
         case 5: throw not_implemented_e {};
         default: throw internal_error_e {};
     }
@@ -9377,40 +9550,40 @@ temperature_hp (auto const& massic_enthalpy, auto const& pressure)
 // The properties at given (p, h) are those of the region of (p, h), at the
 // temperature of its backward equations, and in region 3, at the density
 // and temperature of its backward equations.
-#define ISTO_IAPWS_R7_GEN_PH(NAME)                                                                 \
-    constexpr auto                                                                                 \
-NAME##_ph (auto const& pressure, auto const& massic_enthalpy)                                      \
-{                                                                                                  \
-        auto const&                                                                                \
-    p = pressure;                                                                                  \
-        auto const&                                                                                \
-    h = massic_enthalpy;                                                                           \
-    switch (region_ph (p, h))                                                                      \
-    {                                                                                              \
-        case 1: return r1::NAME##_pt (p, r1::temperature_ph (p, h));                               \
-        case 2: return r2::NAME##_pt (p, r2::temperature_ph (p, h));                               \
-        case 3: return r3::NAME##_dt (1 / r3::massic_volume_ph (p, h), r3::temperature_ph (p, h)); \
-        case 4: throw not_implemented_e {};                                                        \
-        case 5: throw not_implemented_e {};                                                        \
-        default: throw internal_error_e {};                                                        \
-    }                                                                                              \
-}                                                                                                  \
-    constexpr auto                                                                                 \
-NAME##_hp (auto const& massic_enthalpy, auto const& pressure)                                      \
-{                                                                                                  \
-    return NAME##_ph (pressure, massic_enthalpy);                                                  \
+#define ISTO_IAPWS_R7_GEN_PH(NAME, REGION_4)                                                                                  \
+    constexpr auto                                                                                                            \
+NAME##_ph (auto const& pressure, auto const& massic_enthalpy)                                                                 \
+{                                                                                                                             \
+        auto const&                                                                                                           \
+    p = pressure;                                                                                                             \
+        auto const&                                                                                                           \
+    h = massic_enthalpy;                                                                                                      \
+    switch (region_ph (p, h))                                                                                                 \
+    {                                                                                                                         \
+        case 1: return r1::NAME##_pt (p, r1::temperature_ph (p, h));                                                          \
+        case 2: return r2::NAME##_pt (p, r2::temperature_ph (p, h));                                                          \
+        case 3: return r3::NAME##_dt (1 / r3::massic_volume_ph (p, h), r3::temperature_ph (p, h));                            \
+        case 4: ISTO_IAPWS_R7_REGION_4_##REGION_4 (NAME, detail::saturation_p (p), detail::vapour_fraction_h (saturation, h)) \
+        case 5: throw not_implemented_e {};                                                                                   \
+        default: throw internal_error_e {};                                                                                   \
+    }                                                                                                                         \
+}                                                                                                                             \
+    constexpr auto                                                                                                            \
+NAME##_hp (auto const& massic_enthalpy, auto const& pressure)                                                                 \
+{                                                                                                                             \
+    return NAME##_ph (pressure, massic_enthalpy);                                                                             \
 }
-ISTO_IAPWS_R7_GEN_PH(massic_internal_energy)
-ISTO_IAPWS_R7_GEN_PH(massic_entropy)
-ISTO_IAPWS_R7_GEN_PH(massic_isobaric_heat_capacity)
-ISTO_IAPWS_R7_GEN_PH(massic_isochoric_heat_capacity)
-ISTO_IAPWS_R7_GEN_PH(speed_of_sound)
-ISTO_IAPWS_R7_GEN_PH(isobaric_cubic_expansion_coefficient)
-ISTO_IAPWS_R7_GEN_PH(isothermal_compressibility)
-ISTO_IAPWS_R7_GEN_PH(relative_pressure_coefficient)
-ISTO_IAPWS_R7_GEN_PH(isothermal_stress_coefficient)
-ISTO_IAPWS_R7_GEN_PH(massic_gibbs_free_energy)
-ISTO_IAPWS_R7_GEN_PH(massic_helmholtz_free_energy)
+ISTO_IAPWS_R7_GEN_PH(massic_internal_energy, MIXED)
+ISTO_IAPWS_R7_GEN_PH(massic_entropy, MIXED)
+ISTO_IAPWS_R7_GEN_PH(massic_isobaric_heat_capacity, UNDEFINED)
+ISTO_IAPWS_R7_GEN_PH(massic_isochoric_heat_capacity, UNDEFINED)
+ISTO_IAPWS_R7_GEN_PH(speed_of_sound, UNDEFINED)
+ISTO_IAPWS_R7_GEN_PH(isobaric_cubic_expansion_coefficient, UNDEFINED)
+ISTO_IAPWS_R7_GEN_PH(isothermal_compressibility, UNDEFINED)
+ISTO_IAPWS_R7_GEN_PH(relative_pressure_coefficient, UNDEFINED)
+ISTO_IAPWS_R7_GEN_PH(isothermal_stress_coefficient, UNDEFINED)
+ISTO_IAPWS_R7_GEN_PH(massic_gibbs_free_energy, MIXED)
+ISTO_IAPWS_R7_GEN_PH(massic_helmholtz_free_energy, MIXED)
 #undef ISTO_IAPWS_R7_GEN_PH
     constexpr auto
 massic_volume_ph (auto const& pressure, auto const& massic_enthalpy)
@@ -9424,7 +9597,12 @@ massic_volume_ph (auto const& pressure, auto const& massic_enthalpy)
         case 1: return r1::massic_volume_pt (p, r1::temperature_ph (p, h));
         case 2: return r2::massic_volume_pt (p, r2::temperature_ph (p, h));
         case 3: return r3::massic_volume_ph (p, h);
-        case 4: throw not_implemented_e {};
+        case 4:
+        {
+                auto const
+            saturation = detail::saturation_p (p);
+            return detail::mixture_massic_volume (saturation, detail::vapour_fraction_h (saturation, h));
+        }
         case 5: throw not_implemented_e {};
         default: throw internal_error_e {};
     }
@@ -9454,7 +9632,7 @@ temperature_ps (auto const& pressure, auto const& massic_entropy)
         case 1: return r1::temperature_ps (pressure, massic_entropy);
         case 2: return r2::temperature_ps (pressure, massic_entropy);
         case 3: return r3::temperature_ps (pressure, massic_entropy);
-        case 4: throw not_implemented_e { /*TODO*/ };
+        case 4: return saturation_temperature_p (pressure);
         case 5: throw not_implemented_e {};
         default: throw internal_error_e {};
     }
@@ -9467,40 +9645,40 @@ temperature_sp (auto const& massic_entropy, auto const& pressure)
 // The properties at given (p, s) are those of the region of (p, s), at the
 // temperature of its backward equations, and in region 3, at the density
 // and temperature of its backward equations.
-#define ISTO_IAPWS_R7_GEN_PS(NAME)                                                                 \
-    constexpr auto                                                                                 \
-NAME##_ps (auto const& pressure, auto const& massic_entropy)                                       \
-{                                                                                                  \
-        auto const&                                                                                \
-    p = pressure;                                                                                  \
-        auto const&                                                                                \
-    s = massic_entropy;                                                                            \
-    switch (region_ps (p, s))                                                                      \
-    {                                                                                              \
-        case 1: return r1::NAME##_pt (p, r1::temperature_ps (p, s));                               \
-        case 2: return r2::NAME##_pt (p, r2::temperature_ps (p, s));                               \
-        case 3: return r3::NAME##_dt (1 / r3::massic_volume_ps (p, s), r3::temperature_ps (p, s)); \
-        case 4: throw not_implemented_e {};                                                        \
-        case 5: throw not_implemented_e {};                                                        \
-        default: throw internal_error_e {};                                                        \
-    }                                                                                              \
-}                                                                                                  \
-    constexpr auto                                                                                 \
-NAME##_sp (auto const& massic_entropy, auto const& pressure)                                       \
-{                                                                                                  \
-    return NAME##_ps (pressure, massic_entropy);                                                   \
+#define ISTO_IAPWS_R7_GEN_PS(NAME, REGION_4)                                                                                  \
+    constexpr auto                                                                                                            \
+NAME##_ps (auto const& pressure, auto const& massic_entropy)                                                                  \
+{                                                                                                                             \
+        auto const&                                                                                                           \
+    p = pressure;                                                                                                             \
+        auto const&                                                                                                           \
+    s = massic_entropy;                                                                                                       \
+    switch (region_ps (p, s))                                                                                                 \
+    {                                                                                                                         \
+        case 1: return r1::NAME##_pt (p, r1::temperature_ps (p, s));                                                          \
+        case 2: return r2::NAME##_pt (p, r2::temperature_ps (p, s));                                                          \
+        case 3: return r3::NAME##_dt (1 / r3::massic_volume_ps (p, s), r3::temperature_ps (p, s));                            \
+        case 4: ISTO_IAPWS_R7_REGION_4_##REGION_4 (NAME, detail::saturation_p (p), detail::vapour_fraction_s (saturation, s)) \
+        case 5: throw not_implemented_e {};                                                                                   \
+        default: throw internal_error_e {};                                                                                   \
+    }                                                                                                                         \
+}                                                                                                                             \
+    constexpr auto                                                                                                            \
+NAME##_sp (auto const& massic_entropy, auto const& pressure)                                                                  \
+{                                                                                                                             \
+    return NAME##_ps (pressure, massic_entropy);                                                                              \
 }
-ISTO_IAPWS_R7_GEN_PS(massic_internal_energy)
-ISTO_IAPWS_R7_GEN_PS(massic_enthalpy)
-ISTO_IAPWS_R7_GEN_PS(massic_isobaric_heat_capacity)
-ISTO_IAPWS_R7_GEN_PS(massic_isochoric_heat_capacity)
-ISTO_IAPWS_R7_GEN_PS(speed_of_sound)
-ISTO_IAPWS_R7_GEN_PS(isobaric_cubic_expansion_coefficient)
-ISTO_IAPWS_R7_GEN_PS(isothermal_compressibility)
-ISTO_IAPWS_R7_GEN_PS(relative_pressure_coefficient)
-ISTO_IAPWS_R7_GEN_PS(isothermal_stress_coefficient)
-ISTO_IAPWS_R7_GEN_PS(massic_gibbs_free_energy)
-ISTO_IAPWS_R7_GEN_PS(massic_helmholtz_free_energy)
+ISTO_IAPWS_R7_GEN_PS(massic_internal_energy, MIXED)
+ISTO_IAPWS_R7_GEN_PS(massic_enthalpy, MIXED)
+ISTO_IAPWS_R7_GEN_PS(massic_isobaric_heat_capacity, UNDEFINED)
+ISTO_IAPWS_R7_GEN_PS(massic_isochoric_heat_capacity, UNDEFINED)
+ISTO_IAPWS_R7_GEN_PS(speed_of_sound, UNDEFINED)
+ISTO_IAPWS_R7_GEN_PS(isobaric_cubic_expansion_coefficient, UNDEFINED)
+ISTO_IAPWS_R7_GEN_PS(isothermal_compressibility, UNDEFINED)
+ISTO_IAPWS_R7_GEN_PS(relative_pressure_coefficient, UNDEFINED)
+ISTO_IAPWS_R7_GEN_PS(isothermal_stress_coefficient, UNDEFINED)
+ISTO_IAPWS_R7_GEN_PS(massic_gibbs_free_energy, MIXED)
+ISTO_IAPWS_R7_GEN_PS(massic_helmholtz_free_energy, MIXED)
 #undef ISTO_IAPWS_R7_GEN_PS
     constexpr auto
 massic_volume_ps (auto const& pressure, auto const& massic_entropy)
@@ -9514,7 +9692,12 @@ massic_volume_ps (auto const& pressure, auto const& massic_entropy)
         case 1: return r1::massic_volume_pt (p, r1::temperature_ps (p, s));
         case 2: return r2::massic_volume_pt (p, r2::temperature_ps (p, s));
         case 3: return r3::massic_volume_ps (p, s);
-        case 4: throw not_implemented_e {};
+        case 4:
+        {
+                auto const
+            saturation = detail::saturation_p (p);
+            return detail::mixture_massic_volume (saturation, detail::vapour_fraction_s (saturation, s));
+        }
         case 5: throw not_implemented_e {};
         default: throw internal_error_e {};
     }
@@ -9535,6 +9718,8 @@ density_sp (auto const& massic_entropy, auto const& pressure)
     return density_ps (pressure, massic_entropy);
 }
 
+#undef ISTO_IAPWS_R7_REGION_4_MIXED
+#undef ISTO_IAPWS_R7_REGION_4_UNDEFINED
 } // inline namespace r7_97_2012
 } // namespace calculisto::thermodynamics::iapws::r7
 // vim: foldmethod=marker

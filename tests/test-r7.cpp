@@ -714,6 +714,148 @@ TEST_CASE("r7.hpp")
             }
         }
     }
+    SUBCASE("Region 4")
+    {
+        // Mixtures of saturated liquid and vapour at T, p = p_sat(T), with
+        // vapour fractions 0.1 to 0.9, against the mixture of the
+        // saturated states of the basic equations: regions 1 and 2 below
+        // 623.15 K, region 3 above (at the roots of p(rho, T) = p from the
+        // backward densities on each side). Measured: below 623.15 K, the
+        // functions of (p, h) and (p, s) within 2.1e-13, those of (h, s)
+        // within the accuracy of T_sat(h, s) of SR4-04(2014): T 2.0e-6,
+        // p 3.1e-5, v 3.0e-5, u 1.5e-7; from 623.15 K to 640 K, v 4.5e-6,
+        // u, h, s 2.0e-7; above, the auxiliary equations v(p, T) near the
+        // critical point: v 5.7e-4, u, h, s 2.0e-5. The other properties
+        // are NaN; T_sat(h, s) holds from s''(623.15 K) up only. The
+        // energies near the triple point are close to 0: within 1e-6 J/kg
+        // there.
+            namespace
+        root_finding = calculisto::root_finding;
+            auto const
+        check = [&] (double temperature, double fraction)
+        {
+                auto const
+            p = saturation_pressure_t (temperature);
+                auto const
+            t_sat = saturation_temperature_p (p);
+                auto const
+            region_3 = temperature > 623.15;
+                auto const
+            root = [&] (double guess)
+            {
+                return root_finding::newton (
+                      [&] (double d)
+                      {
+                        return r3::pressure_dt (d, temperature) - p;
+                      }
+                    , [&] (double d)
+                      {
+                        return
+                            1 / (d * r3::isothermal_compressibility_dt (
+                                  d
+                                , temperature
+                            ));
+                      }
+                    , guess
+                );
+            };
+                auto const
+            liquid_density = region_3
+                ? root (r3::density_pt (p, t_sat))
+                : r1::density_pt (p, temperature);
+                auto const
+            vapour_density = region_3
+                ? root (r3::density_pt (p, std::nextafter (t_sat, 1e9)))
+                : r2::density_pt (p, temperature);
+#define CALCULISTO_IAPWS_MIXTURE(NAME)                                        \
+                auto const                                                    \
+            NAME = (1 - fraction) * (region_3                                 \
+                ? r3::NAME##_dt (liquid_density, temperature)                 \
+                : r1::NAME##_pt (p, temperature)                              \
+            ) + fraction * (region_3                                          \
+                ? r3::NAME##_dt (vapour_density, temperature)                 \
+                : r2::NAME##_pt (p, temperature)                              \
+            );
+            CALCULISTO_IAPWS_MIXTURE(massic_internal_energy)
+            CALCULISTO_IAPWS_MIXTURE(massic_enthalpy)
+            CALCULISTO_IAPWS_MIXTURE(massic_entropy)
+            CALCULISTO_IAPWS_MIXTURE(massic_gibbs_free_energy)
+#undef CALCULISTO_IAPWS_MIXTURE
+                auto const
+            v = (1 - fraction) / liquid_density + fraction / vapour_density;
+                auto const&
+            h = massic_enthalpy;
+                auto const&
+            s = massic_entropy;
+                auto const
+            near_critical = temperature > 640;
+                auto const
+            volume = region_3 ? (near_critical ? 1e-3 : 1e-5) : 1e-12;
+                auto const
+            energy = region_3 ? (near_critical ? 5e-5 : 5e-7) : 1e-12;
+            INFO ("T = ", temperature, ", x = ", fraction);
+            REQUIRE (region_ph (p, h) == 4);
+            REQUIRE (region_ps (p, s) == 4);
+            CHECK (
+                   temperature_ph (p, h) == relative_approx (temperature, 1e-13)
+            );
+            CHECK (
+                   temperature_ps (p, s) == relative_approx (temperature, 1e-13)
+            );
+            CHECK (massic_volume_ph (p, h) == relative_approx (v, volume));
+            CHECK (density_ph (p, h) == relative_approx (1 / v, volume));
+            CHECK (massic_volume_ps (p, s) == relative_approx (v, volume));
+            CHECK (
+                   massic_internal_energy_ph (p, h)
+                == relative_approx (massic_internal_energy, energy, 1e-6)
+            );
+            CHECK (
+               massic_entropy_ph (p, h) == relative_approx (s, energy, 1e-9)
+            );
+            CHECK (
+               massic_enthalpy_ps (p, s) == relative_approx (h, energy, 1e-6)
+            );
+            CHECK (
+                   massic_gibbs_free_energy_ps (p, s)
+                == relative_approx (massic_gibbs_free_energy, energy, 1e-6)
+            );
+            CHECK (std::isnan (massic_isobaric_heat_capacity_ph (p, h)));
+            CHECK (std::isnan (speed_of_sound_ps (p, s)));
+            if (s < 5.210887825e3)
+            {
+                if (region_hs (h, s) == 4)
+                {
+                    CHECK_THROWS (temperature_hs (h, s));
+                }
+                return;
+            }
+            REQUIRE (region_hs (h, s) == 4);
+            CHECK (
+                   temperature_hs (h, s) == relative_approx (temperature, 3e-6)
+            );
+            CHECK (pressure_hs (h, s) == relative_approx (p, 5e-5));
+            CHECK (massic_volume_hs (h, s) == relative_approx (v, 5e-5));
+            CHECK (
+                   massic_internal_energy_hs (h, s)
+                == relative_approx (massic_internal_energy, 5e-7)
+            );
+            CHECK (std::isnan (massic_isobaric_heat_capacity_hs (h, s)));
+        };
+        for (auto i = 0; i <= 100; ++i)
+        {
+            for (auto j = 1; j <= 9; ++j)
+            {
+                check (273.16 + (640. - 273.16) * i / 100, j / 10.);
+            }
+        }
+        for (auto i = 1; i <= 13; ++i)
+        {
+            for (auto j = 1; j <= 9; ++j)
+            {
+                check (640. + 0.5 * i, j / 10.);
+            }
+        }
+    }
     SUBCASE("iapws-r7-region-5")
     {
         CHECK(r5::massic_volume_pt                 (0.5e6, 1500.) == relative_approx (0.138455090e1, 5e-9));
