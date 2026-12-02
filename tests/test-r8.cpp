@@ -357,4 +357,116 @@ TEST_CASE("r8.hpp")
             );
         }
     }
+    SUBCASE("Arguments in temperature and density")
+    {
+        // The _td forms are the _dt forms with their arguments in the other
+        // order; the derivatives of the density given as arguments differ,
+        // so that exchanging them changes the results.
+            auto const
+        density = 600.;
+            auto const
+        temperature = 500.;
+            auto const
+        d_density_d_pressure_at_temperature = 2e-6;
+            auto const
+        d_density_d_temperature_at_pressure = -1.5;
+            auto const
+        d_density_d_temperature_at_pressure_d_temperature_at_density = -3e-3;
+            auto const
+        d_density_d_temperature_at_pressure_d_density_at_temperature = 4e-3;
+        CHECK (
+               relative_permittivity_td (temperature, density)
+            == relative_permittivity_dt (density, temperature)
+        );
+        CHECK (
+               d_relative_permittivity_d_density_at_temperature_td (
+                     temperature
+                   , density
+               )
+            == d_relative_permittivity_d_density_at_temperature_dt (
+                     density
+                   , temperature
+               )
+        );
+        CHECK (
+               d2_relative_permittivity_d_density2_at_temperature_td (
+                     temperature
+                   , density
+               )
+            == d2_relative_permittivity_d_density2_at_temperature_dt (
+                     density
+                   , temperature
+               )
+        );
+        CHECK (
+               d_relative_permittivity_d_temperature_at_density_td (
+                     temperature
+                   , density
+               )
+            == d_relative_permittivity_d_temperature_at_density_dt (
+                     density
+                   , temperature
+               )
+        );
+        CHECK (
+               d2_relative_permittivity_d_temperature2_at_density_td (
+                     temperature
+                   , density
+               )
+            == d2_relative_permittivity_d_temperature2_at_density_dt (
+                     density
+                   , temperature
+               )
+        );
+        CHECK (
+               d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_td (
+                     temperature
+                   , density
+               )
+            == d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_dt (
+                     density
+                   , temperature
+               )
+        );
+        CHECK (
+               d_relative_permittivity_d_pressure_at_temperature_td (
+                     temperature
+                   , density
+                   , d_density_d_pressure_at_temperature
+               )
+            == d_relative_permittivity_d_pressure_at_temperature_dt (
+                     density
+                   , temperature
+                   , d_density_d_pressure_at_temperature
+               )
+        );
+        CHECK (
+               d_relative_permittivity_d_temperature_at_pressure_td (
+                     temperature
+                   , density
+                   , d_density_d_temperature_at_pressure
+               )
+            == d_relative_permittivity_d_temperature_at_pressure_dt (
+                     density
+                   , temperature
+                   , d_density_d_temperature_at_pressure
+               )
+        );
+        CHECK (
+               d2_relative_permittivity_d_temperature2_at_pressure_td (
+                     temperature
+                   , density
+                   , d_density_d_temperature_at_pressure
+                   , d_density_d_temperature_at_pressure_d_temperature_at_density
+                   , d_density_d_temperature_at_pressure_d_density_at_temperature
+               )
+            == d2_relative_permittivity_d_temperature2_at_pressure_dt (
+                     density
+                   , temperature
+                   , d_density_d_temperature_at_pressure
+                   , d_density_d_temperature_at_pressure_d_temperature_at_density
+                   , d_density_d_temperature_at_pressure_d_density_at_temperature
+               )
+        );
+    }
 }
