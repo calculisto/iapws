@@ -229,8 +229,9 @@ TEST_CASE("r6_inverse.hpp")
         // The properties of the forms _pt and _tp, without and with an
         // initial guess and info, against those of r6 at the states of
         // Table 7 with their exact pressures: within 1e-10 relative
-        // (measured: 5.4e-11, for alpha_p and beta_p of the liquid at 1 bar,
-        // which divide by the pressure).
+        // (measured: 6.3e-11, for d2 rho/dT2 at p near the critical point;
+        // 5.4e-11 for alpha_p and beta_p of the liquid at 1 bar, which
+        // divide by the pressure).
         for (auto const& e: r6::detail::table_7)
         {
             INFO ("D = ", e.D, ", T = ", e.T);
@@ -277,6 +278,14 @@ TEST_CASE("r6_inverse.hpp")
             CHECK_PROPERTY (isentropic_temperature_pressure_coefficient)
             CHECK_PROPERTY (isentropic_compressibility)
             CHECK_PROPERTY (d_pressure_d_density_at_temperature)
+            CHECK_PROPERTY (d_density_d_temperature_at_pressure)
+            CHECK_PROPERTY (d2_density_d_temperature2_at_pressure)
+            CHECK_PROPERTY (
+                d_density_d_temperature_at_pressure_d_temperature_at_density
+            )
+            CHECK_PROPERTY (
+                d_density_d_temperature_at_pressure_d_density_at_temperature
+            )
             #undef CHECK_PROPERTY
         }
     }
@@ -332,6 +341,14 @@ TEST_CASE("r6_inverse.hpp")
             CHECK_PROPERTY (isentropic_temperature_pressure_coefficient)
             CHECK_PROPERTY (isentropic_compressibility)
             CHECK_PROPERTY (d_pressure_d_density_at_temperature)
+            CHECK_PROPERTY (d_density_d_temperature_at_pressure)
+            CHECK_PROPERTY (d2_density_d_temperature2_at_pressure)
+            CHECK_PROPERTY (
+                d_density_d_temperature_at_pressure_d_temperature_at_density
+            )
+            CHECK_PROPERTY (
+                d_density_d_temperature_at_pressure_d_density_at_temperature
+            )
             #undef CHECK_PROPERTY
         }
     }

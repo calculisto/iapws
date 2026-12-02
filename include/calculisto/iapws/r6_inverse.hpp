@@ -157,6 +157,14 @@ CALCULISTO_IAPWS_R6_INVERSE_GEN(isothermal_throttling_coefficient)
 CALCULISTO_IAPWS_R6_INVERSE_GEN(isentropic_temperature_pressure_coefficient)
 CALCULISTO_IAPWS_R6_INVERSE_GEN(isentropic_compressibility)
 CALCULISTO_IAPWS_R6_INVERSE_GEN(d_pressure_d_density_at_temperature)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(d_density_d_temperature_at_pressure)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(d2_density_d_temperature2_at_pressure)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(
+    d_density_d_temperature_at_pressure_d_temperature_at_density
+)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(
+    d_density_d_temperature_at_pressure_d_density_at_temperature
+)
 #undef CALCULISTO_IAPWS_R6_INVERSE_GEN
 
 // Saturation line
@@ -621,6 +629,14 @@ CALCULISTO_IAPWS_R6_INVERSE_GEN(isothermal_throttling_coefficient)
 CALCULISTO_IAPWS_R6_INVERSE_GEN(isentropic_temperature_pressure_coefficient)
 CALCULISTO_IAPWS_R6_INVERSE_GEN(isentropic_compressibility)
 CALCULISTO_IAPWS_R6_INVERSE_GEN(d_pressure_d_density_at_temperature)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(d_density_d_temperature_at_pressure)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(d2_density_d_temperature2_at_pressure)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(
+    d_density_d_temperature_at_pressure_d_temperature_at_density
+)
+CALCULISTO_IAPWS_R6_INVERSE_GEN(
+    d_density_d_temperature_at_pressure_d_density_at_temperature
+)
 #undef CALCULISTO_IAPWS_R6_INVERSE_GEN
 
 } // inline namespace r6_95_2016
