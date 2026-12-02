@@ -64,7 +64,7 @@ detail
     };
 
         constexpr auto
-    permittivity_of_free_space = 
+    permittivity_of_free_space =
         1. / (4e-7 * std::numbers::pi * 299792458 * 299792458);
 
         constexpr auto
@@ -89,13 +89,13 @@ detail
     g (auto const& molar_density, auto const& temperature) noexcept
     {
             using std::pow;
-            const auto
+            auto const
         rho = molar_density / critical_molar_density;
-            const auto
+            auto const
         tau = critical_temperature / temperature;
-        return 
-              1 
-            + sum (N * pow (rho, i) * pow (tau, j)) 
+        return
+              1
+            + sum (N * pow (rho, i) * pow (tau, j))
             + N_12 * rho * pow (temperature / 228 - 1, -1.2)
         ;
     }
@@ -103,14 +103,14 @@ detail
     dgdt (auto const& molar_density, auto const& temperature) noexcept
     {
             using std::pow;
-            const auto
+            auto const
         rho = molar_density / critical_molar_density;
-            const auto
+            auto const
         tau = critical_temperature / temperature;
-        return 
+        return
               sum (
                 -j / critical_temperature * N * pow (rho, i) * pow (tau, j + 1)
-              ) 
+              )
             - 1.2 / 228 * N_12 * rho * pow (temperature / 228 - 1, -2.2)
         ;
     }
@@ -118,15 +118,15 @@ detail
     dgdtt (auto const& molar_density, auto const& temperature) noexcept
     {
             using std::pow;
-            const auto
+            auto const
         rho = molar_density / critical_molar_density;
-            const auto
+            auto const
         tau = critical_temperature / temperature;
-        return 
+        return
               sum (
-                  j * (j + 1) / critical_temperature / critical_temperature 
+                  j * (j + 1) / critical_temperature / critical_temperature
                 * N * pow (rho, i) * pow (tau, j + 2)
-              ) 
+              )
             + 2.64 / 51984 * N_12 * rho * pow (temperature / 228 - 1, -3.2)
         ;
     }
@@ -134,14 +134,14 @@ detail
     dgdr (auto const& molar_density, auto const& temperature) noexcept
     {
             using std::pow;
-            const auto
+            auto const
         rho = molar_density / critical_molar_density;
-            const auto
+            auto const
         tau = critical_temperature / temperature;
-        return 
+        return
               sum (
                 i * N / critical_molar_density * pow (rho, i - 1) * pow (tau, j)
-              ) 
+              )
             + N_12 / critical_molar_density * pow (temperature / 228 - 1, -1.2)
         ;
     }
@@ -149,33 +149,33 @@ detail
     dgdrr (auto const& molar_density, auto const& temperature) noexcept
     {
             using std::pow;
-            const auto
+            auto const
         rho = molar_density / critical_molar_density;
-            const auto
+            auto const
         tau = critical_temperature / temperature;
-        return 
+        return
               sum (
-                  i * (i - 1) * N 
-                / critical_molar_density / critical_molar_density 
+                  i * (i - 1) * N
+                / critical_molar_density / critical_molar_density
                 * pow (rho, i - 2) * pow (tau, j)
-              ) 
+              )
         ;
     }
         auto
     dgdtr (auto const& molar_density, auto const& temperature) noexcept
     {
             using std::pow;
-            const auto
+            auto const
         rho = molar_density / critical_molar_density;
-            const auto
+            auto const
         tau = critical_temperature / temperature;
-        return 
+        return
               sum (
-                -j * i / critical_temperature / critical_molar_density * N 
+                -j * i / critical_temperature / critical_molar_density * N
                 * pow (rho, i - 1) * pow (tau, j + 1)
-              ) 
-            - 1.2 / 228 * N_12 / critical_molar_density 
-            * pow (temperature / 228 - 1, -2.2)
+              )
+            - 1.2 / 228 * N_12 / critical_molar_density
+              * pow (temperature / 228 - 1, -2.2)
         ;
     }
         constexpr auto
@@ -185,13 +185,13 @@ detail
         , auto const& g
     ) noexcept
     {
-        return 
-              avogadro_number 
-            * molecular_dipole_moment 
-            * molecular_dipole_moment 
-            / permittivity_of_free_space 
-            / boltzmann_constant 
-            * molar_density 
+        return
+              avogadro_number
+            * molecular_dipole_moment
+            * molecular_dipole_moment
+            / permittivity_of_free_space
+            / boltzmann_constant
+            * molar_density
             / temperature
             * g
         ;
@@ -204,13 +204,13 @@ detail
         , auto const& dgdt
     ) noexcept
     {
-        return 
-              avogadro_number 
-            * molecular_dipole_moment 
-            * molecular_dipole_moment 
-            / permittivity_of_free_space 
-            / boltzmann_constant 
-            * molar_density 
+        return
+              avogadro_number
+            * molecular_dipole_moment
+            * molecular_dipole_moment
+            / permittivity_of_free_space
+            / boltzmann_constant
+            * molar_density
             / temperature
             * (dgdt - g / temperature)
         ;
@@ -224,16 +224,16 @@ detail
         , auto const& dgdtt
     ) noexcept
     {
-        return 
-              avogadro_number 
-            * molecular_dipole_moment 
-            * molecular_dipole_moment 
-            / permittivity_of_free_space 
-            / boltzmann_constant 
-            * molar_density 
+        return
+              avogadro_number
+            * molecular_dipole_moment
+            * molecular_dipole_moment
+            / permittivity_of_free_space
+            / boltzmann_constant
+            * molar_density
             / temperature
             * (
-                  dgdtt 
+                  dgdtt
                 - 2 * dgdt / temperature
                 + 2 * g / temperature / temperature
               )
@@ -247,12 +247,12 @@ detail
         , auto const& dgdr
     ) noexcept
     {
-        return 
-              avogadro_number 
-            * molecular_dipole_moment 
-            * molecular_dipole_moment 
-            / permittivity_of_free_space 
-            / boltzmann_constant 
+        return
+              avogadro_number
+            * molecular_dipole_moment
+            * molecular_dipole_moment
+            / permittivity_of_free_space
+            / boltzmann_constant
             / temperature
             * (dgdr * molar_density + g)
         ;
@@ -265,12 +265,12 @@ detail
         , auto const& dgdrr
     ) noexcept
     {
-        return 
-              avogadro_number 
-            * molecular_dipole_moment 
-            * molecular_dipole_moment 
-            / permittivity_of_free_space 
-            / boltzmann_constant 
+        return
+              avogadro_number
+            * molecular_dipole_moment
+            * molecular_dipole_moment
+            / permittivity_of_free_space
+            / boltzmann_constant
             / temperature
             * (dgdrr * molar_density + 2 * dgdr)
         ;
@@ -285,16 +285,16 @@ detail
         , auto const& dgdtr
     ) noexcept
     {
-        return 
-              avogadro_number 
-            * molecular_dipole_moment 
-            * molecular_dipole_moment 
-            / permittivity_of_free_space 
-            / boltzmann_constant 
+        return
+              avogadro_number
+            * molecular_dipole_moment
+            * molecular_dipole_moment
+            / permittivity_of_free_space
+            / boltzmann_constant
             / temperature
             * (
-                  molar_density * dgdtr 
-                + dgdt 
+                  molar_density * dgdtr
+                + dgdt
                 - (g + molar_density * dgdr) / temperature
               )
         ;
@@ -359,9 +359,9 @@ detail
         , auto const& dBdr
     ) noexcept
     {
-        return dAdrr * (1 + A + 5 * B) 
-            + dAdr * dAdr 
-            + 10 * dAdr * dBdr 
+        return dAdrr * (1 + A + 5 * B)
+            + dAdr * dAdr
+            + 10 * dAdr * dBdr
             + 9 * dBdr * dBdr
         ;
     }
@@ -434,183 +434,176 @@ detail
         , auto const& sqrtC
     ) noexcept
     {
-        return dAdtr + half_dCdtr / sqrtC - half_dCdt * half_dCdr / C / sqrtC;;
+        return dAdtr + half_dCdtr / sqrtC - half_dCdt * half_dCdr / C / sqrtC;
     }
         auto
     e (auto const& molar_density, auto const& temperature) noexcept
     {
-            const auto
+            auto const
         G = g (molar_density, temperature);
-            const auto
+            auto const
         A = a (molar_density, temperature, G);
-            const auto
+            auto const
         B = b (molar_density);
             using std::sqrt;
-            const auto
+            auto const
         sqrtC = sqrt (c (A, B));
-            const auto
+            auto const
         D = d (A, B, sqrtC);
         return D / 4 / (1 - B);
     }
         auto
     dedt (auto const& molar_density, auto const& temperature) noexcept
     {
-            const auto
+            auto const
         G = g (molar_density, temperature);
-            const auto
+            auto const
         A = a (molar_density, temperature, G);
-            const auto
+            auto const
         B = b (molar_density);
             using std::sqrt;
-            const auto
+            auto const
         sqrtC = sqrt (c (A, B));
-            const auto
+            auto const
         dGdt = dgdt (molar_density, temperature);
-            const auto
+            auto const
         dAdt = dadt (molar_density, temperature, G, dGdt);
-            const auto
+            auto const
         half_dCdt = half_dcdt (A, B, dAdt);
-            const auto
+            auto const
         dDdt = dddt (dAdt, half_dCdt, sqrtC);
         return dDdt / 4 / (1 - B);
     }
         auto
     dedr (auto const& molar_density, auto const& temperature) noexcept
     {
-            const auto
+            auto const
         G = g (molar_density, temperature);
-            const auto
+            auto const
         A = a (molar_density, temperature, G);
-            const auto
+            auto const
         B = b (molar_density);
             using std::sqrt;
-            const auto
+            auto const
         sqrtC = sqrt (c (A, B));
-            const auto
+            auto const
         D = d (A, B, sqrtC);
-            const auto
+            auto const
         dGdr = dgdr (molar_density, temperature);
-            const auto
+            auto const
         dAdr = dadr (molar_density, temperature, G, dGdr);
-            const auto
+            auto const
         dBdr = dbdr ();
-            const auto
+            auto const
         half_dCdr = half_dcdr (A, B, dAdr, dBdr);
-            const auto
+            auto const
         dDdr = dddr (dAdr, dBdr, half_dCdr, sqrtC);
         return (dDdr + D * dBdr / (1 - B)) / 4 / (1 - B);
     }
         auto
     dedtt (auto const& molar_density, auto const& temperature) noexcept
     {
-            const auto
+            auto const
         G = g (molar_density, temperature);
-            const auto
+            auto const
         A = a (molar_density, temperature, G);
-            const auto
+            auto const
         B = b (molar_density);
-            const auto
+            auto const
         C = c (A, B);
             using std::sqrt;
-            const auto
+            auto const
         sqrtC = sqrt (C);
-            const auto
+            auto const
         dGdt = dgdt (molar_density, temperature);
-            const auto
+            auto const
         dGdtt = dgdtt (molar_density, temperature);
-            const auto
+            auto const
         dAdt = dadt (molar_density, temperature, G, dGdt);
-            const auto
+            auto const
         dAdtt = dadtt (molar_density, temperature, G, dGdt, dGdtt);
-            const auto
+            auto const
         half_dCdt = half_dcdt (A, B, dAdt);
-            const auto
+            auto const
         half_dCdtt = half_dcdtt (A, B, dAdt, dAdtt);
-            const auto
+            auto const
         dDdtt = dddtt (dAdtt, half_dCdt, half_dCdtt, C, sqrtC);
         return dDdtt / 4 / (1 - B);
     }
         auto
     dedtr (auto const& molar_density, auto const& temperature) noexcept
     {
-            const auto
+            auto const
         G = g (molar_density, temperature);
-            const auto
+            auto const
         A = a (molar_density, temperature, G);
-            const auto
+            auto const
         B = b (molar_density);
-            const auto
+            auto const
         C = c (A, B);
             using std::sqrt;
-            const auto
+            auto const
         sqrtC = sqrt (C);
-            const auto
+            auto const
         dGdt = dgdt (molar_density, temperature);
-            const auto
+            auto const
         dGdr = dgdr (molar_density, temperature);
-            const auto
+            auto const
         dGdtr = dgdtr (molar_density, temperature);
-            const auto
+            auto const
         dAdt = dadt (molar_density, temperature, G, dGdt);
-            const auto
+            auto const
         dAdr = dadr (molar_density, temperature, G, dGdr);
-            const auto
+            auto const
         dBdr = dbdr ();
-            const auto
+            auto const
         dAdtr = dadtr (molar_density, temperature, G, dGdt, dGdr, dGdtr);
-            const auto
+            auto const
         half_dCdtr = half_dcdtr (A, B, dAdt, dAdr, dBdr, dAdtr);
-            const auto
+            auto const
         half_dCdt = half_dcdt (A, B, dAdt);
-            const auto
+            auto const
         half_dCdr = half_dcdr (A, B, dAdr, dBdr);
-            const auto
+            auto const
         dDdt = dddt (dAdt, half_dCdt, sqrtC);
-            const auto
+            auto const
         dDdtr = dddtr (dAdtr, half_dCdt, half_dCdr, half_dCdtr, C, sqrtC);
         return (dDdtr + dBdr * dDdt / (1 - B)) / 4 / (1 - B);
-        /*
-        return (
-              dBdr * (dAdt + half_dCdt / sqrtC) / (1 - B)
-            + dAdtr
-            + (half_dCdtr - half_dCdt * half_dCdr / C) / sqrtC
-        ) / 4 / (1 - B);
-        */
     }
         auto
     dedrr (auto const& molar_density, auto const& temperature) noexcept
     {
-            const auto
+            auto const
         G = g (molar_density, temperature);
-            const auto
+            auto const
         A = a (molar_density, temperature, G);
-            const auto
+            auto const
         B = b (molar_density);
-            const auto
+            auto const
         C = c (A, B);
             using std::pow;
             using std::sqrt;
-            const auto
+            auto const
         sqrtC = sqrt (c (A, B));
-            const auto
+            auto const
         dGdr = dgdr (molar_density, temperature);
-            const auto
+            auto const
         dGdrr = dgdrr (molar_density, temperature);
-            const auto
+            auto const
         dAdr = dadr (molar_density, temperature, G, dGdr);
-            const auto
+            auto const
         dAdrr = dadrr (molar_density, temperature, dGdr, dGdrr);
-            const auto
+            auto const
         dBdr = dbdr ();
-            const auto
+            auto const
         D = d (A, B, sqrtC);
-            const auto
+            auto const
         half_dCdr = half_dcdr (A, B, dAdr, dBdr);
-            const auto
+            auto const
         half_dCdrr = half_dcdrr (A, B, dAdr, dAdrr, dBdr);
-            const auto
+            auto const
         dDdr = dddr (dAdr, dBdr, half_dCdr, sqrtC);
-            const auto
+            auto const
         dDdrr = dddrr (dAdrr, half_dCdr, half_dCdrr, C, sqrtC);
         return (
               pow (1 - B, 2) * dDdrr
@@ -618,14 +611,14 @@ detail
             + 2 * D * pow (dBdr, 2)
         ) / (
             4 * pow (1 - B, 3)
-        ) ;
+        );
     }
 } // namespace detail
 
     auto
 relative_permittivity_dt (auto const& density, auto const& temperature) noexcept
 {
-        const auto
+        auto const
     molar_density = density / molar_mass;
     return detail::e (molar_density, temperature);
 }
@@ -644,7 +637,7 @@ d_relative_permittivity_d_density_at_temperature_dt (
     , auto const& temperature
 ) noexcept
 {
-        const auto
+        auto const
     molar_density = density / molar_mass;
     return detail::dedr (molar_density, temperature) / molar_mass;
 }
@@ -665,7 +658,7 @@ d2_relative_permittivity_d_density2_at_temperature_dt (
     , auto const& temperature
 ) noexcept
 {
-        const auto
+        auto const
     molar_density = density / molar_mass;
     return detail::dedrr (molar_density, temperature) / molar_mass / molar_mass;
 }
@@ -686,7 +679,7 @@ d_relative_permittivity_d_temperature_at_density_dt (
     , auto const& temperature
 ) noexcept
 {
-        const auto
+        auto const
     molar_density = density / molar_mass;
     return detail::dedt (molar_density, temperature);
 }
@@ -707,7 +700,7 @@ d2_relative_permittivity_d_temperature2_at_density_dt (
     , auto const& temperature
 ) noexcept
 {
-        const auto
+        auto const
     molar_density = density / molar_mass;
     return detail::dedtt (molar_density, temperature);
 }
@@ -728,7 +721,7 @@ d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_dt (
     , auto const& temperature
 ) noexcept
 {
-        const auto
+        auto const
     molar_density = density / molar_mass;
     return detail::dedtr (molar_density, temperature) / molar_mass;
 }
@@ -750,9 +743,12 @@ d_relative_permittivity_d_pressure_at_temperature_dt (
     , auto const& d_density_d_pressure_at_temperature
 ) noexcept
 {
-    return 
+    return
           d_density_d_pressure_at_temperature
-        * d_relative_permittivity_d_density_at_temperature_dt (density, temperature)
+        * d_relative_permittivity_d_density_at_temperature_dt (
+              density
+            , temperature
+          )
     ;
 }
     auto
@@ -775,9 +771,15 @@ d_relative_permittivity_d_temperature_at_pressure_dt (
     , auto const& d_density_d_temperature_at_pressure
 ) noexcept
 {
-    return 
-          d_relative_permittivity_d_temperature_at_density_dt (density, temperature)
-        + d_relative_permittivity_d_density_at_temperature_dt (density, temperature)
+    return
+          d_relative_permittivity_d_temperature_at_density_dt (
+              density
+            , temperature
+          )
+        + d_relative_permittivity_d_density_at_temperature_dt (
+              density
+            , temperature
+          )
         * d_density_d_temperature_at_pressure
     ;
 }
@@ -804,12 +806,43 @@ d2_relative_permittivity_d_temperature2_at_pressure_dt (
 ) noexcept
 {
         using std::pow;
+    // The derivatives of the dielectric constant at (rho, T).
+        auto const
+    d_relative_permittivity_d_density
+        = d_relative_permittivity_d_density_at_temperature_dt (
+              density
+            , temperature
+          );
+        auto const
+    d2_relative_permittivity_d_density2
+        = d2_relative_permittivity_d_density2_at_temperature_dt (
+              density
+            , temperature
+          );
+        auto const
+    d2_relative_permittivity_d_temperature2
+        = d2_relative_permittivity_d_temperature2_at_density_dt (
+              density
+            , temperature
+          );
+        auto const
+    d2_relative_permittivity_d_density_d_temperature
+        = d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_dt (
+              density
+            , temperature
+          );
     return
-          d2_relative_permittivity_d_temperature2_at_density_dt (density, temperature)
-        + 2 * d_density_d_temperature_at_pressure * d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_dt (density, temperature)
-        + d_relative_permittivity_d_density_at_temperature_dt (density, temperature) * d_density_d_temperature_at_pressure_d_temperature_at_density
-        + pow (d_density_d_temperature_at_pressure, 2) * d2_relative_permittivity_d_density2_at_temperature_dt (density, temperature)
-        + d_density_d_temperature_at_pressure * d_relative_permittivity_d_density_at_temperature_dt (density, temperature) * d_density_d_temperature_at_pressure_d_density_at_temperature
+          d2_relative_permittivity_d_temperature2
+        + 2
+        * d_density_d_temperature_at_pressure
+        * d2_relative_permittivity_d_density_d_temperature
+        + d_relative_permittivity_d_density
+        * d_density_d_temperature_at_pressure_d_temperature_at_density
+        + pow (d_density_d_temperature_at_pressure, 2)
+        * d2_relative_permittivity_d_density2
+        + d_density_d_temperature_at_pressure
+        * d_relative_permittivity_d_density
+        * d_density_d_temperature_at_pressure_d_density_at_temperature
     ;
 }
     auto
