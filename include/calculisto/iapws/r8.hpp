@@ -612,7 +612,7 @@ d_relative_permittivity_d_density_at_temperature_dt (
     return detail::dedr (molar_density, temperature) / molar_mass;
 }
     auto
-d_relative_permittivity_d2_density_at_temperature_dt (
+d2_relative_permittivity_d_density2_at_temperature_dt (
       auto const& density
     , auto const& temperature
 ){
@@ -630,7 +630,7 @@ d_relative_permittivity_d_temperature_at_density_dt (
     return detail::dedt (molar_density, temperature);
 }
     auto
-d_relative_permittivity_d2_temperature_at_density_dt (
+d2_relative_permittivity_d_temperature2_at_density_dt (
       auto const& density
     , auto const& temperature
 ){
@@ -639,7 +639,7 @@ d_relative_permittivity_d2_temperature_at_density_dt (
     return detail::dedtt (molar_density, temperature);
 }
     auto
-d_relative_permittivity_d_density_temperature_at_temperature_density_dt (
+d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_dt (
       auto const& density
     , auto const& temperature
 ){
@@ -671,7 +671,7 @@ d_relative_permittivity_d_temperature_at_pressure_dt (
     ;
 }
     constexpr auto
-d_relative_permittivity_d2_temperature_at_pressure_dt (
+d2_relative_permittivity_d_temperature2_at_pressure_dt (
       auto const& density
     , auto const& temperature
     , auto const& d_density_d_temperature_at_pressure
@@ -679,10 +679,10 @@ d_relative_permittivity_d2_temperature_at_pressure_dt (
     , auto const& d_density_d_temperature_at_pressure_d_density_at_temperature
 ){
     return
-          d_relative_permittivity_d2_temperature_at_density_dt (density, temperature)
-        + 2 * d_density_d_temperature_at_pressure * d_relative_permittivity_d_density_temperature_at_temperature_density_dt (density, temperature)
+          d2_relative_permittivity_d_temperature2_at_density_dt (density, temperature)
+        + 2 * d_density_d_temperature_at_pressure * d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_dt (density, temperature)
         + d_relative_permittivity_d_density_at_temperature_dt (density, temperature) * d_density_d_temperature_at_pressure_d_temperature_at_density
-        + pow (d_density_d_temperature_at_pressure, 2) * d_relative_permittivity_d2_density_at_temperature_dt (density, temperature)
+        + pow (d_density_d_temperature_at_pressure, 2) * d2_relative_permittivity_d_density2_at_temperature_dt (density, temperature)
         + d_density_d_temperature_at_pressure * d_relative_permittivity_d_density_at_temperature_dt (density, temperature) * d_density_d_temperature_at_pressure_d_density_at_temperature
     ;
 }

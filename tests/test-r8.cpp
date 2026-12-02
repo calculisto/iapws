@@ -39,7 +39,7 @@ d2_relative_permittivity_d_temperature2_at_pressure (
       double density
     , double temperature
 ){
-    return d_relative_permittivity_d2_temperature_at_pressure_dt (
+    return d2_relative_permittivity_d_temperature2_at_pressure_dt (
           density
         , temperature
         , d_density_d_temperature_at_pressure_dt (density, temperature)
@@ -326,7 +326,7 @@ TEST_CASE("r8.hpp")
                    )
             );
             CHECK (
-                   d_relative_permittivity_d2_density_at_temperature_dt (
+                   d2_relative_permittivity_d_density2_at_temperature_dt (
                          density
                        , temperature
                    )
@@ -336,7 +336,7 @@ TEST_CASE("r8.hpp")
                    )
             );
             CHECK (
-                   d_relative_permittivity_d2_temperature_at_density_dt (
+                   d2_relative_permittivity_d_temperature2_at_density_dt (
                          density
                        , temperature
                    )
@@ -346,7 +346,7 @@ TEST_CASE("r8.hpp")
                    )
             );
             CHECK (
-                   d_relative_permittivity_d_density_temperature_at_temperature_density_dt (
+                   d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_dt (
                          density
                        , temperature
                    )
