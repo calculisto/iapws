@@ -143,8 +143,8 @@ n //{{{
 }; //}}}
 
 // low-level dimensionless {{{
-    constexpr auto
-gamma (auto const& pi, auto const& tau)
+    auto
+gamma (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -153,8 +153,8 @@ gamma (auto const& pi, auto const& tau)
         * pow (tau - 1.222, J)
     );
 }
-    constexpr auto
-gamma_p (auto const& pi, auto const& tau)
+    auto
+gamma_p (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -163,8 +163,8 @@ gamma_p (auto const& pi, auto const& tau)
         * pow (tau - 1.222, J)
     );
 }
-    constexpr auto
-gamma_t (auto const& pi, auto const& tau)
+    auto
+gamma_t (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -174,8 +174,8 @@ gamma_t (auto const& pi, auto const& tau)
     );
 }
 
-    constexpr auto
-gamma_pp (auto const& pi, auto const& tau)
+    auto
+gamma_pp (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -184,8 +184,8 @@ gamma_pp (auto const& pi, auto const& tau)
         * pow (tau - 1.222, J)
     );
 }
-    constexpr auto
-gamma_tt (auto const& pi, auto const& tau)
+    auto
+gamma_tt (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -194,8 +194,8 @@ gamma_tt (auto const& pi, auto const& tau)
         * J * (J - 1.) * pow (tau - 1.222, J - 2.)
     );
 }
-    constexpr auto
-gamma_pt (auto const& pi, auto const& tau)
+    auto
+gamma_pt (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -207,8 +207,8 @@ gamma_pt (auto const& pi, auto const& tau)
 } // namespace detail
 // }}}
 
-    constexpr auto
-massic_volume_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / (16.53 * 1e6);
@@ -216,8 +216,8 @@ massic_volume_pt (auto const& pressure, auto const& temperature)
     tau = (1386. * (1)) / temperature;
     return pi * detail::gamma_p (pi, tau) * massic_gas_constant * temperature / pressure;
 }
-    constexpr auto
-massic_enthalpy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / (16.53 * 1e6);
@@ -225,8 +225,8 @@ massic_enthalpy_pt (auto const& pressure, auto const& temperature)
     tau = 1386. * (1) / temperature;
     return tau * detail::gamma_t (pi, tau) * massic_gas_constant * temperature;
 }
-    constexpr auto
-massic_internal_energy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_internal_energy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / (16.53 * 1e6);
@@ -235,8 +235,8 @@ massic_internal_energy_pt (auto const& pressure, auto const& temperature)
     return (tau * detail::gamma_t (pi, tau) - pi * detail::gamma_p (pi, tau)) 
         * massic_gas_constant * temperature;
 }
-    constexpr auto
-massic_entropy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / (16.53 * 1e6);
@@ -244,8 +244,8 @@ massic_entropy_pt (auto const& pressure, auto const& temperature)
     tau = 1386. * (1) / temperature;
     return (tau * detail::gamma_t (pi, tau) - detail::gamma (pi, tau)) * massic_gas_constant;
 }
-    constexpr auto
-massic_isobaric_heat_capacity_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_isobaric_heat_capacity_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / (16.53 * 1e6);
@@ -253,8 +253,8 @@ massic_isobaric_heat_capacity_pt (auto const& pressure, auto const& temperature)
     tau = 1386. * (1) / temperature;
     return - tau * tau * detail::gamma_tt (pi, tau) * massic_gas_constant;
 }
-    constexpr auto
-massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / (16.53 * 1e6);
@@ -263,8 +263,8 @@ massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature
     return (- tau * tau * detail::gamma_tt (pi, tau) + std::pow (detail::gamma_p (pi, tau) 
         - tau * detail::gamma_pt (pi, tau), 2) / detail::gamma_pp (pi, tau)) * massic_gas_constant;
 }
-    constexpr auto
-speed_of_sound_pt (auto const& pressure, auto const& temperature)
+    auto
+speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
 {
         using std::pow;
         using std::sqrt;
@@ -282,13 +282,13 @@ speed_of_sound_pt (auto const& pressure, auto const& temperature)
         * massic_gas_constant * temperature
     );
 }
-    constexpr auto
-density_pt (auto const& pressure, auto const& temperature)
+    auto
+density_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return 1 / (massic_volume_pt (pressure, temperature));
 }
-    constexpr auto
-isobaric_cubic_expansion_coefficient_pt (auto const& pressure, auto const& temperature)
+    auto
+isobaric_cubic_expansion_coefficient_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / (16.53 * 1e6);
@@ -296,8 +296,8 @@ isobaric_cubic_expansion_coefficient_pt (auto const& pressure, auto const& tempe
     tau = 1386. * (1) / temperature;
     return (1. - tau * detail::gamma_pt (pi, tau) / detail::gamma_p (pi, tau)) / temperature;
 }
-    constexpr auto
-isothermal_compressibility_pt (auto const& pressure, auto const& temperature)
+    auto
+isothermal_compressibility_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / (16.53 * 1e6);
@@ -305,20 +305,20 @@ isothermal_compressibility_pt (auto const& pressure, auto const& temperature)
     tau = 1386. * (1) / temperature;
     return (- pi * detail::gamma_pp (pi, tau) / detail::gamma_p (pi, tau)) / pressure;
 }
-    constexpr auto
-relative_pressure_coefficient_pt (auto const& pressure, auto const& temperature)
+    auto
+relative_pressure_coefficient_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return isobaric_cubic_expansion_coefficient_pt (pressure, temperature) 
         / pressure / isothermal_compressibility_pt (pressure, temperature);
 }
-    constexpr auto
-isothermal_stress_coefficient_pt (auto const& pressure, auto const& temperature)
+    auto
+isothermal_stress_coefficient_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return 1. / pressure / massic_volume_pt (pressure, temperature) 
         / isothermal_compressibility_pt (pressure, temperature);
 }
-    constexpr auto
-massic_gibbs_free_energy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_gibbs_free_energy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / (16.53 * 1e6);
@@ -326,14 +326,14 @@ massic_gibbs_free_energy_pt (auto const& pressure, auto const& temperature)
     tau = (1386. * (1)) / temperature;
     return detail::gamma (pi, tau) * massic_gas_constant * temperature;
 }
-    constexpr auto
-massic_helmholtz_free_energy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_helmholtz_free_energy_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return massic_internal_energy_pt (pressure, temperature) 
         - temperature * massic_entropy_pt(pressure, temperature);
 }
-    constexpr auto
-temperature_ph (auto const& pressure, auto const& enthalpy)
+    auto
+temperature_ph (auto const& pressure, auto const& enthalpy) noexcept
 {
         constexpr auto
     I_ = array_t //{{{
@@ -413,8 +413,8 @@ temperature_ph (auto const& pressure, auto const& enthalpy)
     eta = enthalpy / (2500e3);
     return sum (n_ * pow (pi, I_) * pow (eta + 1., J_)) * (1);
 }
-    constexpr auto
-temperature_ps (auto const& pressure, auto const& entropy)
+    auto
+temperature_ps (auto const& pressure, auto const& entropy) noexcept
 {
         constexpr auto
     I_ = array_t //{{{
@@ -494,8 +494,8 @@ temperature_ps (auto const& pressure, auto const& entropy)
     sigma = entropy / (1e3);
     return sum (n_ * pow (pi, I_) * pow (sigma + 2., J_)) * (1);
 }
-    constexpr auto
-pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy)
+    auto
+pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
         constexpr auto
     I_ = array_t //{{{
@@ -573,8 +573,8 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy)
     sigma = massic_entropy / (7.6e3);
     return sum (n_ * pow (eta + 0.05, I_) * pow (sigma + 0.05, J_)) * (100e6);
 }
-    constexpr auto
-temperature_hs (auto const& massic_enthalpy, auto const& massic_entropy)
+    auto
+temperature_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
     return temperature_ph (pressure_hs (massic_enthalpy, massic_entropy), massic_enthalpy);
 }
@@ -756,8 +756,8 @@ n_r //{{{
 
 
 // low-level dimensionless {{{
-    constexpr auto
-gamma_0 (auto const& pi, auto const& tau)
+    auto
+gamma_0 (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
         using std::log;
@@ -767,17 +767,17 @@ gamma_0 (auto const& pi, auto const& tau)
     );
 }
     constexpr auto
-gamma_0_p (auto const& pi, auto const& /*tau*/)
+gamma_0_p (auto const& pi, auto const& /*tau*/) noexcept
 {
     return 1 / pi;
 }
     constexpr auto
-gamma_0_pp (auto const& pi, auto const& /*tau*/)
+gamma_0_pp (auto const& pi, auto const& /*tau*/) noexcept
 {
     return - 1 / pi / pi;
 }
-    constexpr auto
-gamma_0_t (auto const& /*pi*/, auto const& tau)
+    auto
+gamma_0_t (auto const& /*pi*/, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -786,8 +786,8 @@ gamma_0_t (auto const& /*pi*/, auto const& tau)
         * pow (tau, J_0 - 1.)
     );
 }
-    constexpr auto
-gamma_0_tt (auto const& /*pi*/, auto const& tau)
+    auto
+gamma_0_tt (auto const& /*pi*/, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -797,8 +797,8 @@ gamma_0_tt (auto const& /*pi*/, auto const& tau)
         * pow (tau, J_0 - 2.)
     );
 }
-    constexpr auto
-gamma_r (auto const& pi, auto const& tau)
+    auto
+gamma_r (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -807,8 +807,8 @@ gamma_r (auto const& pi, auto const& tau)
         * pow (tau - 0.5, J_r)
     );
 }
-    constexpr auto
-gamma_r_p (auto const& pi, auto const& tau)
+    auto
+gamma_r_p (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -818,8 +818,8 @@ gamma_r_p (auto const& pi, auto const& tau)
         * pow (tau - 0.5, J_r)
     );
 }
-    constexpr auto
-gamma_r_pp (auto const& pi, auto const& tau)
+    auto
+gamma_r_pp (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -830,8 +830,8 @@ gamma_r_pp (auto const& pi, auto const& tau)
         * pow (tau - 0.5, J_r)
     );
 }
-    constexpr auto
-gamma_r_t (auto const& pi, auto const& tau)
+    auto
+gamma_r_t (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -841,8 +841,8 @@ gamma_r_t (auto const& pi, auto const& tau)
         * pow (tau - 0.5, J_r - 1.)
     );
 }
-    constexpr auto
-gamma_r_tt (auto const& pi, auto const& tau)
+    auto
+gamma_r_tt (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -853,8 +853,8 @@ gamma_r_tt (auto const& pi, auto const& tau)
         * pow (tau - 0.5, J_r - 2.)
     );
 }
-    constexpr auto
-gamma_r_pt (auto const& pi, auto const& tau)
+    auto
+gamma_r_pt (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -866,40 +866,40 @@ gamma_r_pt (auto const& pi, auto const& tau)
     );
 }
 
-    constexpr auto
-gamma (auto const& pi, auto const& tau)
+    auto
+gamma (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0 (pi, tau) + gamma_r (pi, tau);
 }
-    constexpr auto
-gamma_p (auto const& pi, auto const& tau)
+    auto
+gamma_p (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_p (pi, tau) + gamma_r_p (pi, tau);
 }
-    constexpr auto
-gamma_t (auto const& pi, auto const& tau)
+    auto
+gamma_t (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_t (pi, tau) + gamma_r_t (pi, tau);
 }
-    constexpr auto
-gamma_pp (auto const& pi, auto const& tau)
+    auto
+gamma_pp (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_pp (pi, tau) + gamma_r_pp (pi, tau);
 }
-    constexpr auto
-gamma_tt (auto const& pi, auto const& tau)
+    auto
+gamma_tt (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_tt (pi, tau) + gamma_r_tt (pi, tau);
 }
-    constexpr auto
-gamma_pt (auto const& pi, auto const& tau)
+    auto
+gamma_pt (auto const& pi, auto const& tau) noexcept
 {
     return /*gamma_0_pt (pi, tau) +*/ gamma_r_pt (pi, tau);
 }
 } // namespace detail
 // }}}
-    constexpr auto
-massic_volume_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -907,8 +907,8 @@ massic_volume_pt (auto const& pressure, auto const& temperature)
     tau = 540 * (1) / temperature;
     return pi * detail::gamma_p (pi, tau) * massic_gas_constant * temperature / pressure;
 }
-    constexpr auto
-massic_enthalpy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -916,8 +916,8 @@ massic_enthalpy_pt (auto const& pressure, auto const& temperature)
     tau = 540 * (1) / temperature;
     return tau * detail::gamma_t (pi, tau) * massic_gas_constant * temperature;
 }
-    constexpr auto
-massic_internal_energy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_internal_energy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -926,8 +926,8 @@ massic_internal_energy_pt (auto const& pressure, auto const& temperature)
     return (tau * detail::gamma_t (pi, tau) - pi * detail::gamma_p (pi, tau)) 
         * massic_gas_constant * temperature;
 }
-    constexpr auto
-massic_entropy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -935,8 +935,8 @@ massic_entropy_pt (auto const& pressure, auto const& temperature)
     tau = 540 * (1) / temperature;
     return (tau * detail::gamma_t (pi, tau) - detail::gamma (pi, tau)) * massic_gas_constant;
 }
-    constexpr auto
-massic_isobaric_heat_capacity_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_isobaric_heat_capacity_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -944,8 +944,8 @@ massic_isobaric_heat_capacity_pt (auto const& pressure, auto const& temperature)
     tau = 540 * (1) / temperature;
     return - tau * tau * detail::gamma_tt (pi, tau) * massic_gas_constant;
 }
-    constexpr auto
-massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -954,8 +954,8 @@ massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature
     return (- tau * tau * detail::gamma_tt (pi, tau) + std::pow (detail::gamma_p (pi, tau) 
         - tau * detail::gamma_pt (pi, tau), 2) / detail::gamma_pp (pi, tau)) * massic_gas_constant;
 }
-    constexpr auto
-speed_of_sound_pt (auto const& pressure, auto const& temperature)
+    auto
+speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
 {
         using std::pow;
         using std::sqrt;
@@ -973,13 +973,13 @@ speed_of_sound_pt (auto const& pressure, auto const& temperature)
         * massic_gas_constant * temperature
     );
 }
-    constexpr auto
-density_pt (auto const& pressure, auto const& temperature)
+    auto
+density_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return 1 / massic_volume_pt (pressure, temperature);
 }
-    constexpr auto
-isobaric_cubic_expansion_coefficient_pt (auto const& pressure, auto const& temperature)
+    auto
+isobaric_cubic_expansion_coefficient_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -987,8 +987,8 @@ isobaric_cubic_expansion_coefficient_pt (auto const& pressure, auto const& tempe
     tau = (540.) / temperature;
     return (1. - tau * detail::gamma_pt (pi, tau) / detail::gamma_p (pi, tau)) / temperature;
 }
-    constexpr auto
-isothermal_compressibility_pt (auto const& pressure, auto const& temperature)
+    auto
+isothermal_compressibility_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -996,20 +996,20 @@ isothermal_compressibility_pt (auto const& pressure, auto const& temperature)
     tau = (540.) / temperature;
     return (- pi * detail::gamma_pp (pi, tau) / detail::gamma_p (pi, tau)) / pressure;
 }
-    constexpr auto
-relative_pressure_coefficient_pt (auto const& pressure, auto const& temperature)
+    auto
+relative_pressure_coefficient_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return isobaric_cubic_expansion_coefficient_pt (pressure, temperature) 
         / pressure / isothermal_compressibility_pt (pressure, temperature);
 }
-    constexpr auto
-isothermal_stress_coefficient_pt (auto const& pressure, auto const& temperature)
+    auto
+isothermal_stress_coefficient_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return 1. / pressure / massic_volume_pt (pressure, temperature) 
         / isothermal_compressibility_pt (pressure, temperature);
 }
-    constexpr auto
-massic_gibbs_free_energy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_gibbs_free_energy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -1017,8 +1017,8 @@ massic_gibbs_free_energy_pt (auto const& pressure, auto const& temperature)
     tau = (540.) / temperature;
     return detail::gamma (pi, tau) * massic_gas_constant * temperature;
 }
-    constexpr auto
-massic_helmholtz_free_energy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_helmholtz_free_energy_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return massic_internal_energy_pt (pressure, temperature) 
         - temperature * massic_entropy_pt(pressure, temperature);
@@ -1027,14 +1027,14 @@ massic_helmholtz_free_energy_pt (auto const& pressure, auto const& temperature)
 detail
 {
     constexpr auto
-b2bc_h (auto const& massic_enthalpy)
+b2bc_h (auto const& massic_enthalpy) noexcept
 {
         auto const
     eta = massic_enthalpy / (1e3);
     return (0.90584278514723e3 - 0.67955786399241 * eta + 0.12809002730136e-3 * eta * eta) * 1e6;
 }
-    constexpr auto
-b2bc_p (auto const& pressure)
+    auto
+b2bc_p (auto const& pressure) noexcept
 {
         using std::sqrt;
         auto const
@@ -1042,14 +1042,14 @@ b2bc_p (auto const& pressure)
     return (0.26526571908428e4 + sqrt ((pi - 0.45257578905948e1 ) / 0.12809002730136e-3)) * (1e3);
 }
     constexpr auto
-subregion_ph (auto const& pressure, auto const& massic_enthalpy)
+subregion_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
 {
     if (pressure < 4. * 1e6) return 1;
     if (pressure < b2bc_h (massic_enthalpy)) return 2;
     return 3;
 }
     constexpr auto
-subregion_ps (auto const& pressure, auto const& massic_entropy)
+subregion_ps (auto const& pressure, auto const& massic_entropy) noexcept
 {
     if (pressure < 4. * 1e6) return 1;
     if (massic_entropy >= 5.85 * (1e3)) return 2;
@@ -1806,8 +1806,8 @@ n = array_t //{{{
 } // namespace s
 } // namespace detail
 
-    constexpr auto
-temperature_ph (auto const& pressure, auto const& massic_enthalpy)
+    auto
+temperature_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -1818,12 +1818,11 @@ temperature_ph (auto const& pressure, auto const& massic_enthalpy)
     {
         case 1: return sum (a::n * pow (pi,       a::I) * pow (eta - 2.1, a::J));
         case 2: return sum (b::n * pow (pi - 2.,  b::I) * pow (eta - 2.6, b::J));
-        case 3: return sum (c::n * pow (pi + 25., c::I) * pow (eta - 1.8, c::J));
+        default: return sum (c::n * pow (pi + 25., c::I) * pow (eta - 1.8, c::J));
     }
-    throw internal_error_e {};
 }
-    constexpr auto
-temperature_ps (auto const& pressure, auto const& massic_entropy)
+    auto
+temperature_ps (auto const& pressure, auto const& massic_entropy) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -1842,20 +1841,19 @@ temperature_ps (auto const& pressure, auto const& massic_entropy)
             sigma = massic_entropy / (0.7853e3);
             return sum (b::n * pow (pi, b::I) * pow (10. - sigma, b::J));
         }
-        case 3:
+        default:
         {
                 auto const
             sigma = massic_entropy / (2.9251e3);
             return sum (c::n * pow (pi, c::I) * pow (2. - sigma, c::J)) ;
         }
     }
-    throw internal_error_e {};
 }
     namespace
 detail
 {
     constexpr auto
-b2ab_s (auto const& massic_entropy)
+b2ab_s (auto const& massic_entropy) noexcept
 {
         auto const
     sigma = massic_entropy / (1e3);
@@ -1867,7 +1865,7 @@ b2ab_s (auto const& massic_entropy)
     ) * (1e3);
 }
     constexpr auto
-subregion_hs (auto const& massic_enthalpy, auto const& massic_entropy)
+subregion_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
     if (massic_enthalpy < b2ab_s (massic_entropy)) return 1;
     if (massic_entropy >= 5.85 * (1e3)) return 2;
@@ -2213,8 +2211,8 @@ n = array_t ///{{{
 } // namespace p_hs
 // The pressure of subregion 2c, which region_hs compares with the B23
 // boundary.
-    constexpr auto
-pressure_c_hs (auto const& massic_enthalpy, auto const& massic_entropy)
+    auto
+pressure_c_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
         using namespace p_hs;
         auto const
@@ -2224,8 +2222,8 @@ pressure_c_hs (auto const& massic_enthalpy, auto const& massic_entropy)
     return pow (sum (c::n * pow (eta - 0.7, c::I) * pow (sigma - 1.1, c::J)), 4) * (100e6);
 }
 } // namespace detail
-    constexpr auto
-pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy)
+    auto
+pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
         using namespace detail::p_hs;
     switch (detail::subregion_hs (massic_enthalpy, massic_entropy))
@@ -2246,15 +2244,14 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy)
             sigma = massic_entropy / (7.9e3);
             return pow (sum (b::n * pow (eta - 0.6, b::I) * pow (sigma - 1.01, b::J)), 4) * (100e6);
         }
-        case 3:
+        default:
         {
             return detail::pressure_c_hs (massic_enthalpy, massic_entropy);
         }
     }
-    throw internal_error_e {};
 }
-    constexpr auto
-temperature_hs (auto const& massic_enthalpy, auto const& massic_entropy)
+    auto
+temperature_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
     return temperature_ph (pressure_hs (massic_enthalpy, massic_entropy), massic_enthalpy);
 }
@@ -2333,8 +2330,8 @@ n_r //{{{
 // low-level dimensionless {{{
 
     using r2::detail::J_0;
-    constexpr auto
-gamma_0 (auto const& pi, auto const& tau)
+    auto
+gamma_0 (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
         using std::log;
@@ -2344,17 +2341,17 @@ gamma_0 (auto const& pi, auto const& tau)
     );
 }
     constexpr auto
-gamma_0_p (auto const& pi, auto const& /*tau*/)
+gamma_0_p (auto const& pi, auto const& /*tau*/) noexcept
 {
     return 1 / pi;
 }
     constexpr auto
-gamma_0_pp (auto const& pi, auto const& /*tau*/)
+gamma_0_pp (auto const& pi, auto const& /*tau*/) noexcept
 {
     return - 1 / pi / pi;
 }
-    constexpr auto
-gamma_0_t (auto const& /*pi*/, auto const& tau)
+    auto
+gamma_0_t (auto const& /*pi*/, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -2363,8 +2360,8 @@ gamma_0_t (auto const& /*pi*/, auto const& tau)
         * pow (tau, J_0 - 1.)
     );
 }
-    constexpr auto
-gamma_0_tt (auto const& /*pi*/, auto const& tau)
+    auto
+gamma_0_tt (auto const& /*pi*/, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -2374,8 +2371,8 @@ gamma_0_tt (auto const& /*pi*/, auto const& tau)
         * pow (tau, J_0 - 2.)
     );
 }
-    constexpr auto
-gamma_r (auto const& pi, auto const& tau)
+    auto
+gamma_r (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -2384,8 +2381,8 @@ gamma_r (auto const& pi, auto const& tau)
         * pow (tau - 0.5, J_r)
     );
 }
-    constexpr auto
-gamma_r_p (auto const& pi, auto const& tau)
+    auto
+gamma_r_p (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -2395,8 +2392,8 @@ gamma_r_p (auto const& pi, auto const& tau)
         * pow (tau - 0.5, J_r)
     );
 }
-    constexpr auto
-gamma_r_pp (auto const& pi, auto const& tau)
+    auto
+gamma_r_pp (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -2407,8 +2404,8 @@ gamma_r_pp (auto const& pi, auto const& tau)
         * pow (tau - 0.5, J_r)
     );
 }
-    constexpr auto
-gamma_r_t (auto const& pi, auto const& tau)
+    auto
+gamma_r_t (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -2418,8 +2415,8 @@ gamma_r_t (auto const& pi, auto const& tau)
         * pow (tau - 0.5, J_r - 1.)
     );
 }
-    constexpr auto
-gamma_r_tt (auto const& pi, auto const& tau)
+    auto
+gamma_r_tt (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -2430,8 +2427,8 @@ gamma_r_tt (auto const& pi, auto const& tau)
         * pow (tau - 0.5, J_r - 2.)
     );
 }
-    constexpr auto
-gamma_r_pt (auto const& pi, auto const& tau)
+    auto
+gamma_r_pt (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
@@ -2443,40 +2440,40 @@ gamma_r_pt (auto const& pi, auto const& tau)
     );
 }
 
-    constexpr auto
-gamma (auto const& pi, auto const& tau)
+    auto
+gamma (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0 (pi, tau) + gamma_r (pi, tau);
 }
-    constexpr auto
-gamma_p (auto const& pi, auto const& tau)
+    auto
+gamma_p (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_p (pi, tau) + gamma_r_p (pi, tau);
 }
-    constexpr auto
-gamma_t (auto const& pi, auto const& tau)
+    auto
+gamma_t (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_t (pi, tau) + gamma_r_t (pi, tau);
 }
-    constexpr auto
-gamma_pp (auto const& pi, auto const& tau)
+    auto
+gamma_pp (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_pp (pi, tau) + gamma_r_pp (pi, tau);
 }
-    constexpr auto
-gamma_tt (auto const& pi, auto const& tau)
+    auto
+gamma_tt (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_tt (pi, tau) + gamma_r_tt (pi, tau);
 }
-    constexpr auto
-gamma_pt (auto const& pi, auto const& tau)
+    auto
+gamma_pt (auto const& pi, auto const& tau) noexcept
 {
     return /*gamma_0_pt (pi, tau) +*/ gamma_r_pt (pi, tau);
 }
 } // namespace detail
 // }}}
-    constexpr auto
-massic_volume_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -2484,8 +2481,8 @@ massic_volume_pt (auto const& pressure, auto const& temperature)
     tau = 540 * (1) / temperature;
     return pi * detail::gamma_p (pi, tau) * massic_gas_constant * temperature / pressure;
 }
-    constexpr auto
-massic_enthalpy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -2493,8 +2490,8 @@ massic_enthalpy_pt (auto const& pressure, auto const& temperature)
     tau = 540 * (1) / temperature;
     return tau * detail::gamma_t (pi, tau) * massic_gas_constant * temperature;
 }
-    constexpr auto
-massic_internal_energy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_internal_energy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -2502,8 +2499,8 @@ massic_internal_energy_pt (auto const& pressure, auto const& temperature)
     tau = 540 * (1) / temperature;
     return (tau * detail::gamma_t (pi, tau) - pi * detail::gamma_p (pi, tau)) * massic_gas_constant * temperature;
 }
-    constexpr auto
-massic_entropy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -2511,8 +2508,8 @@ massic_entropy_pt (auto const& pressure, auto const& temperature)
     tau = 540 * (1) / temperature;
     return (tau * detail::gamma_t (pi, tau) - detail::gamma (pi, tau)) * massic_gas_constant;
 }
-    constexpr auto
-massic_isobaric_heat_capacity_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_isobaric_heat_capacity_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -2520,8 +2517,8 @@ massic_isobaric_heat_capacity_pt (auto const& pressure, auto const& temperature)
     tau = 540 * (1) / temperature;
     return - tau * tau * detail::gamma_tt (pi, tau) * massic_gas_constant;
 }
-    constexpr auto
-massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -2529,8 +2526,8 @@ massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature
     tau = 540 * (1) / temperature;
     return (- tau * tau * detail::gamma_tt (pi, tau) + std::pow (detail::gamma_p (pi, tau) - tau * detail::gamma_pt (pi, tau), 2) / detail::gamma_pp (pi, tau)) * massic_gas_constant;
 }
-    constexpr auto
-speed_of_sound_pt (auto const& pressure, auto const& temperature)
+    auto
+speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
 {
         using std::pow;
         using std::sqrt;
@@ -2548,8 +2545,8 @@ speed_of_sound_pt (auto const& pressure, auto const& temperature)
         * massic_gas_constant * temperature
     );
 }
-    constexpr auto
-massic_gibbs_free_energy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_gibbs_free_energy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -2583,7 +2580,7 @@ n = array_t //{{{
 } // namespace pt_sat
 } // namespace detail
     auto
-saturation_pressure_t (auto const& temperature)
+saturation_pressure_t (auto const& temperature) noexcept
 {
         using std::pow;
         using std::sqrt;
@@ -2601,8 +2598,8 @@ saturation_pressure_t (auto const& temperature)
     return pow (2. * C / (-B + sqrt (B * B - 4. * A * C)), 4) * 1e6;
 }
 
-    constexpr auto
-saturation_temperature_p (auto const& pressure)
+    auto
+saturation_temperature_p (auto const& pressure) noexcept
 {
         using std::pow;
         using std::sqrt;
@@ -2749,8 +2746,8 @@ n = array_t //{{{
 }; //}}}
 } // namespace t_sat_hs
 } // namespace detail
-    constexpr auto
-saturation_temperature_hs (auto const& massic_enthalpy, auto const& massic_entropy)
+    auto
+saturation_temperature_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
         using namespace detail::t_sat_hs;
         auto const
@@ -2821,8 +2818,8 @@ n = array_t //{{{
 }; //}}}
 } // namespace p_sat_h
 } // namespace detail
-    constexpr auto
-saturation_pressure_h (auto const& massic_enthalpy)
+    auto
+saturation_pressure_h (auto const& massic_enthalpy) noexcept
 {
         using namespace detail::p_sat_h;
         auto const
@@ -2879,8 +2876,8 @@ n = array_t //{{{
 }; //}}}
 } //namespace p_sat_s
 } // namespace detail
-    constexpr auto
-saturation_pressure_s (auto const& massic_entropy)
+    auto
+saturation_pressure_s (auto const& massic_entropy) noexcept
 {
         using namespace detail::p_sat_s;
         auto const
@@ -3033,8 +3030,8 @@ n //{{{
 }; //}}}
 } // namespace direct
 // low-level dimensionless {{{
-    constexpr auto
-phi (auto const& delta, auto const& tau)
+    auto
+phi (auto const& delta, auto const& tau) noexcept
 {
         using namespace direct;
         using std::log;
@@ -3049,8 +3046,8 @@ phi (auto const& delta, auto const& tau)
           )
     ;
 }
-    constexpr auto
-phi_d (auto const& delta, auto const& tau)
+    auto
+phi_d (auto const& delta, auto const& tau) noexcept
 {
         using namespace direct;
         using std::pow;
@@ -3065,8 +3062,8 @@ phi_d (auto const& delta, auto const& tau)
           )
     ;
 }
-    constexpr auto
-phi_dd (auto const& delta, auto const& tau)
+    auto
+phi_dd (auto const& delta, auto const& tau) noexcept
 {
         using namespace direct;
         using std::pow;
@@ -3083,8 +3080,8 @@ phi_dd (auto const& delta, auto const& tau)
           )
     ;
 }
-    constexpr auto
-phi_t (auto const& delta, auto const& tau)
+    auto
+phi_t (auto const& delta, auto const& tau) noexcept
 {
         using namespace direct;
         using std::pow;
@@ -3097,8 +3094,8 @@ phi_t (auto const& delta, auto const& tau)
           )
     ;
 }
-    constexpr auto
-phi_tt (auto const& delta, auto const& tau)
+    auto
+phi_tt (auto const& delta, auto const& tau) noexcept
 {
         using namespace direct;
         using std::pow;
@@ -3112,8 +3109,8 @@ phi_tt (auto const& delta, auto const& tau)
           )
     ;
 }
-    constexpr auto
-phi_dt (auto const& delta, auto const& tau)
+    auto
+phi_dt (auto const& delta, auto const& tau) noexcept
 {
         using namespace direct;
         using std::pow;
@@ -3129,8 +3126,8 @@ phi_dt (auto const& delta, auto const& tau)
 }
 } // namespace detail
 // }}}
-    constexpr auto
-pressure_dt (auto const& density, auto const& temperature)
+    auto
+pressure_dt (auto const& density, auto const& temperature) noexcept
 {
         auto const
     delta = density / critical_density;
@@ -3138,8 +3135,8 @@ pressure_dt (auto const& density, auto const& temperature)
     tau = critical_temperature / temperature;
     return (delta * detail::phi_d (delta, tau)) * density * massic_gas_constant * temperature;
 }
-    constexpr auto
-massic_internal_energy_dt (auto const& density, auto const& temperature)
+    auto
+massic_internal_energy_dt (auto const& density, auto const& temperature) noexcept
 {
         auto const
     delta = density / critical_density;
@@ -3147,8 +3144,8 @@ massic_internal_energy_dt (auto const& density, auto const& temperature)
     tau = critical_temperature / temperature;
     return (tau * detail::phi_t (delta, tau)) * massic_gas_constant * temperature;
 }
-    constexpr auto
-massic_entropy_dt (auto const& density, auto const& temperature)
+    auto
+massic_entropy_dt (auto const& density, auto const& temperature) noexcept
 {
         auto const
     delta = density / critical_density;
@@ -3156,8 +3153,8 @@ massic_entropy_dt (auto const& density, auto const& temperature)
     tau = critical_temperature / temperature;
     return (tau * detail::phi_t (delta, tau) - detail::phi (delta, tau)) * massic_gas_constant;
 }
-    constexpr auto
-massic_enthalpy_dt (auto const& density, auto const& temperature)
+    auto
+massic_enthalpy_dt (auto const& density, auto const& temperature) noexcept
 {
         auto const
     delta = density / critical_density;
@@ -3165,8 +3162,8 @@ massic_enthalpy_dt (auto const& density, auto const& temperature)
     tau = critical_temperature / temperature;
     return (tau * detail::phi_t (delta, tau) + delta * detail::phi_d (delta, tau)) * massic_gas_constant * temperature;
 }
-    constexpr auto
-massic_isochoric_heat_capacity_dt (auto const& density, auto const& temperature)
+    auto
+massic_isochoric_heat_capacity_dt (auto const& density, auto const& temperature) noexcept
 {
         auto const
     delta = density / critical_density;
@@ -3174,8 +3171,8 @@ massic_isochoric_heat_capacity_dt (auto const& density, auto const& temperature)
     tau = critical_temperature / temperature;
     return (- tau * tau * detail::phi_tt (delta, tau)) * massic_gas_constant;
 }
-    constexpr auto
-massic_isobaric_heat_capacity_dt (auto const& density, auto const& temperature)
+    auto
+massic_isobaric_heat_capacity_dt (auto const& density, auto const& temperature) noexcept
 {
         auto const
     delta = density / critical_density;
@@ -3183,8 +3180,8 @@ massic_isobaric_heat_capacity_dt (auto const& density, auto const& temperature)
     tau = critical_temperature / temperature;
     return (- tau * tau * detail::phi_tt (delta, tau) + pow (delta * detail::phi_d (delta, tau) - delta * tau * detail::phi_dt (delta, tau), 2) / (2. * delta * detail::phi_d (delta, tau) + delta * delta * detail::phi_dd (delta, tau))) * massic_gas_constant;
 }
-    constexpr auto
-speed_of_sound_dt (auto const& density, auto const& temperature)
+    auto
+speed_of_sound_dt (auto const& density, auto const& temperature) noexcept
 {
         auto const
     delta = density / critical_density;
@@ -3197,8 +3194,8 @@ speed_of_sound_dt (auto const& density, auto const& temperature)
         / (tau * tau * detail::phi_tt (delta, tau))
     ) * massic_gas_constant * temperature);
 }
-    constexpr auto
-isobaric_cubic_expansion_coefficient_dt (auto const& density, auto const& temperature)
+    auto
+isobaric_cubic_expansion_coefficient_dt (auto const& density, auto const& temperature) noexcept
 {
         auto const
     delta = density / critical_density;
@@ -3206,8 +3203,8 @@ isobaric_cubic_expansion_coefficient_dt (auto const& density, auto const& temper
     tau = critical_temperature / temperature;
     return ((detail::phi_d (delta, tau) - tau * detail::phi_dt (delta, tau)) / (2. * detail::phi_d (delta, tau) + delta * detail::phi_dd (delta, tau))) / temperature;
 }
-    constexpr auto
-isothermal_compressibility_dt (auto const& density, auto const& temperature)
+    auto
+isothermal_compressibility_dt (auto const& density, auto const& temperature) noexcept
 {
         auto const
     delta = density / critical_density;
@@ -3215,8 +3212,8 @@ isothermal_compressibility_dt (auto const& density, auto const& temperature)
     tau = critical_temperature / temperature;
     return (1. / (2. * delta * detail::phi_d (delta, tau) + delta * delta * detail::phi_dd (delta, tau))) / density / massic_gas_constant / temperature;
 }
-    constexpr auto
-relative_pressure_coefficient_dt (auto const& density, auto const& temperature)
+    auto
+relative_pressure_coefficient_dt (auto const& density, auto const& temperature) noexcept
 {
         auto const
     delta = density / critical_density;
@@ -3224,8 +3221,8 @@ relative_pressure_coefficient_dt (auto const& density, auto const& temperature)
     tau = critical_temperature / temperature;
     return (1. - tau * detail::phi_dt (delta, tau) / detail::phi_d (delta, tau)) / temperature;
 }
-    constexpr auto
-isothermal_stress_coefficient_dt (auto const& density, auto const& temperature)
+    auto
+isothermal_stress_coefficient_dt (auto const& density, auto const& temperature) noexcept
 {
         auto const
     delta = density / critical_density;
@@ -3233,8 +3230,8 @@ isothermal_stress_coefficient_dt (auto const& density, auto const& temperature)
     tau = critical_temperature / temperature;
     return (2. + delta * detail::phi_dd (delta, tau) / detail::phi_d (delta, tau)) * density;
 }
-    constexpr auto
-massic_helmholtz_free_energy_dt (auto const& density, auto const& temperature)
+    auto
+massic_helmholtz_free_energy_dt (auto const& density, auto const& temperature) noexcept
 {
         auto const
     delta = density / critical_density;
@@ -3242,8 +3239,8 @@ massic_helmholtz_free_energy_dt (auto const& density, auto const& temperature)
     tau = critical_temperature / temperature;
     return detail::phi (delta, tau) * massic_gas_constant * temperature;
 }
-    constexpr auto
-massic_gibbs_free_energy_dt (auto const& density, auto const& temperature)
+    auto
+massic_gibbs_free_energy_dt (auto const& density, auto const& temperature) noexcept
 {
     return massic_helmholtz_free_energy_dt (density, temperature) 
         - temperature * massic_entropy_dt(density, temperature);
@@ -3252,7 +3249,7 @@ massic_gibbs_free_energy_dt (auto const& density, auto const& temperature)
 detail
 {
     constexpr auto
-b3ab_p (auto const& pressure)
+b3ab_p (auto const& pressure) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -3492,8 +3489,8 @@ n = array_t //{{{
 } // namespace b
 } // namespace t_ph
 } // namespace detail
-    constexpr auto
-temperature_ph (auto const& pressure, auto const& massic_enthalpy)
+    auto
+temperature_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
 {
         using namespace detail::t_ph;
         auto const
@@ -3734,8 +3731,8 @@ n = array_t //{{{
 } // namespace b
 } //namespace v_ph
 } // namespace detail
-    constexpr auto
-massic_volume_ph (auto const& pressure, auto const& massic_enthalpy)
+    auto
+massic_volume_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
 {
         using namespace detail::v_ph;
         auto const
@@ -3973,8 +3970,8 @@ n = array_t //{{{
 } // namespace b
 } // namespace t_ps
 } // namespace detail
-    constexpr auto
-temperature_ps (auto const& pressure, auto const& massic_entropy)
+    auto
+temperature_ps (auto const& pressure, auto const& massic_entropy) noexcept
 {
         using namespace detail::t_ps;
         auto const
@@ -4206,8 +4203,8 @@ n = array_t //{{{
 } // namespace b
 } // namespace v_ps
 } // namespace detail
-    constexpr auto
-massic_volume_ps (auto const& pressure, auto const& massic_entropy)
+    auto
+massic_volume_ps (auto const& pressure, auto const& massic_entropy) noexcept
 {
         using namespace detail::v_ps;
         auto const
@@ -4469,8 +4466,8 @@ n = array_t //{{{
 } // namespace b
 } // namespace p_hs
 } // namespace detail
-    constexpr auto
-pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy)
+    auto
+pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
         using namespace detail::p_hs;
     if (massic_entropy <= (4.41202148223476e3))
@@ -4487,13 +4484,13 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy)
     sigma = massic_entropy / (5.3e3);
     return (16.6e6) / sum (b::n * pow (eta - 0.681, b::I) * pow (sigma - 0.792, b::J));
 }
-    constexpr auto
-temperature_hs (auto const& massic_enthalpy, auto const& massic_entropy)
+    auto
+temperature_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
     return temperature_ph (pressure_hs (massic_enthalpy, massic_entropy), massic_enthalpy);
 }
-    constexpr auto
-massic_volume_hs (auto const& massic_enthalpy, auto const& massic_entropy)
+    auto
+massic_volume_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
     return massic_volume_ps (pressure_hs (massic_enthalpy, massic_entropy), massic_entropy);
 }
@@ -4501,8 +4498,8 @@ massic_volume_hs (auto const& massic_enthalpy, auto const& massic_entropy)
 detail
 {
 #define ISTO_IAPWS_GEN_T3_1(X)                         \
-    constexpr auto                                     \
-t_3##X##_p (auto const& pressure)            \
+    auto                                               \
+t_3##X##_p (auto const& pressure) noexcept   \
 {                                                      \
         using namespace t_3##X;                        \
         auto const                                     \
@@ -4511,8 +4508,8 @@ t_3##X##_p (auto const& pressure)            \
     return sum (n * pow (pi, I)) * (1); \
 }
 #define ISTO_IAPWS_GEN_T3_2(X)                               \
-    constexpr auto                                           \
-t_3##X##_p (auto const& pressure)                    \
+    auto                                                     \
+t_3##X##_p (auto const& pressure) noexcept           \
 {                                                            \
         using namespace t_3##X;                              \
         auto const                                           \
@@ -4565,7 +4562,7 @@ t_3cd
 } // namespace t_3cd
 ISTO_IAPWS_GEN_T3_1(cd);
     constexpr auto
-t_3ef_p (auto const& pressure)
+t_3ef_p (auto const& pressure) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -8018,8 +8015,8 @@ n = array_t //{{{
         constexpr auto z = 26;
     } // namespace subregion
 
-        constexpr auto
-    subregion_pt (auto const& pressure, auto const& temperature)
+        auto
+    subregion_pt (auto const& pressure, auto const& temperature) noexcept
     {
             using namespace subregion;
         if (pressure > (40e6))
@@ -8139,8 +8136,8 @@ n = array_t //{{{
 
 } // namespace detail
 
-    constexpr auto
-massic_volume_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
 {
         using std::pow;
     switch (detail::subregion_pt (pressure, temperature))
@@ -8193,74 +8190,74 @@ massic_volume_pt (auto const& pressure, auto const& temperature)
         ISTO_IAPWS_GEN_V_CASE(w)
         ISTO_IAPWS_GEN_V_CASE(x)
         ISTO_IAPWS_GEN_V_CASE(y)
+        default:
         ISTO_IAPWS_GEN_V_CASE(z)
 #undef ISTO_IAPWS_GEN_V_CASE
     }
-    throw internal_error_e {};
 }
 
-    constexpr auto
-density_pt (auto const& pressure, auto const& temperature)
+    auto
+density_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return 1 / massic_volume_pt (pressure, temperature);
 }
-    constexpr auto
-massic_internal_energy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_internal_energy_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return massic_internal_energy_dt (density_pt (pressure, temperature), temperature);
 }
-    constexpr auto
-massic_entropy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return massic_entropy_dt (density_pt (pressure, temperature), temperature);
 }
-    constexpr auto
-massic_enthalpy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return massic_enthalpy_dt (density_pt (pressure, temperature), temperature);
 }
-    constexpr auto
-massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return massic_isochoric_heat_capacity_dt (density_pt (pressure, temperature), temperature);
 }
-    constexpr auto
-massic_isobaric_heat_capacity_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_isobaric_heat_capacity_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return massic_isobaric_heat_capacity_dt (density_pt (pressure, temperature), temperature);
 }
-    constexpr auto
-speed_of_sound_pt (auto const& pressure, auto const& temperature)
+    auto
+speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return speed_of_sound_dt (density_pt (pressure, temperature), temperature);
 }
-    constexpr auto
-isobaric_cubic_expansion_coefficient_pt (auto const& pressure, auto const& temperature)
+    auto
+isobaric_cubic_expansion_coefficient_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return isobaric_cubic_expansion_coefficient_dt (density_pt (pressure, temperature), temperature);
 }
-    constexpr auto
-isothermal_compressibility_pt (auto const& pressure, auto const& temperature)
+    auto
+isothermal_compressibility_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return isothermal_compressibility_dt (density_pt (pressure, temperature), temperature);
 }
-    constexpr auto
-relative_pressure_coefficient_pt (auto const& pressure, auto const& temperature)
+    auto
+relative_pressure_coefficient_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return relative_pressure_coefficient_dt (density_pt (pressure, temperature), temperature);
 }
-    constexpr auto
-isothermal_stress_coefficient_pt (auto const& pressure, auto const& temperature)
+    auto
+isothermal_stress_coefficient_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return isothermal_stress_coefficient_dt (density_pt (pressure, temperature), temperature);
 }
-    constexpr auto
-massic_helmholtz_free_energy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_helmholtz_free_energy_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return massic_helmholtz_free_energy_dt (density_pt (pressure, temperature), temperature);
 }
-    constexpr auto
-massic_gibbs_free_energy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_gibbs_free_energy_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return massic_gibbs_free_energy_dt (density_pt (pressure, temperature), temperature);
 }
@@ -8323,89 +8320,89 @@ n_r = array_t //{{{
 }; //}}}
 
 // low-level dimensionless {{{
-    constexpr auto
-gamma_0 (auto const& pi, auto const& tau)
+    auto
+gamma_0 (auto const& pi, auto const& tau) noexcept
 {
         using std::log;
     return log (pi) + sum (n_0 * pow (tau, J_0));
 }
     constexpr auto
-gamma_0_p (auto const& pi, auto const& /* tau */)
+gamma_0_p (auto const& pi, auto const& /* tau */) noexcept
 {
     return 1 / pi;
 }
     constexpr auto
-gamma_0_pp (auto const& pi, auto const& /* tau */)
+gamma_0_pp (auto const& pi, auto const& /* tau */) noexcept
 {
     return - 1 / pi / pi;
 }
-    constexpr auto
-gamma_0_t (auto const& /* pi */, auto const& tau)
+    auto
+gamma_0_t (auto const& /* pi */, auto const& tau) noexcept
 {
     return sum (n_0 * J_0 * pow (tau, J_0 - 1.));
 }
-    constexpr auto
-gamma_0_tt (auto const& /* pi */, auto const& tau)
+    auto
+gamma_0_tt (auto const& /* pi */, auto const& tau) noexcept
 {
     return sum (n_0 * J_0 * (J_0 - 1.) * pow (tau, J_0 - 2.));
 }
-    constexpr auto
-gamma_r (auto const& pi, auto const& tau)
+    auto
+gamma_r (auto const& pi, auto const& tau) noexcept
 {
     return sum (n_r * pow (pi, I_r) * pow (tau, J_r));
 }
-    constexpr auto
-gamma_r_p (auto const& pi, auto const& tau)
+    auto
+gamma_r_p (auto const& pi, auto const& tau) noexcept
 {
     return sum (n_r * I_r * pow (pi, I_r - 1.) * pow (tau, J_r));
 }
-    constexpr auto
-gamma_r_pp (auto const& pi, auto const& tau)
+    auto
+gamma_r_pp (auto const& pi, auto const& tau) noexcept
 {
     return sum (n_r * I_r * (I_r - 1.) * pow (pi, I_r - 2.) * pow (tau, J_r));
 }
-    constexpr auto
-gamma_r_t (auto const& pi, auto const& tau)
+    auto
+gamma_r_t (auto const& pi, auto const& tau) noexcept
 {
     return sum (n_r * pow (pi, I_r) * J_r * pow (tau, J_r - 1.));
 }
-    constexpr auto
-gamma_r_tt (auto const& pi, auto const& tau)
+    auto
+gamma_r_tt (auto const& pi, auto const& tau) noexcept
 {
     return sum (n_r * pow (pi, I_r) * J_r * (J_r - 1.) * pow (tau, J_r - 2.));
 }
-    constexpr auto
-gamma_r_pt (auto const& pi, auto const& tau)
+    auto
+gamma_r_pt (auto const& pi, auto const& tau) noexcept
 {
     return sum (n_r * I_r * pow (pi, I_r - 1.) * J_r * pow (tau, J_r - 1.));
 }
-    constexpr auto
-gamma (auto const& pi, auto const& tau)
+    auto
+gamma (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0 (pi, tau) + gamma_r (pi, tau);
 }
-    constexpr auto
-gamma_p (auto const& pi, auto const& tau)
+    auto
+gamma_p (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_p (pi, tau) + gamma_r_p (pi, tau);
 }
-    constexpr auto
-gamma_t (auto const& pi, auto const& tau)
+    auto
+gamma_t (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_t (pi, tau) + gamma_r_t (pi, tau);
 }
-    constexpr auto
-gamma_pp (auto const& pi, auto const& tau)
+    auto
+gamma_pp (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_pp (pi, tau) + gamma_r_pp (pi, tau);
 }
-    constexpr auto
-gamma_tt (auto const& pi, auto const& tau)
+    auto
+gamma_tt (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_tt (pi, tau) + gamma_r_tt (pi, tau);
 }
-    constexpr auto
-gamma_pt (auto const& pi, auto const& tau)
+    auto
+gamma_pt (auto const& pi, auto const& tau) noexcept
 {
     return /*gamma_0_pt (pi, tau) +*/ gamma_r_pt (pi, tau);
 }
@@ -8413,8 +8410,8 @@ gamma_pt (auto const& pi, auto const& tau)
 } // namespace detail
 
 
-    constexpr auto
-massic_volume_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -8422,8 +8419,8 @@ massic_volume_pt (auto const& pressure, auto const& temperature)
     tau = 1000. * (1) / temperature;
     return pi * detail::gamma_p (pi, tau) * massic_gas_constant * temperature / pressure;
 }
-    constexpr auto
-massic_enthalpy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -8431,8 +8428,8 @@ massic_enthalpy_pt (auto const& pressure, auto const& temperature)
     tau = 1000. * (1) / temperature;
     return tau * detail::gamma_t (pi, tau) * massic_gas_constant * temperature;
 }
-    constexpr auto
-massic_internal_energy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_internal_energy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -8440,8 +8437,8 @@ massic_internal_energy_pt (auto const& pressure, auto const& temperature)
     tau = 1000. * (1) / temperature;
     return (tau * detail::gamma_t (pi, tau) - pi * detail::gamma_p (pi, tau)) * massic_gas_constant * temperature;
 }
-    constexpr auto
-massic_entropy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -8449,8 +8446,8 @@ massic_entropy_pt (auto const& pressure, auto const& temperature)
     tau = 1000. * (1) / temperature;
     return (tau * detail::gamma_t (pi, tau) - detail::gamma (pi, tau)) * massic_gas_constant;
 }
-    constexpr auto
-massic_isobaric_heat_capacity_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_isobaric_heat_capacity_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -8458,8 +8455,8 @@ massic_isobaric_heat_capacity_pt (auto const& pressure, auto const& temperature)
     tau = 1000. * (1) / temperature;
     return - tau * tau * detail::gamma_tt (pi, tau) * massic_gas_constant;
 }
-    constexpr auto
-massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -8467,8 +8464,8 @@ massic_isochoric_heat_capacity_pt (auto const& pressure, auto const& temperature
     tau = 1000. * (1) / temperature;
     return (- tau * tau * detail::gamma_tt (pi, tau) + std::pow (detail::gamma_p (pi, tau) - tau * detail::gamma_pt (pi, tau), 2) / detail::gamma_pp (pi, tau)) * massic_gas_constant;
 }
-    constexpr auto
-speed_of_sound_pt (auto const& pressure, auto const& temperature)
+    auto
+speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
 {
         using std::pow;
         using std::sqrt;
@@ -8486,13 +8483,13 @@ speed_of_sound_pt (auto const& pressure, auto const& temperature)
         * massic_gas_constant * temperature
     );
 }
-    constexpr auto
-density_pt (auto const& pressure, auto const& temperature)
+    auto
+density_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return 1 / massic_volume_pt (pressure, temperature);
 }
-    constexpr auto
-isobaric_cubic_expansion_coefficient_pt (auto const& pressure, auto const& temperature)
+    auto
+isobaric_cubic_expansion_coefficient_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / 1e6;
@@ -8500,8 +8497,8 @@ isobaric_cubic_expansion_coefficient_pt (auto const& pressure, auto const& tempe
     tau = (100.) / temperature;
     return ((1. + pi * detail::gamma_r_p (pi, tau) - tau * pi * detail::gamma_r_pt (pi, tau)) / (1. + pi * detail::gamma_r_p (pi, tau))) / temperature;
 }
-    constexpr auto
-isothermal_compressibility_pt (auto const& pressure, auto const& temperature)
+    auto
+isothermal_compressibility_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / (16.53 * 1e6);
@@ -8509,18 +8506,18 @@ isothermal_compressibility_pt (auto const& pressure, auto const& temperature)
     tau = 1386. * (1) / temperature;
     return ((1. - pi * pi * detail::gamma_r_pp (pi, tau)) / (1. + pi * detail::gamma_r_p (pi, tau))) / pressure;
 }
-    constexpr auto
-relative_pressure_coefficient_pt (auto const& pressure, auto const& temperature)
+    auto
+relative_pressure_coefficient_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return isobaric_cubic_expansion_coefficient_pt (pressure, temperature) / pressure / isothermal_compressibility_pt (pressure, temperature);
 }
-    constexpr auto
-isothermal_stress_coefficient_pt (auto const& pressure, auto const& temperature)
+    auto
+isothermal_stress_coefficient_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return 1. / pressure / massic_volume_pt (pressure, temperature) / isothermal_compressibility_pt (pressure, temperature);
 }
-    constexpr auto
-massic_gibbs_free_energy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_gibbs_free_energy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
     pi = pressure / (16.53 * 1e6);
@@ -8528,8 +8525,8 @@ massic_gibbs_free_energy_pt (auto const& pressure, auto const& temperature)
     tau = (1386. * (1)) / temperature;
     return detail::gamma (pi, tau) * massic_gas_constant * temperature;
 }
-    constexpr auto
-massic_helmholtz_free_energy_pt (auto const& pressure, auto const& temperature)
+    auto
+massic_helmholtz_free_energy_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return massic_internal_energy_pt (pressure, temperature) 
         - temperature * massic_entropy_pt(pressure, temperature);
@@ -8539,7 +8536,7 @@ massic_helmholtz_free_energy_pt (auto const& pressure, auto const& temperature)
 // §4 Auxiliary Equation for the Boundary between Regions 2 and 3 (B23):
 // the pressure on it at a given temperature, and the reverse.
     constexpr auto
-boundary_23_pressure_t (auto const& temperature)
+boundary_23_pressure_t (auto const& temperature) noexcept
 {
         constexpr double
     n1 =  0.34805185628969e3;
@@ -8566,8 +8563,8 @@ boundary_23_temperature_p (auto const& pressure)
     p = pressure / 1e6;
     return (n4 + sqrt ((p - n5) / n3)) * (1);
 }
-    constexpr int
-region_pt (auto const& pressure, auto const& temperature)
+    int
+region_pt (auto const& pressure, auto const& temperature) noexcept
 {
     if (temperature <= (623.15))
     {
@@ -8690,8 +8687,8 @@ n = array_t //{{{
     ,  0.655444787064505e2
 }; //}}}
 } // namespace h_p_1
-    constexpr auto
-h_p_1_s (auto const& massic_entropy)
+    auto
+h_p_1_s (auto const& massic_entropy) noexcept
 {
         auto const
     sigma = massic_entropy / (3.8e3);
@@ -8773,8 +8770,8 @@ n = array_t //{{{
     ,  0.631052532240980
 }; //}}}
 } // namespace h_p_3a
-    constexpr auto
-h_p_3a_s (auto const& massic_entropy)
+    auto
+h_p_3a_s (auto const& massic_entropy) noexcept
 {
         auto const
     sigma = massic_entropy / (3.8e3);
@@ -8889,8 +8886,8 @@ n = array_t //{{{
     , -0.710971318427851e39
 }; //}}}
 } // namespace h_pp_2ab
-    constexpr auto
-h_pp_2ab_s (auto const& massic_entropy)
+    auto
+h_pp_2ab_s (auto const& massic_entropy) noexcept
 {
         using namespace h_pp_2ab;
         auto const
@@ -8966,8 +8963,8 @@ n = array_t //{{{
     , -0.116994334851995e41
 }; //}}}
 } // namespace h_pp_2c3b
-    constexpr auto
-h_pp_2c3b_s (auto const& massic_entropy)
+    auto
+h_pp_2c3b_s (auto const& massic_entropy) noexcept
 {
         using namespace h_pp_2c3b;
         auto const
@@ -9010,8 +9007,8 @@ n = array_t //{{{
     , -0.690815545851641e2
 }; //}}}
 } // namespace h_b13
-    constexpr auto
-h_b13_s (auto const& massic_entropy)
+    auto
+h_b13_s (auto const& massic_entropy) noexcept
 {
         using namespace h_b13;
         auto const
@@ -9111,8 +9108,8 @@ n = array_t //{{{
     ,  0.783237062349385e7
 }; //}}}
 } // namespace t_b23
-    constexpr auto
-t_b23_hs (auto const& massic_enthalpy, auto const& massic_entropy)
+    auto
+t_b23_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
         using namespace t_b23;
         auto const
@@ -9123,8 +9120,8 @@ t_b23_hs (auto const& massic_enthalpy, auto const& massic_entropy)
 }
 } // namespace detail
 
-    constexpr int
-region_hs (auto const& massic_enthalpy, auto const& massic_entropy)
+    int
+region_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
     // Below s(100 MPa, 623.15 K), region 3 is out of reach, and h_b13_s
     // out of its range (SR4-04(2014), Section 4.5).
@@ -9184,8 +9181,8 @@ detail
         const auto
     p_s_623_15 = saturation_pressure_t (623.15);
 } // namespace detail
-    constexpr int
-region_ph (auto const& pressure, auto const& massic_enthalpy)
+    int
+region_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
 {
     if (pressure <= detail::p_s_623_15)
     {
@@ -9198,8 +9195,8 @@ region_ph (auto const& pressure, auto const& massic_enthalpy)
     if (pressure <= saturation_pressure_h (massic_enthalpy)) return 4;
     return 3;
 }
-    constexpr int
-region_ps (auto const& pressure, auto const& massic_entropy)
+    int
+region_ps (auto const& pressure, auto const& massic_entropy) noexcept
 {
     if (pressure <= detail::p_s_623_15)
     {
@@ -9242,7 +9239,7 @@ detail
     // equations of region 3 give the liquid at T (their liquid subregions
     // end at T_sat(p)) and the vapour at the next temperature.
         auto
-    saturation_p (auto const& pressure)
+    saturation_p (auto const& pressure) noexcept
     {
         using std::nextafter, std::numeric_limits;
             auto const
@@ -9283,7 +9280,7 @@ detail
     // with a vapour fraction x.
 #define ISTO_IAPWS_R7_GEN_SATURATED(NAME)                                        \
         auto                                                                     \
-    saturated_##NAME (auto const& saturation, bool vapour)                       \
+    saturated_##NAME (auto const& saturation, bool vapour) noexcept              \
     {                                                                            \
         if (saturation.region_3)                                                 \
         {                                                                        \
@@ -9299,7 +9296,7 @@ detail
         return r1::NAME##_pt (saturation.pressure, saturation.temperature);      \
     }                                                                            \
         auto                                                                     \
-    mixture_##NAME (auto const& saturation, auto const& x)                       \
+    mixture_##NAME (auto const& saturation, auto const& x) noexcept              \
     {                                                                            \
         return                                                                   \
               (1 - x) * saturated_##NAME (saturation, false)                     \
@@ -9312,7 +9309,7 @@ ISTO_IAPWS_R7_GEN_SATURATED(massic_gibbs_free_energy)
 ISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
 #undef ISTO_IAPWS_R7_GEN_SATURATED
         auto
-    saturated_massic_volume (auto const& saturation, bool vapour)
+    saturated_massic_volume (auto const& saturation, bool vapour) noexcept
     {
         if (saturation.region_3)
         {
@@ -9325,7 +9322,7 @@ ISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
         return r1::massic_volume_pt (saturation.pressure, saturation.temperature);
     }
         auto
-    mixture_massic_volume (auto const& saturation, auto const& x)
+    mixture_massic_volume (auto const& saturation, auto const& x) noexcept
     {
         return
               (1 - x) * saturated_massic_volume (saturation, false)
@@ -9334,7 +9331,7 @@ ISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
 
     // The vapour fraction of a mixture of given enthalpy, or entropy.
         auto
-    vapour_fraction_h (auto const& saturation, auto const& massic_enthalpy)
+    vapour_fraction_h (auto const& saturation, auto const& massic_enthalpy) noexcept
     {
             auto const
         liquid = saturated_massic_enthalpy (saturation, false);
@@ -9343,7 +9340,7 @@ ISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
             / (saturated_massic_enthalpy (saturation, true) - liquid);
     }
         auto
-    vapour_fraction_s (auto const& saturation, auto const& massic_entropy)
+    vapour_fraction_s (auto const& saturation, auto const& massic_entropy) noexcept
     {
             auto const
         liquid = saturated_massic_entropy (saturation, false);
@@ -9382,7 +9379,7 @@ ISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
     return std::numeric_limits <double>::quiet_NaN ();
 // P-T
 #define ISTO_IAPWS_R7_GEN_PT(NAME)                                                                      \
-    constexpr auto                                                                                      \
+    auto                                                                                                \
 NAME##_pt (auto const& pressure, auto const& temperature)                                               \
 {                                                                                                       \
     switch (region_pt (pressure, temperature))                                                          \
@@ -9395,7 +9392,7 @@ NAME##_pt (auto const& pressure, auto const& temperature)                       
         default: throw internal_error_e {};                                                             \
     }                                                                                                   \
 }                                                                                                       \
-    constexpr auto                                                                                      \
+    auto                                                                                                \
 NAME##_tp (auto const& temperature, auto const& pressure)                                               \
 {                                                                                                       \
     return NAME##_pt (pressure, temperature);                                                           \
@@ -9417,7 +9414,7 @@ ISTO_IAPWS_R7_GEN_PT(massic_helmholtz_free_energy)
 #undef ISTO_IAPWS_R7_GEN_PT
 
 // H-S
-    constexpr auto
+    auto
 pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy)
 {
     switch (region_hs (massic_enthalpy, massic_entropy))
@@ -9430,12 +9427,12 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy)
         default: throw internal_error_e {};
     }
 }
-    constexpr auto
+    auto
 pressure_sh (auto const& massic_entropy, auto const& massic_enthalpy)
 {
     return pressure_hs (massic_enthalpy, massic_entropy);
 }
-    constexpr auto
+    auto
 temperature_hs (auto const& massic_enthalpy, auto const& massic_entropy)
 {
     switch (region_hs (massic_enthalpy, massic_entropy))
@@ -9448,7 +9445,7 @@ temperature_hs (auto const& massic_enthalpy, auto const& massic_entropy)
         default: throw internal_error_e {};
     }
 }
-    constexpr auto
+    auto
 temperature_sh (auto const& massic_entropy, auto const& massic_enthalpy)
 {
     return temperature_hs (massic_enthalpy, massic_entropy);
@@ -9457,7 +9454,7 @@ temperature_sh (auto const& massic_entropy, auto const& massic_enthalpy)
 // pressure and temperature of its backward equations, and in region 3, at
 // the density and temperature of its backward equations.
 #define ISTO_IAPWS_R7_GEN_HS(NAME, REGION_4)                                                                                      \
-    constexpr auto                                                                                                                \
+    auto                                                                                                                          \
 NAME##_hs (auto const& massic_enthalpy, auto const& massic_entropy)                                                               \
 {                                                                                                                                 \
         auto const&                                                                                                               \
@@ -9474,7 +9471,7 @@ NAME##_hs (auto const& massic_enthalpy, auto const& massic_entropy)             
         default: throw internal_error_e {};                                                                                       \
     }                                                                                                                             \
 }                                                                                                                                 \
-    constexpr auto                                                                                                                \
+    auto                                                                                                                          \
 NAME##_sh (auto const& massic_entropy, auto const& massic_enthalpy)                                                               \
 {                                                                                                                                 \
     return NAME##_hs (massic_enthalpy, massic_entropy);                                                                           \
@@ -9490,7 +9487,7 @@ ISTO_IAPWS_R7_GEN_HS(isothermal_stress_coefficient, UNDEFINED)
 ISTO_IAPWS_R7_GEN_HS(massic_gibbs_free_energy, MIXED)
 ISTO_IAPWS_R7_GEN_HS(massic_helmholtz_free_energy, MIXED)
 #undef ISTO_IAPWS_R7_GEN_HS
-    constexpr auto
+    auto
 massic_volume_hs (auto const& massic_enthalpy, auto const& massic_entropy)
 {
         auto const&
@@ -9512,24 +9509,24 @@ massic_volume_hs (auto const& massic_enthalpy, auto const& massic_entropy)
         default: throw internal_error_e {};
     }
 }
-    constexpr auto
+    auto
 massic_volume_sh (auto const& massic_entropy, auto const& massic_enthalpy)
 {
     return massic_volume_hs (massic_enthalpy, massic_entropy);
 }
-    constexpr auto
+    auto
 density_hs (auto const& massic_enthalpy, auto const& massic_entropy)
 {
     return 1 / massic_volume_hs (massic_enthalpy, massic_entropy);
 }
-    constexpr auto
+    auto
 density_sh (auto const& massic_entropy, auto const& massic_enthalpy)
 {
     return density_hs (massic_enthalpy, massic_entropy);
 }
 
 // P-H
-    constexpr auto
+    auto
 temperature_ph (auto const& pressure, auto const& massic_enthalpy)
 {
     switch (region_ph (pressure, massic_enthalpy))
@@ -9542,7 +9539,7 @@ temperature_ph (auto const& pressure, auto const& massic_enthalpy)
         default: throw internal_error_e {};
     }
 }
-    constexpr auto
+    auto
 temperature_hp (auto const& massic_enthalpy, auto const& pressure)
 {
     return temperature_ph (pressure, massic_enthalpy);
@@ -9551,7 +9548,7 @@ temperature_hp (auto const& massic_enthalpy, auto const& pressure)
 // temperature of its backward equations, and in region 3, at the density
 // and temperature of its backward equations.
 #define ISTO_IAPWS_R7_GEN_PH(NAME, REGION_4)                                                                                  \
-    constexpr auto                                                                                                            \
+    auto                                                                                                                      \
 NAME##_ph (auto const& pressure, auto const& massic_enthalpy)                                                                 \
 {                                                                                                                             \
         auto const&                                                                                                           \
@@ -9568,7 +9565,7 @@ NAME##_ph (auto const& pressure, auto const& massic_enthalpy)                   
         default: throw internal_error_e {};                                                                                   \
     }                                                                                                                         \
 }                                                                                                                             \
-    constexpr auto                                                                                                            \
+    auto                                                                                                                      \
 NAME##_hp (auto const& massic_enthalpy, auto const& pressure)                                                                 \
 {                                                                                                                             \
     return NAME##_ph (pressure, massic_enthalpy);                                                                             \
@@ -9585,7 +9582,7 @@ ISTO_IAPWS_R7_GEN_PH(isothermal_stress_coefficient, UNDEFINED)
 ISTO_IAPWS_R7_GEN_PH(massic_gibbs_free_energy, MIXED)
 ISTO_IAPWS_R7_GEN_PH(massic_helmholtz_free_energy, MIXED)
 #undef ISTO_IAPWS_R7_GEN_PH
-    constexpr auto
+    auto
 massic_volume_ph (auto const& pressure, auto const& massic_enthalpy)
 {
         auto const&
@@ -9607,24 +9604,24 @@ massic_volume_ph (auto const& pressure, auto const& massic_enthalpy)
         default: throw internal_error_e {};
     }
 }
-    constexpr auto
+    auto
 massic_volume_hp (auto const& massic_enthalpy, auto const& pressure)
 {
     return massic_volume_ph (pressure, massic_enthalpy);
 }
-    constexpr auto
+    auto
 density_ph (auto const& pressure, auto const& massic_enthalpy)
 {
     return 1 / massic_volume_ph (pressure, massic_enthalpy);
 }
-    constexpr auto
+    auto
 density_hp (auto const& massic_enthalpy, auto const& pressure)
 {
     return density_ph (pressure, massic_enthalpy);
 }
 
 // P-S
-    constexpr auto
+    auto
 temperature_ps (auto const& pressure, auto const& massic_entropy)
 {
     switch (region_ps (pressure, massic_entropy))
@@ -9637,7 +9634,7 @@ temperature_ps (auto const& pressure, auto const& massic_entropy)
         default: throw internal_error_e {};
     }
 }
-    constexpr auto
+    auto
 temperature_sp (auto const& massic_entropy, auto const& pressure)
 {
     return temperature_ps (pressure, massic_entropy);
@@ -9646,7 +9643,7 @@ temperature_sp (auto const& massic_entropy, auto const& pressure)
 // temperature of its backward equations, and in region 3, at the density
 // and temperature of its backward equations.
 #define ISTO_IAPWS_R7_GEN_PS(NAME, REGION_4)                                                                                  \
-    constexpr auto                                                                                                            \
+    auto                                                                                                                      \
 NAME##_ps (auto const& pressure, auto const& massic_entropy)                                                                  \
 {                                                                                                                             \
         auto const&                                                                                                           \
@@ -9663,7 +9660,7 @@ NAME##_ps (auto const& pressure, auto const& massic_entropy)                    
         default: throw internal_error_e {};                                                                                   \
     }                                                                                                                         \
 }                                                                                                                             \
-    constexpr auto                                                                                                            \
+    auto                                                                                                                      \
 NAME##_sp (auto const& massic_entropy, auto const& pressure)                                                                  \
 {                                                                                                                             \
     return NAME##_ps (pressure, massic_entropy);                                                                              \
@@ -9680,7 +9677,7 @@ ISTO_IAPWS_R7_GEN_PS(isothermal_stress_coefficient, UNDEFINED)
 ISTO_IAPWS_R7_GEN_PS(massic_gibbs_free_energy, MIXED)
 ISTO_IAPWS_R7_GEN_PS(massic_helmholtz_free_energy, MIXED)
 #undef ISTO_IAPWS_R7_GEN_PS
-    constexpr auto
+    auto
 massic_volume_ps (auto const& pressure, auto const& massic_entropy)
 {
         auto const&
@@ -9702,17 +9699,17 @@ massic_volume_ps (auto const& pressure, auto const& massic_entropy)
         default: throw internal_error_e {};
     }
 }
-    constexpr auto
+    auto
 massic_volume_sp (auto const& massic_entropy, auto const& pressure)
 {
     return massic_volume_ps (pressure, massic_entropy);
 }
-    constexpr auto
+    auto
 density_ps (auto const& pressure, auto const& massic_entropy)
 {
     return 1 / massic_volume_ps (pressure, massic_entropy);
 }
-    constexpr auto
+    auto
 density_sp (auto const& massic_entropy, auto const& pressure)
 {
     return density_ps (pressure, massic_entropy);
