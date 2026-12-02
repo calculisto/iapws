@@ -3,15 +3,20 @@
 #include <complex>
 #include <utility>
 
-    namespace 
+// The equation of state of ice Ih of R10-06(2009), "Revised Release on the
+// Equation of State 2006 for H2O Ice Ih": the Gibbs energy g (T, p), Eq. (1),
+// valid for 0 K <= T <= 273.16 K and 0 <= p <= 210 MPa, and the properties
+// derived from it (Table 3).
+    namespace
 calculisto::thermodynamics::iapws::r10
 {
-    inline namespace 
+    inline namespace
 r10_06_2009
 {
     namespace
 detail
 {
+// Table 1.
     constexpr auto
 triple_point_pressure = 611.657;
     constexpr auto
@@ -19,17 +24,20 @@ normal_pressure = 101325.;
     constexpr auto
 triple_point_temperature = 273.16;
 
+// Table 2.
     constexpr auto
-g00 = -0.632020233335886e6  ;
-   constexpr auto
-g01 =  0.655022213658955    ;
-   constexpr auto
-g02 = -0.189369929326131e-7 ;
-   constexpr auto
+g00 = -0.632020233335886e6;
+    constexpr auto
+g01 =  0.655022213658955;
+    constexpr auto
+g02 = -0.189369929326131e-7;
+    constexpr auto
 g03 =  0.339746123271053e-14;
-   constexpr auto
+    constexpr auto
 g04 = -0.556464869058991e-21;
 
+// The residual entropy: its absolute value, and the value consistent with
+// IAPWS-95 (R6), which the functions use, as the check values of Table 6 do.
     constexpr auto
 s0_abs = 0.18913e3;
     constexpr auto
@@ -56,6 +64,8 @@ r21 = std::complex <T> { -0.557107698030123e-4, 0.464578634580806e-4 };
     constexpr auto
 r22 = std::complex <T> { 0.234801409215913e-10, -0.285651142904972e-10 };
 
+// The reduced normal pressure p0 / pt, and g0 (p) of Eq. (1) and its
+// derivatives in pressure (Table 4).
     constexpr auto
 pi0 = 101325. / 611.657;
 
@@ -90,11 +100,14 @@ g0_pp (auto const& pi) noexcept
         using std::pow;
     return
         + g02 * 2 * 1 / triple_point_pressure / triple_point_pressure
-        + g03 * 3 * 2 / triple_point_pressure / triple_point_pressure * pow (pi - pi0, 1)
-        + g04 * 4 * 3 / triple_point_pressure / triple_point_pressure * pow (pi - pi0, 2)
+        + g03 * 3 * 2 / triple_point_pressure / triple_point_pressure
+            * pow (pi - pi0, 1)
+        + g04 * 4 * 3 / triple_point_pressure / triple_point_pressure
+            * pow (pi - pi0, 2)
     ;
 }
 
+// r2 (p) of Eq. (1) and its derivatives in pressure (Table 4).
     template <class T>
     auto
 r2 (T const& pi) noexcept
@@ -168,6 +181,7 @@ d2_bracket_d_tau2 (std::complex <T> const& t, T const& tau) noexcept
     return T (1.) / (t - tau) + T (1.) / (t + tau) - T (2.) / t;
 }
 
+// The Gibbs energy, Eq. (1), and its derivatives (Table 4).
     auto
 g (auto const& pressure, auto const& temperature) noexcept
 {
@@ -260,6 +274,8 @@ g_pp (auto const& pressure, auto const& temperature) noexcept
 }
 } // namespace detail
 
+// The properties (Table 3), in (p, T) and in (T, p).
+
     auto
 massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
 {
@@ -281,12 +297,18 @@ density_tp (auto const& temperature, auto const& pressure) noexcept
     return density_pt (pressure, temperature);
 }
     auto
-massic_gibbs_free_energy_pt (auto const& pressure, auto const& temperature) noexcept
+massic_gibbs_free_energy_pt (
+      auto const& pressure
+    , auto const& temperature
+) noexcept
 {
     return detail::g (pressure, temperature);
 }
     auto
-massic_gibbs_free_energy_tp (auto const& temperature, auto const& pressure) noexcept
+massic_gibbs_free_energy_tp (
+      auto const& temperature
+    , auto const& pressure
+) noexcept
 {
     return massic_gibbs_free_energy_pt (pressure, temperature);
 }
@@ -301,19 +323,27 @@ massic_entropy_tp (auto const& temperature, auto const& pressure) noexcept
     return massic_entropy_pt (pressure, temperature);
 }
     auto
-massic_isobaric_heat_capacity_pt (auto const& pressure, auto const& temperature) noexcept
+massic_isobaric_heat_capacity_pt (
+      auto const& pressure
+    , auto const& temperature
+) noexcept
 {
     return -detail::g_tt (pressure, temperature) * temperature;
 }
     auto
-massic_isobaric_heat_capacity_tp (auto const& temperature, auto const& pressure) noexcept
+massic_isobaric_heat_capacity_tp (
+      auto const& temperature
+    , auto const& pressure
+) noexcept
 {
     return massic_isobaric_heat_capacity_pt (pressure, temperature);
 }
     auto
 massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
 {
-    return detail::g (pressure, temperature) - temperature * detail::g_t (pressure, temperature);
+    return detail::g (pressure, temperature)
+        - temperature * detail::g_t (pressure, temperature)
+    ;
 }
     auto
 massic_enthalpy_tp (auto const& temperature, auto const& pressure) noexcept
@@ -321,44 +351,66 @@ massic_enthalpy_tp (auto const& temperature, auto const& pressure) noexcept
     return massic_enthalpy_pt (pressure, temperature);
 }
     auto
-massic_internal_energy_pt (auto const& pressure, auto const& temperature) noexcept
+massic_internal_energy_pt (
+      auto const& pressure
+    , auto const& temperature
+) noexcept
 {
-    return detail::g (pressure, temperature) 
+    return detail::g (pressure, temperature)
         - temperature * detail::g_t (pressure, temperature)
         - pressure * detail::g_p (pressure, temperature)
     ;
 }
     auto
-massic_internal_energy_tp (auto const& temperature, auto const& pressure) noexcept
+massic_internal_energy_tp (
+      auto const& temperature
+    , auto const& pressure
+) noexcept
 {
     return massic_internal_energy_pt (pressure, temperature);
 }
     auto
-massic_helmholtz_free_energy_pt (auto const& pressure, auto const& temperature) noexcept
+massic_helmholtz_free_energy_pt (
+      auto const& pressure
+    , auto const& temperature
+) noexcept
 {
-    return detail::g (pressure, temperature) 
+    return detail::g (pressure, temperature)
         - pressure * detail::g_p (pressure, temperature)
     ;
 }
     auto
-massic_helmholtz_free_energy_tp (auto const& temperature, auto const& pressure) noexcept
+massic_helmholtz_free_energy_tp (
+      auto const& temperature
+    , auto const& pressure
+) noexcept
 {
     return massic_helmholtz_free_energy_pt (pressure, temperature);
 }
     auto
-isobaric_cubic_expansion_coefficient_pt (auto const& pressure, auto const& temperature) noexcept
+isobaric_cubic_expansion_coefficient_pt (
+      auto const& pressure
+    , auto const& temperature
+) noexcept
 {
-    return detail::g_tp (pressure, temperature) / detail::g_p (pressure, temperature);
+    return detail::g_tp (pressure, temperature)
+        / detail::g_p (pressure, temperature)
+    ;
 }
     auto
-isobaric_cubic_expansion_coefficient_tp (auto const& temperature, auto const& pressure) noexcept
+isobaric_cubic_expansion_coefficient_tp (
+      auto const& temperature
+    , auto const& pressure
+) noexcept
 {
     return isobaric_cubic_expansion_coefficient_pt (pressure, temperature);
 }
     auto
 pressure_coefficient_pt (auto const& pressure, auto const& temperature) noexcept
 {
-    return -detail::g_tp (pressure, temperature) / detail::g_pp (pressure, temperature);
+    return -detail::g_tp (pressure, temperature)
+        / detail::g_pp (pressure, temperature)
+    ;
 }
     auto
 pressure_coefficient_tp (auto const& temperature, auto const& pressure) noexcept
@@ -366,23 +418,44 @@ pressure_coefficient_tp (auto const& temperature, auto const& pressure) noexcept
     return pressure_coefficient_pt (pressure, temperature);
 }
     auto
-isothermal_compressibility_pt (auto const& pressure, auto const& temperature) noexcept
+isothermal_compressibility_pt (
+      auto const& pressure
+    , auto const& temperature
+) noexcept
 {
-    return -detail::g_pp (pressure, temperature) / detail::g_p (pressure, temperature);
+    return -detail::g_pp (pressure, temperature)
+        / detail::g_p (pressure, temperature)
+    ;
 }
     auto
-isothermal_compressibility_tp (auto const& temperature, auto const& pressure) noexcept
+isothermal_compressibility_tp (
+      auto const& temperature
+    , auto const& pressure
+) noexcept
 {
     return isothermal_compressibility_pt (pressure, temperature);
 }
     auto
-isentropic_compressibility_pt (auto const& pressure, auto const& temperature) noexcept
+isentropic_compressibility_pt (
+      auto const& pressure
+    , auto const& temperature
+) noexcept
 {
         using std::pow;
-    return (pow (detail::g_tp (pressure, temperature), 2) - detail::g_tt (pressure, temperature) * detail::g_pp (pressure, temperature)) / (detail::g_p (pressure, temperature) * detail::g_tt (pressure, temperature));
+    return (
+          pow (detail::g_tp (pressure, temperature), 2)
+        - detail::g_tt (pressure, temperature)
+        * detail::g_pp (pressure, temperature)
+    ) / (
+          detail::g_p (pressure, temperature)
+        * detail::g_tt (pressure, temperature)
+    );
 }
     auto
-isentropic_compressibility_tp (auto const& temperature, auto const& pressure) noexcept
+isentropic_compressibility_tp (
+      auto const& temperature
+    , auto const& pressure
+) noexcept
 {
     return isentropic_compressibility_pt (pressure, temperature);
 }
