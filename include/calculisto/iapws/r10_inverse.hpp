@@ -269,12 +269,13 @@ NAME##_td (                                                                     
     return NAME##_dt (density, temperature);                                     \
 }                                                                                \
 
+ISTO_IAPWS_R10_INVERSE_GEN(massic_gibbs_free_energy)
 ISTO_IAPWS_R10_INVERSE_GEN(massic_entropy)
 ISTO_IAPWS_R10_INVERSE_GEN(massic_isobaric_heat_capacity)
 ISTO_IAPWS_R10_INVERSE_GEN(massic_enthalpy)
 ISTO_IAPWS_R10_INVERSE_GEN(massic_internal_energy)
-ISTO_IAPWS_R10_INVERSE_GEN(massic_helmholtz_energy)
-ISTO_IAPWS_R10_INVERSE_GEN(cubic_expansion_coefficient)
+ISTO_IAPWS_R10_INVERSE_GEN(massic_helmholtz_free_energy)
+ISTO_IAPWS_R10_INVERSE_GEN(isobaric_cubic_expansion_coefficient)
 ISTO_IAPWS_R10_INVERSE_GEN(pressure_coefficient)
 ISTO_IAPWS_R10_INVERSE_GEN(isothermal_compressibility)
 ISTO_IAPWS_R10_INVERSE_GEN(isentropic_compressibility)

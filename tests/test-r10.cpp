@@ -12,7 +12,8 @@ TEST_CASE("r10.hpp")
         // energy, its derivatives and the properties at (p, T), within half
         // a unit of their last digit (measured: 0.996 half unit at worst,
         // for the isentropic compressibility at 101325 Pa). The massic
-        // volume is the derivative of the Gibbs energy in pressure.
+        // Gibbs free energy is g, and the massic volume its derivative in
+        // pressure.
             struct
         row_t
         {
@@ -26,12 +27,12 @@ TEST_CASE("r10.hpp")
             , d2_gibbs_energy_d_temperature_d_pressure
             , d2_gibbs_energy_d_temperature2
             , enthalpy
-            , helmholtz_energy
+            , helmholtz_free_energy
             , internal_energy
             , entropy
             , isobaric_heat_capacity
             , density
-            , cubic_expansion_coefficient
+            , isobaric_cubic_expansion_coefficient
             , pressure_coefficient
             , isothermal_compressibility
             , isentropic_compressibility;
@@ -124,6 +125,10 @@ TEST_CASE("r10.hpp")
                 == within_half_unit (row.d2_gibbs_energy_d_temperature2)
             );
             CHECK (
+                   massic_gibbs_free_energy_pt (p, t)
+                == within_half_unit (row.gibbs_energy)
+            );
+            CHECK (
                    massic_volume_pt (p, t)
                 == within_half_unit (row.d_gibbs_energy_d_pressure)
             );
@@ -132,8 +137,8 @@ TEST_CASE("r10.hpp")
                 == within_half_unit (row.enthalpy)
             );
             CHECK (
-                   massic_helmholtz_energy_pt (p, t)
-                == within_half_unit (row.helmholtz_energy)
+                   massic_helmholtz_free_energy_pt (p, t)
+                == within_half_unit (row.helmholtz_free_energy)
             );
             CHECK (
                    massic_internal_energy_pt (p, t)
@@ -149,8 +154,10 @@ TEST_CASE("r10.hpp")
             );
             CHECK (density_pt (p, t) == within_half_unit (row.density));
             CHECK (
-                   cubic_expansion_coefficient_pt (p, t)
-                == within_half_unit (row.cubic_expansion_coefficient)
+                   isobaric_cubic_expansion_coefficient_pt (p, t)
+                == within_half_unit (
+                    row.isobaric_cubic_expansion_coefficient
+                   )
             );
             CHECK (
                    pressure_coefficient_pt (p, t)
@@ -185,12 +192,13 @@ TEST_CASE("r10.hpp")
             );
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_volume)
             CALCULISTO_IAPWS_TEST_FUNCTION(density)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_gibbs_free_energy)
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_entropy)
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_enthalpy)
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_internal_energy)
-            CALCULISTO_IAPWS_TEST_FUNCTION(massic_helmholtz_energy)
-            CALCULISTO_IAPWS_TEST_FUNCTION(cubic_expansion_coefficient)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_helmholtz_free_energy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(isobaric_cubic_expansion_coefficient)
             CALCULISTO_IAPWS_TEST_FUNCTION(pressure_coefficient)
             CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_compressibility)
             CALCULISTO_IAPWS_TEST_FUNCTION(isentropic_compressibility)
