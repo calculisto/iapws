@@ -1,5 +1,6 @@
 #pragma once
 #include <doctest/doctest.h>
+#include <cmath>
 
 // A comparison within a relative tolerance, and optionally an absolute one:
 // |value - expected| < absolute + epsilon max (|value|, |expected|).
@@ -13,4 +14,23 @@ relative_approx (double expected, double epsilon, double absolute = 0)
     return doctest::Approx { expected }
         .epsilon (epsilon)
         .scale (absolute / epsilon);
+}
+
+// A value printed in a table, and half a unit of its last digit.
+    struct
+printed_t
+{
+        double
+    value;
+        double
+    half_unit;
+};
+// Within the rounding of a printed value.
+    inline doctest::Approx
+within_half_unit (printed_t const& printed)
+{
+    return relative_approx (
+          printed.value
+        , printed.half_unit / std::abs (printed.value)
+    );
 }
