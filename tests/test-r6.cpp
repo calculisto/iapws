@@ -25,39 +25,39 @@ SUBCASE("base functions")
     // 1995, which the release of 2018 improved: their phi^o differs by less
     // than 1e-9 (at 500 K, 0.204 797 734 x 10 in 2002, 0.204 797 733 x 10 in
     // 2018).
-    CHECK(phi_0    (838.025 / 322., 647.096 / 500.) == table (0.204797733e1));
-    CHECK(phi_r    (838.025 / 322., 647.096 / 500.) == table (-0.342693206e1));
-    CHECK(phi_0_d  (838.025 / 322., 647.096 / 500.) == table (0.384236747));
-    CHECK(phi_r_d  (838.025 / 322., 647.096 / 500.) == table (-0.364366650));
-    CHECK(phi_0_dd (838.025 / 322., 647.096 / 500.) == table (-0.147637878));
-    CHECK(phi_r_dd (838.025 / 322., 647.096 / 500.) == table (0.856063701));
-    CHECK(phi_0_t  (838.025 / 322., 647.096 / 500.) == table (0.904611106e1));
-    CHECK(phi_r_t  (838.025 / 322., 647.096 / 500.) == table (-0.581403435e1));
-    CHECK(phi_0_tt (838.025 / 322., 647.096 / 500.) == table (-0.193249185e1));
-    CHECK(phi_r_tt (838.025 / 322., 647.096 / 500.) == table (-0.223440737e1));
-    CHECK(phi_r_dt (838.025 / 322., 647.096 / 500.) == table (-0.112176915e1));
-    CHECK(phi_0    (358.000 / 322., 647.096 / 647.) == table (-0.156319605e1));
-    CHECK(phi_r    (358.000 / 322., 647.096 / 647.) == table (-0.121202657e1));
-    CHECK(phi_0_d  (358.000 / 322., 647.096 / 647.) == table (0.899441341));
-    CHECK(phi_r_d  (358.000 / 322., 647.096 / 647.) == table (-0.714012024));
-    CHECK(phi_0_dd (358.000 / 322., 647.096 / 647.) == table (-0.808994726));
-    CHECK(phi_r_dd (358.000 / 322., 647.096 / 647.) == table (0.475730696));
-    CHECK(phi_0_t  (358.000 / 322., 647.096 / 647.) == table (0.980343918e1));
-    CHECK(phi_r_t  (358.000 / 322., 647.096 / 647.) == table (-0.321722501e1));
-    CHECK(phi_0_tt (358.000 / 322., 647.096 / 647.) == table (-0.343316334e1));
-    CHECK(phi_r_tt (358.000 / 322., 647.096 / 647.) == table (-0.996029507e1));
-    CHECK(phi_r_dt (358.000 / 322., 647.096 / 647.) == table (-0.133214720e1));
+    CHECK (phi_0    (838.025 / 322., 647.096 / 500.) == table (0.204797733e1));
+    CHECK (phi_r    (838.025 / 322., 647.096 / 500.) == table (-0.342693206e1));
+    CHECK (phi_0_d  (838.025 / 322., 647.096 / 500.) == table (0.384236747));
+    CHECK (phi_r_d  (838.025 / 322., 647.096 / 500.) == table (-0.364366650));
+    CHECK (phi_0_dd (838.025 / 322., 647.096 / 500.) == table (-0.147637878));
+    CHECK (phi_r_dd (838.025 / 322., 647.096 / 500.) == table (0.856063701));
+    CHECK (phi_0_t  (838.025 / 322., 647.096 / 500.) == table (0.904611106e1));
+    CHECK (phi_r_t  (838.025 / 322., 647.096 / 500.) == table (-0.581403435e1));
+    CHECK (phi_0_tt (838.025 / 322., 647.096 / 500.) == table (-0.193249185e1));
+    CHECK (phi_r_tt (838.025 / 322., 647.096 / 500.) == table (-0.223440737e1));
+    CHECK (phi_r_dt (838.025 / 322., 647.096 / 500.) == table (-0.112176915e1));
+    CHECK (phi_0    (358.000 / 322., 647.096 / 647.) == table (-0.156319605e1));
+    CHECK (phi_r    (358.000 / 322., 647.096 / 647.) == table (-0.121202657e1));
+    CHECK (phi_0_d  (358.000 / 322., 647.096 / 647.) == table (0.899441341));
+    CHECK (phi_r_d  (358.000 / 322., 647.096 / 647.) == table (-0.714012024));
+    CHECK (phi_0_dd (358.000 / 322., 647.096 / 647.) == table (-0.808994726));
+    CHECK (phi_r_dd (358.000 / 322., 647.096 / 647.) == table (0.475730696));
+    CHECK (phi_0_t  (358.000 / 322., 647.096 / 647.) == table (0.980343918e1));
+    CHECK (phi_r_t  (358.000 / 322., 647.096 / 647.) == table (-0.321722501e1));
+    CHECK (phi_0_tt (358.000 / 322., 647.096 / 647.) == table (-0.343316334e1));
+    CHECK (phi_r_tt (358.000 / 322., 647.096 / 647.) == table (-0.996029507e1));
+    CHECK (phi_r_dt (358.000 / 322., 647.096 / 647.) == table (-0.133214720e1));
 
     // The Helmholtz free energy, from the values of Table 6 (within 7.3e-9
     // relative, their rounding).
-    CHECK(
+    CHECK (
            massic_helmholtz_free_energy_dt (838.025, 500.)
         == relative_approx (
                  massic_gas_constant * 500. * (0.204797733e1 - 0.342693206e1)
                , 1e-8
            )
     );
-    CHECK(
+    CHECK (
            massic_helmholtz_free_energy_dt (358., 647.)
         == relative_approx (
                  massic_gas_constant * 647. * (-0.156319605e1 - 0.121202657e1)
@@ -73,7 +73,7 @@ SUBCASE("derivatives, including the third-orders")
         delta = e.D / critical_density;
             const auto
         tau = critical_temperature / e.T;
-        INFO("D= ", e.D, ", T= ", e.T, ", delta= ", delta, ", tau= ", tau);
+        INFO ("D= ", e.D, ", T= ", e.T, ", delta= ", delta, ", tau= ", tau);
 
             using namespace r6::detail;
         // Against central differences of order 2: within 1e-5 relative
@@ -81,7 +81,7 @@ SUBCASE("derivatives, including the third-orders")
         // critical point, the critical terms (Psi, Delta_b, phi_4) underflow
         // to 0, as do their differences: the floor of an absolute tolerance
         // of the smallest double lets those zeros pass.
-            const auto
+            auto const
         close = [] (double const& expected)
         {
             return relative_approx (
@@ -90,97 +90,345 @@ SUBCASE("derivatives, including the third-orders")
                 , std::numeric_limits <double>::min ()
             );
         };
-        CHECK(phi_1_r_d   (delta, tau) == close (central_finite_difference <0> (phi_1_r    <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_1_r_dd  (delta, tau) == close (central_finite_difference <0> (phi_1_r_d  <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_1_r_ddd (delta, tau) == close (central_finite_difference <0> (phi_1_r_dd <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_1_r_t   (delta, tau) == close (central_finite_difference <1> (phi_1_r    <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_1_r_tt  (delta, tau) == close (central_finite_difference <1> (phi_1_r_t  <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_1_r_ttt (delta, tau) == close (central_finite_difference <1> (phi_1_r_tt <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_1_r_dt  (delta, tau) == close (central_finite_difference <1> (phi_1_r_d  <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_1_r_ddt (delta, tau) == close (central_finite_difference <1> (phi_1_r_dd <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_1_r_dtt (delta, tau) == close (central_finite_difference <0> (phi_1_r_tt <double, double>, 1e-6, delta, tau)));
+        // Central differences in delta and in tau, with a given step.
+            auto const
+        d_delta = [&] (auto const& f, double step)
+        {
+            return central_finite_difference <0> (f, step, delta, tau);
+        };
+            auto const
+        d_tau = [&] (auto const& f, double step)
+        {
+            return central_finite_difference <1> (f, step, delta, tau);
+        };
+        CHECK (
+               phi_1_r_d (delta, tau)
+            == close (d_delta (phi_1_r <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_1_r_dd (delta, tau)
+            == close (d_delta (phi_1_r_d <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_1_r_ddd (delta, tau)
+            == close (d_delta (phi_1_r_dd <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_1_r_t (delta, tau)
+            == close (d_tau (phi_1_r <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_1_r_tt (delta, tau)
+            == close (d_tau (phi_1_r_t <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_1_r_ttt (delta, tau)
+            == close (d_tau (phi_1_r_tt <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_1_r_dt (delta, tau)
+            == close (d_tau (phi_1_r_d <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_1_r_ddt (delta, tau)
+            == close (d_tau (phi_1_r_dd <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_1_r_dtt (delta, tau)
+            == close (d_delta (phi_1_r_tt <double, double>, 1e-6))
+        );
 
-        CHECK(phi_2_r_d   (delta, tau) == close (central_finite_difference <0> (phi_2_r    <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_2_r_dd  (delta, tau) == close (central_finite_difference <0> (phi_2_r_d  <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_2_r_ddd (delta, tau) == close (central_finite_difference <0> (phi_2_r_dd <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_2_r_t   (delta, tau) == close (central_finite_difference <1> (phi_2_r    <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_2_r_tt  (delta, tau) == close (central_finite_difference <1> (phi_2_r_t  <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_2_r_ttt (delta, tau) == close (central_finite_difference <1> (phi_2_r_tt <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_2_r_dt  (delta, tau) == close (central_finite_difference <1> (phi_2_r_d  <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_2_r_ddt (delta, tau) == close (central_finite_difference <1> (phi_2_r_dd <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_2_r_dtt (delta, tau) == close (central_finite_difference <0> (phi_2_r_tt <double, double>, 1e-6, delta, tau)));
+        CHECK (
+               phi_2_r_d (delta, tau)
+            == close (d_delta (phi_2_r <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_2_r_dd (delta, tau)
+            == close (d_delta (phi_2_r_d <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_2_r_ddd (delta, tau)
+            == close (d_delta (phi_2_r_dd <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_2_r_t (delta, tau)
+            == close (d_tau (phi_2_r <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_2_r_tt (delta, tau)
+            == close (d_tau (phi_2_r_t <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_2_r_ttt (delta, tau)
+            == close (d_tau (phi_2_r_tt <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_2_r_dt (delta, tau)
+            == close (d_tau (phi_2_r_d <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_2_r_ddt (delta, tau)
+            == close (d_tau (phi_2_r_dd <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_2_r_dtt (delta, tau)
+            == close (d_delta (phi_2_r_tt <double, double>, 1e-6))
+        );
 
-        CHECK(phi_3_r_d   (delta, tau) == close (central_finite_difference <0> (phi_3_r    <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_3_r_dd  (delta, tau) == close (central_finite_difference <0> (phi_3_r_d  <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_3_r_ddd (delta, tau) == close (central_finite_difference <0> (phi_3_r_dd <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_3_r_t   (delta, tau) == close (central_finite_difference <1> (phi_3_r    <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_3_r_tt  (delta, tau) == close (central_finite_difference <1> (phi_3_r_t  <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_3_r_ttt (delta, tau) == close (central_finite_difference <1> (phi_3_r_tt <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_3_r_dt  (delta, tau) == close (central_finite_difference <1> (phi_3_r_d  <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_3_r_ddt (delta, tau) == close (central_finite_difference <1> (phi_3_r_dd <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_3_r_dtt (delta, tau) == close (central_finite_difference <0> (phi_3_r_tt <double, double>, 1e-6, delta, tau)));
+        CHECK (
+               phi_3_r_d (delta, tau)
+            == close (d_delta (phi_3_r <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_3_r_dd (delta, tau)
+            == close (d_delta (phi_3_r_d <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_3_r_ddd (delta, tau)
+            == close (d_delta (phi_3_r_dd <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_3_r_t (delta, tau)
+            == close (d_tau (phi_3_r <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_3_r_tt (delta, tau)
+            == close (d_tau (phi_3_r_t <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_3_r_ttt (delta, tau)
+            == close (d_tau (phi_3_r_tt <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_3_r_dt (delta, tau)
+            == close (d_tau (phi_3_r_d <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_3_r_ddt (delta, tau)
+            == close (d_tau (phi_3_r_dd <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_3_r_dtt (delta, tau)
+            == close (d_delta (phi_3_r_tt <double, double>, 1e-6))
+        );
 
-        CHECK(sum(Delta_d   (delta, tau)) == close (sum(central_finite_difference <0> (Delta    <double, double>, 1e-6, delta, tau))));
-        CHECK(sum(Delta_dd  (delta, tau)) == close (sum(central_finite_difference <0> (Delta_d  <double, double>, 1e-6, delta, tau))));
-        CHECK(sum(Delta_ddd (delta, tau)) == close (sum(central_finite_difference <0> (Delta_dd <double, double>, 1e-6, delta, tau))));
-        CHECK(sum(Delta_t   (delta, tau)) == close (sum(central_finite_difference <1> (Delta    <double, double>, 1e-6, delta, tau))));
-        CHECK(sum(Delta_tt  (delta, tau)) == close (sum(central_finite_difference <1> (Delta_t  <double, double>, 1e-6, delta, tau))));
+        CHECK (
+               sum (Delta_d (delta, tau))
+            == close (sum (d_delta (Delta <double, double>, 1e-6)))
+        );
+        CHECK (
+               sum (Delta_dd (delta, tau))
+            == close (sum (d_delta (Delta_d <double, double>, 1e-6)))
+        );
+        CHECK (
+               sum (Delta_ddd (delta, tau))
+            == close (sum (d_delta (Delta_dd <double, double>, 1e-6)))
+        );
+        CHECK (
+               sum (Delta_t (delta, tau))
+            == close (sum (d_tau (Delta <double, double>, 1e-6)))
+        );
+        CHECK (
+               sum (Delta_tt (delta, tau))
+            == close (sum (d_tau (Delta_t <double, double>, 1e-6)))
+        );
         // Identically zero.
-        CHECK(sum(Delta_ttt (delta, tau)) == 0.);
-        CHECK(sum(Delta_dt  (delta, tau)) == close (sum(central_finite_difference <1> (Delta_d  <double, double>, 1e-6, delta, tau))));
-        CHECK(sum(Delta_ddt (delta, tau)) == close (sum(central_finite_difference <1> (Delta_dd <double, double>, 1e-6, delta, tau))));
+        CHECK (sum (Delta_ttt (delta, tau)) == 0.);
+        CHECK (
+               sum (Delta_dt (delta, tau))
+            == close (sum (d_tau (Delta_d <double, double>, 1e-6)))
+        );
+        CHECK (
+               sum (Delta_ddt (delta, tau))
+            == close (sum (d_tau (Delta_dd <double, double>, 1e-6)))
+        );
         // Identically zero.
-        CHECK(sum(Delta_dtt (delta, tau)) == 0.);
+        CHECK (sum (Delta_dtt (delta, tau)) == 0.);
 
-        CHECK(sum(Psi_d   (delta, tau)) == close (sum(central_finite_difference <0> (Psi    <double, double>, 1e-6, delta, tau))));
-        CHECK(sum(Psi_dd  (delta, tau)) == close (sum(central_finite_difference <0> (Psi_d  <double, double>, 1e-6, delta, tau))));
-        CHECK(sum(Psi_ddd (delta, tau)) == close (sum(central_finite_difference <0> (Psi_dd <double, double>, 1e-6, delta, tau))));
-        CHECK(sum(Psi_t   (delta, tau)) == close (sum(central_finite_difference <1> (Psi    <double, double>, 1e-6, delta, tau))));
-        CHECK(sum(Psi_tt  (delta, tau)) == close (sum(central_finite_difference <1> (Psi_t  <double, double>, 1e-6, delta, tau))));
-        CHECK(sum(Psi_ttt (delta, tau)) == close (sum(central_finite_difference <1> (Psi_tt <double, double>, 1e-6, delta, tau))));
-        CHECK(sum(Psi_dt  (delta, tau)) == close (sum(central_finite_difference <1> (Psi_d  <double, double>, 1e-6, delta, tau))));
-        CHECK(sum(Psi_ddt (delta, tau)) == close (sum(central_finite_difference <1> (Psi_dd <double, double>, 1e-6, delta, tau))));
-        CHECK(sum(Psi_dtt (delta, tau)) == close (sum(central_finite_difference <1> (Psi_dt <double, double>, 1e-6, delta, tau))));
+        CHECK (
+               sum (Psi_d (delta, tau))
+            == close (sum (d_delta (Psi <double, double>, 1e-6)))
+        );
+        CHECK (
+               sum (Psi_dd (delta, tau))
+            == close (sum (d_delta (Psi_d <double, double>, 1e-6)))
+        );
+        CHECK (
+               sum (Psi_ddd (delta, tau))
+            == close (sum (d_delta (Psi_dd <double, double>, 1e-6)))
+        );
+        CHECK (
+               sum (Psi_t (delta, tau))
+            == close (sum (d_tau (Psi <double, double>, 1e-6)))
+        );
+        CHECK (
+               sum (Psi_tt (delta, tau))
+            == close (sum (d_tau (Psi_t <double, double>, 1e-6)))
+        );
+        CHECK (
+               sum (Psi_ttt (delta, tau))
+            == close (sum (d_tau (Psi_tt <double, double>, 1e-6)))
+        );
+        CHECK (
+               sum (Psi_dt (delta, tau))
+            == close (sum (d_tau (Psi_d <double, double>, 1e-6)))
+        );
+        CHECK (
+               sum (Psi_ddt (delta, tau))
+            == close (sum (d_tau (Psi_dd <double, double>, 1e-6)))
+        );
+        CHECK (
+               sum (Psi_dtt (delta, tau))
+            == close (sum (d_tau (Psi_dt <double, double>, 1e-6)))
+        );
 
-        CHECK(sum(Delta_b_d   (delta, tau)) == close (sum(central_finite_difference <0> (Delta_b    <double, double>, 1e-7, delta, tau))));
-        CHECK(sum(Delta_b_dd  (delta, tau)) == close (sum(central_finite_difference <0> (Delta_b_d  <double, double>, 1e-7, delta, tau))));
-        CHECK(sum(Delta_b_ddd (delta, tau)) == close (sum(central_finite_difference <0> (Delta_b_dd <double, double>, 1e-7, delta, tau))));
-        CHECK(sum(Delta_b_t   (delta, tau)) == close (sum(central_finite_difference <1> (Delta_b    <double, double>, 1e-7, delta, tau))));
-        CHECK(sum(Delta_b_tt  (delta, tau)) == close (sum(central_finite_difference <1> (Delta_b_t  <double, double>, 1e-7, delta, tau))));
-        CHECK(sum(Delta_b_ttt (delta, tau)) == close (sum(central_finite_difference <1> (Delta_b_tt <double, double>, 1e-7, delta, tau))));
-        CHECK(sum(Delta_b_dt  (delta, tau)) == close (sum(central_finite_difference <1> (Delta_b_d  <double, double>, 1e-7, delta, tau))));
-        CHECK(sum(Delta_b_ddt (delta, tau)) == close (sum(central_finite_difference <1> (Delta_b_dd <double, double>, 1e-7, delta, tau))));
-        CHECK(sum(Delta_b_dtt (delta, tau)) == close (sum(central_finite_difference <1> (Delta_b_dt <double, double>, 1e-7, delta, tau))));
+        CHECK (
+               sum (Delta_b_d (delta, tau))
+            == close (sum (d_delta (Delta_b <double, double>, 1e-7)))
+        );
+        CHECK (
+               sum (Delta_b_dd (delta, tau))
+            == close (sum (d_delta (Delta_b_d <double, double>, 1e-7)))
+        );
+        CHECK (
+               sum (Delta_b_ddd (delta, tau))
+            == close (sum (d_delta (Delta_b_dd <double, double>, 1e-7)))
+        );
+        CHECK (
+               sum (Delta_b_t (delta, tau))
+            == close (sum (d_tau (Delta_b <double, double>, 1e-7)))
+        );
+        CHECK (
+               sum (Delta_b_tt (delta, tau))
+            == close (sum (d_tau (Delta_b_t <double, double>, 1e-7)))
+        );
+        CHECK (
+               sum (Delta_b_ttt (delta, tau))
+            == close (sum (d_tau (Delta_b_tt <double, double>, 1e-7)))
+        );
+        CHECK (
+               sum (Delta_b_dt (delta, tau))
+            == close (sum (d_tau (Delta_b_d <double, double>, 1e-7)))
+        );
+        CHECK (
+               sum (Delta_b_ddt (delta, tau))
+            == close (sum (d_tau (Delta_b_dd <double, double>, 1e-7)))
+        );
+        CHECK (
+               sum (Delta_b_dtt (delta, tau))
+            == close (sum (d_tau (Delta_b_dt <double, double>, 1e-7)))
+        );
 
-        CHECK(sum(Delta_b_Psi_d   (delta, tau)) == close (sum(central_finite_difference <0> (Delta_b_Psi    <double, double>, 1e-7, delta, tau))));
-        CHECK(sum(Delta_b_Psi_dd  (delta, tau)) == close (sum(central_finite_difference <0> (Delta_b_Psi_d  <double, double>, 1e-7, delta, tau))));
-        CHECK(sum(Delta_b_Psi_ddd (delta, tau)) == close (sum(central_finite_difference <0> (Delta_b_Psi_dd <double, double>, 1e-7, delta, tau))));
-        CHECK(sum(Delta_b_Psi_t   (delta, tau)) == close (sum(central_finite_difference <1> (Delta_b_Psi    <double, double>, 1e-7, delta, tau))));
-        CHECK(sum(Delta_b_Psi_tt  (delta, tau)) == close (sum(central_finite_difference <1> (Delta_b_Psi_t  <double, double>, 1e-7, delta, tau))));
-        CHECK(sum(Delta_b_Psi_ttt (delta, tau)) == close (sum(central_finite_difference <1> (Delta_b_Psi_tt <double, double>, 1e-7, delta, tau))));
-        CHECK(sum(Delta_b_Psi_dt  (delta, tau)) == close (sum(central_finite_difference <1> (Delta_b_Psi_d  <double, double>, 1e-7, delta, tau))));
-        CHECK(sum(Delta_b_Psi_ddt (delta, tau)) == close (sum(central_finite_difference <1> (Delta_b_Psi_dd <double, double>, 1e-7, delta, tau))));
-        CHECK(sum(Delta_b_Psi_dtt (delta, tau)) == close (sum(central_finite_difference <1> (Delta_b_Psi_dt <double, double>, 1e-7, delta, tau))));
+        CHECK (
+               sum (Delta_b_Psi_d (delta, tau))
+            == close (sum (d_delta (Delta_b_Psi <double, double>, 1e-7)))
+        );
+        CHECK (
+               sum (Delta_b_Psi_dd (delta, tau))
+            == close (sum (d_delta (Delta_b_Psi_d <double, double>, 1e-7)))
+        );
+        CHECK (
+               sum (Delta_b_Psi_ddd (delta, tau))
+            == close (sum (d_delta (Delta_b_Psi_dd <double, double>, 1e-7)))
+        );
+        CHECK (
+               sum (Delta_b_Psi_t (delta, tau))
+            == close (sum (d_tau (Delta_b_Psi <double, double>, 1e-7)))
+        );
+        CHECK (
+               sum (Delta_b_Psi_tt (delta, tau))
+            == close (sum (d_tau (Delta_b_Psi_t <double, double>, 1e-7)))
+        );
+        CHECK (
+               sum (Delta_b_Psi_ttt (delta, tau))
+            == close (sum (d_tau (Delta_b_Psi_tt <double, double>, 1e-7)))
+        );
+        CHECK (
+               sum (Delta_b_Psi_dt (delta, tau))
+            == close (sum (d_tau (Delta_b_Psi_d <double, double>, 1e-7)))
+        );
+        CHECK (
+               sum (Delta_b_Psi_ddt (delta, tau))
+            == close (sum (d_tau (Delta_b_Psi_dd <double, double>, 1e-7)))
+        );
+        CHECK (
+               sum (Delta_b_Psi_dtt (delta, tau))
+            == close (sum (d_tau (Delta_b_Psi_dt <double, double>, 1e-7)))
+        );
 
-        CHECK(phi_4_r_d   (delta, tau) == close (central_finite_difference <0> (phi_4_r    <double, double>, 1e-7, delta, tau)));
-        CHECK(phi_4_r_dd  (delta, tau) == close (central_finite_difference <0> (phi_4_r_d  <double, double>, 1e-7, delta, tau)));
-        CHECK(phi_4_r_ddd (delta, tau) == close (central_finite_difference <0> (phi_4_r_dd <double, double>, 1e-7, delta, tau)));
-        CHECK(phi_4_r_t   (delta, tau) == close (central_finite_difference <1> (phi_4_r    <double, double>, 1e-7, delta, tau)));
-        CHECK(phi_4_r_tt  (delta, tau) == close (central_finite_difference <1> (phi_4_r_t  <double, double>, 1e-7, delta, tau)));
-        CHECK(phi_4_r_ttt (delta, tau) == close (central_finite_difference <1> (phi_4_r_tt <double, double>, 1e-7, delta, tau)));
-        CHECK(phi_4_r_dt  (delta, tau) == close (central_finite_difference <1> (phi_4_r_d  <double, double>, 1e-7, delta, tau)));
-        CHECK(phi_4_r_ddt (delta, tau) == close (central_finite_difference <1> (phi_4_r_dd <double, double>, 1e-7, delta, tau)));
-        CHECK(phi_4_r_dtt (delta, tau) == close (central_finite_difference <0> (phi_4_r_tt <double, double>, 1e-7, delta, tau)));
+        CHECK (
+               phi_4_r_d (delta, tau)
+            == close (d_delta (phi_4_r <double, double>, 1e-7))
+        );
+        CHECK (
+               phi_4_r_dd (delta, tau)
+            == close (d_delta (phi_4_r_d <double, double>, 1e-7))
+        );
+        CHECK (
+               phi_4_r_ddd (delta, tau)
+            == close (d_delta (phi_4_r_dd <double, double>, 1e-7))
+        );
+        CHECK (
+               phi_4_r_t (delta, tau)
+            == close (d_tau (phi_4_r <double, double>, 1e-7))
+        );
+        CHECK (
+               phi_4_r_tt (delta, tau)
+            == close (d_tau (phi_4_r_t <double, double>, 1e-7))
+        );
+        CHECK (
+               phi_4_r_ttt (delta, tau)
+            == close (d_tau (phi_4_r_tt <double, double>, 1e-7))
+        );
+        CHECK (
+               phi_4_r_dt (delta, tau)
+            == close (d_tau (phi_4_r_d <double, double>, 1e-7))
+        );
+        CHECK (
+               phi_4_r_ddt (delta, tau)
+            == close (d_tau (phi_4_r_dd <double, double>, 1e-7))
+        );
+        CHECK (
+               phi_4_r_dtt (delta, tau)
+            == close (d_delta (phi_4_r_tt <double, double>, 1e-7))
+        );
 
-        CHECK(phi_r_d   (delta, tau) == close (central_finite_difference <0> (phi_r    <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_r_dd  (delta, tau) == close (central_finite_difference <0> (phi_r_d  <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_r_ddd (delta, tau) == close (central_finite_difference <0> (phi_r_dd <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_r_t   (delta, tau) == close (central_finite_difference <1> (phi_r    <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_r_tt  (delta, tau) == close (central_finite_difference <1> (phi_r_t  <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_r_ttt (delta, tau) == close (central_finite_difference <1> (phi_r_tt <double, double>, 1e-7, delta, tau)));
-        CHECK(phi_r_dt  (delta, tau) == close (central_finite_difference <1> (phi_r_d  <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_r_ddt (delta, tau) == close (central_finite_difference <1> (phi_r_dd <double, double>, 1e-6, delta, tau)));
-        CHECK(phi_r_dtt (delta, tau) == close (central_finite_difference <0> (phi_r_tt <double, double>, 1e-6, delta, tau)));
+        CHECK (
+               phi_r_d (delta, tau)
+            == close (d_delta (phi_r <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_r_dd (delta, tau)
+            == close (d_delta (phi_r_d <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_r_ddd (delta, tau)
+            == close (d_delta (phi_r_dd <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_r_t (delta, tau)
+            == close (d_tau (phi_r <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_r_tt (delta, tau)
+            == close (d_tau (phi_r_t <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_r_ttt (delta, tau)
+            == close (d_tau (phi_r_tt <double, double>, 1e-7))
+        );
+        CHECK (
+               phi_r_dt (delta, tau)
+            == close (d_tau (phi_r_d <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_r_ddt (delta, tau)
+            == close (d_tau (phi_r_dd <double, double>, 1e-6))
+        );
+        CHECK (
+               phi_r_dtt (delta, tau)
+            == close (d_delta (phi_r_tt <double, double>, 1e-6))
+        );
     }
 
 }
@@ -188,20 +436,29 @@ SUBCASE("main API")
 {
     for(const auto& e: r6::detail::table_7)
     {
-        INFO("D= ", e.D, ", T= ", e.T, ", delta= ", e.D / critical_density, ", tau= ", critical_temperature / e.T);
+        INFO (
+              "D= "
+            , e.D
+            , ", T= "
+            , e.T
+            , ", delta= "
+            , e.D / critical_density
+            , ", tau= "
+            , critical_temperature / e.T
+        );
         // Table 7 of R6-95(2018), to its 9 significant digits.
-        CHECK(pressure_dt (e.D, e.T) == relative_approx (e.P, 5e-9));
-        CHECK(
+        CHECK (pressure_dt (e.D, e.T) == relative_approx (e.P, 5e-9));
+        CHECK (
                massic_isochoric_heat_capacity_dt (e.D, e.T)
             == relative_approx (e.Cv, 5e-9)
         );
-        CHECK(speed_of_sound_dt (e.D, e.T) == relative_approx (e.W, 5e-9));
-        CHECK(massic_entropy_dt (e.D, e.T) == relative_approx (e.S, 5e-9));
+        CHECK (speed_of_sound_dt (e.D, e.T) == relative_approx (e.W, 5e-9));
+        CHECK (massic_entropy_dt (e.D, e.T) == relative_approx (e.S, 5e-9));
     }
 } // SUBCASE("main API")
 SUBCASE("mixed arguments")
 {
-    CHECK(pressure_dt (1e3, 300.0l));
+    CHECK (pressure_dt (1e3, 300.0l));
 }
 SUBCASE("Derivatives needed by the Born functions")
 {
@@ -212,7 +469,7 @@ SUBCASE("Derivatives needed by the Born functions")
     // of 1e-6 (measured: 1.9e-7).
     for(const auto& e: r6::detail::table_7)
     {
-        INFO("D= ", e.D, ", T= ", e.T);
+        INFO ("D= ", e.D, ", T= ", e.T);
             const auto
         near_critical = e.T == 647.;
             const auto
