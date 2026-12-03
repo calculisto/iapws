@@ -1,20 +1,29 @@
 #pragma once
 #include "r6.hpp"
 #include "r7.hpp"
+#include <cmath>
 
-    namespace 
+    namespace
 calculisto::thermodynamics::iapws::r12
 {
-    inline namespace 
+    inline namespace
 r12_08_2008
 {
     namespace
 detail
 {
+    // The reference viscosity, Eq. (4) of R12-08, in Pa s. The reference
+    // temperature, density and pressure, Eqs. (1) to (3), are the critical
+    // ones.
         constexpr auto
-    mu_0 (auto const& t)
+    reference_viscosity = 1e-6;
+
+    // The viscosity in the dilute-gas limit, Eq. (11), with the coefficients
+    // of Table 1, at the reduced temperature t.
+        auto
+    mu_0 (auto const& t) noexcept
     {
-            using std::sqrt, std::pow;
+            using std::sqrt;
         return 100. * sqrt (t) / (
               1.67752 
             + 2.20462   / t 
@@ -22,8 +31,10 @@ detail
             - 0.241605  / t / t / t
         );
     }
-        constexpr auto
-    mu_1 (auto t, auto d)
+    // The contribution of the finite density, Eq. (12), with the
+    // coefficients of Table 2, at the reduced temperature t and density d.
+        auto
+    mu_1 (auto t, auto d) noexcept
     {
         constexpr auto H00 =  5.20094e-1;
         constexpr auto H01 =  2.22531e-1;
@@ -65,9 +76,12 @@ detail
         ));
     }
     
-        constexpr auto
-    xi (auto const& temperature, auto const& density)
+    // The correlation length, Eqs. (20) and (21), with the constants of
+    // Table 3, in m.
+        auto
+    xi (auto const& temperature, auto const& density) noexcept
     {
+            using std::pow;
             constexpr auto
         nu = 0.630;
             constexpr auto
@@ -77,32 +91,27 @@ detail
             constexpr auto
         gamma_0 = 0.06;
             constexpr auto
-
         T_b_r = 1.5;
             auto const
-        T_r = T_b_r * (647.096);
+        T_r = T_b_r * critical_temperature;
         // zeta of Eq. (21a), (d rho / d p)_T in reduced variables.
             auto const
-        zeta = (22.064e6 / 322.)
+        zeta = (critical_pressure / critical_density)
             / r6::d_pressure_d_density_at_temperature_dt (density, temperature);
             auto const
-        zeta_R = (22.064e6 / 322.)
+        zeta_R = (critical_pressure / critical_density)
             / r6::d_pressure_d_density_at_temperature_dt (density, T_r);
             auto const
-        DX = density / (322.) * (zeta - zeta_R * T_r / temperature);
+        DX = density / critical_density * (zeta - zeta_R * T_r / temperature);
         return DX < 0. ? 0. : xi_0 * pow (DX / gamma_0, nu / gamma);
     }
     
-        constexpr auto
-    mu_2 (auto const& temperature, auto const& density)
+    // The critical enhancement, Eqs. (14) to (19), with the constants of
+    // Table 3.
+        auto
+    mu_2 (auto const& temperature, auto const& density) noexcept
     {
-        // This requires a reduced conpressibility.
-        // https://doi.org/10.1063/1.470718
-        /* "A fundamental equation for the thermodynamic properties of the 
-         *  fluid is needed to calculate the reduced compressibility xT* 
-         *  in Eq. (6.10)"
-         */
-            using std::pow, std::fabs, std::tan, std::sqrt, std::log, std::atan, std::sin, std::exp;
+            using std::pow, std::fabs, std::tan, std::sqrt, std::log, std::atan, std::sin, std::exp, std::acos;
             constexpr auto
         x_mu = 0.068;
             constexpr auto
@@ -130,18 +139,23 @@ detail
         return exp (x_mu * Y);
     }
 } // namespace detail
-    constexpr auto
-viscosity_td (auto const& temperature, auto const& density)
+
+// The viscosity, Eq. (10) of R12-08, in Pa s.
+    auto
+viscosity_td (auto const& temperature, auto const& density) noexcept
 {
-        using namespace detail;
         auto const
-    t = temperature / (647.096);
+    t = temperature / critical_temperature;
         auto const
-    d = density / (322.);
-    return (mu_0 (t) * mu_1 (t, d) * mu_2 (temperature, density)) * (1e-6);
+    d = density / critical_density;
+    return (
+          detail::mu_0 (t)
+        * detail::mu_1 (t, d)
+        * detail::mu_2 (temperature, density)
+    ) * detail::reference_viscosity;
 }
-    constexpr auto
-viscosity_dt (auto const& density, auto const& temperature)
+    auto
+viscosity_dt (auto const& density, auto const& temperature) noexcept
 {
     return viscosity_td (temperature, density);
 }
@@ -159,10 +173,11 @@ industrial
 viscosity_td (auto const& temperature, auto const& density) noexcept
 {
         auto const
-    t = temperature / (647.096);
+    t = temperature / critical_temperature;
         auto const
-    d = density / (322.);
-    return (detail::mu_0 (t) * detail::mu_1 (t, d)) * (1e-6);
+    d = density / critical_density;
+    return (detail::mu_0 (t) * detail::mu_1 (t, d))
+        * detail::reference_viscosity;
 }
     auto
 viscosity_dt (auto const& density, auto const& temperature) noexcept
