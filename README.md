@@ -26,6 +26,8 @@ The headers `*_inverse.hpp` (`r6_inverse`, `r8_inverse`, `r10_inverse`,
 variables, with a root-finding method: e.g. R6 at pressure and temperature,
 the density found by Newton's method.
 
+The header `iapws.hpp` includes them all.
+
 ## Usage
 The names of the functions end with their arguments, in order: `p` for the
 pressure, `t` for the temperature, `d` for the density, `v` for the massic
