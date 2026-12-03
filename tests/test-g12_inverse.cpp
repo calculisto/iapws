@@ -85,4 +85,31 @@ TEST_CASE("g12.hpp")
             == relative_approx (massic_volume, 1e-14)
         );
     }
+
+    // Each function in (T, v) gives the value of the function in (v, T), bit
+    // for bit.
+    for (auto const [temperature, pressure]: {
+          std::pair { 273.15, 0.101325e6 }
+        , std::pair { 200., 400e6 }
+    })
+    {
+        INFO ("T = ", temperature, ", P = ", pressure);
+            namespace
+        g12 = calculisto::thermodynamics::iapws::g12;
+            auto const
+        massic_volume = g12::massic_volume_tp (temperature, pressure);
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
+        CHECK (                                                              \
+               NAME##_tv (temperature, massic_volume)                        \
+            == NAME##_vt (massic_volume, temperature)                        \
+        );
+        CALCULISTO_IAPWS_TEST_FUNCTION(pressure)
+        CALCULISTO_IAPWS_TEST_FUNCTION(massic_entropy)
+        CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_compressibility)
+        CALCULISTO_IAPWS_TEST_FUNCTION(thermal_expansion_coefficient)
+        CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
+        CALCULISTO_IAPWS_TEST_FUNCTION(massic_isochoric_heat_capacity)
+        CALCULISTO_IAPWS_TEST_FUNCTION(speed_of_sound)
+#undef CALCULISTO_IAPWS_TEST_FUNCTION
+    }
 }
