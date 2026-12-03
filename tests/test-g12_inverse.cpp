@@ -1,6 +1,5 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
-    using doctest::Approx;
 #include <cmath>
 #include <limits>
 #include <type_traits>
@@ -29,6 +28,52 @@ g12_optional_arguments_test
 
         template <class... Arguments>
         concept
+    pressure_vt_accepts = requires (Arguments const&... arguments)
+    {
+        pressure_vt (arguments...);
+    };
+        template <class... Arguments>
+        concept
+    pressure_td_accepts = requires (Arguments const&... arguments)
+    {
+        pressure_td (arguments...);
+    };
+        template <class... Arguments>
+        concept
+    massic_entropy_tv_accepts = requires (Arguments const&... arguments)
+    {
+        massic_entropy_tv (arguments...);
+    };
+        template <class... Arguments>
+        concept
+    speed_of_sound_dt_accepts = requires (Arguments const&... arguments)
+    {
+        speed_of_sound_dt (arguments...);
+    };
+
+#define CALCULISTO_IAPWS_TEST_FORMS(ACCEPTS)                                  \
+    static_assert (ACCEPTS <d, d>);                                          \
+    static_assert (ACCEPTS <d, d, d>);                                       \
+    static_assert (ACCEPTS <d, d, options_t>);                               \
+    static_assert (ACCEPTS <d, d, info_e>);                                  \
+    static_assert (ACCEPTS <d, d, d, options_t>);                            \
+    static_assert (ACCEPTS <d, d, d, info_e>);                               \
+    static_assert (ACCEPTS <d, d, options_t, info_e>);                       \
+    static_assert (ACCEPTS <d, d, d, options_t, info_e>);                    \
+    static_assert (not ACCEPTS <d, d, info_e, d>);                           \
+    static_assert (not ACCEPTS <d, d, options_t, d>);                        \
+    static_assert (not ACCEPTS <d, d, info_e, options_t>);                   \
+    static_assert (not ACCEPTS <d, d, d, d>);                                \
+    static_assert (not ACCEPTS <d, d, int>);                                 \
+    static_assert (not ACCEPTS <d, d, d, options_t, info_e, info_e>);
+CALCULISTO_IAPWS_TEST_FORMS(pressure_vt_accepts)
+CALCULISTO_IAPWS_TEST_FORMS(pressure_td_accepts)
+CALCULISTO_IAPWS_TEST_FORMS(massic_entropy_tv_accepts)
+CALCULISTO_IAPWS_TEST_FORMS(speed_of_sound_dt_accepts)
+#undef CALCULISTO_IAPWS_TEST_FORMS
+
+        template <class... Arguments>
+        concept
     temperature_accepts = requires (Arguments const&... arguments)
     {
         homogeneous_ice_nucleation_temperature_p (arguments...);
@@ -47,6 +92,19 @@ static_assert (not temperature_accepts <d, info_e, options_t>);
 static_assert (not temperature_accepts <d, d, d>);
 static_assert (not temperature_accepts <d, int>);
 static_assert (not temperature_accepts <d, d, options_t, info_e, info_e>);
+
+// Each function can still be named with the types of its arguments, the
+// optional ones omitted, e.g. to be passed to central_finite_difference.
+static_assert (std::is_pointer_v <decltype (&pressure_vt <d, d>)>);
+static_assert (std::is_pointer_v <decltype (&massic_entropy_td <d, d>)>);
+
+// Each function computes in the type of its arguments, at least double:
+// long double if one of them is a long double.
+static_assert (std::is_same_v <decltype (pressure_vt (d {}, d {})), d>);
+static_assert (std::is_same_v <decltype (pressure_vt (ld {}, ld {})), ld>);
+static_assert (std::is_same_v <decltype (pressure_td (d {}, ld {})), ld>);
+static_assert (std::is_same_v <decltype (pressure_vt (d {}, 250)), d>);
+static_assert (std::is_same_v <decltype (massic_entropy_dt (ld {}, d {})), ld>);
 static_assert (std::is_same_v <
       decltype (homogeneous_ice_nucleation_temperature_p (d {}))
     , d
@@ -224,111 +282,277 @@ TEST_CASE("g12_inverse.hpp: homogeneous ice nucleation temperature")
     }
 }
 
-TEST_CASE("g12.hpp")
+TEST_CASE("g12_inverse.hpp: pressure")
 {
-    CHECK(pressure_td                      ( 273.15 , 999.84229144720587 ) == Approx {  0.101325e6    }.scale (fabs ( 0.101325e6   )));
-    CHECK(pressure_td                      ( 235.15 , 968.09998689675638 ) == Approx {  0.101325e6    }.scale (fabs ( 0.101325e6   )));
-    CHECK(pressure_td                      ( 250.   , 1090.45677) == Approx {  200e6         }.scale (fabs ( 200e6        )));
-    CHECK(pressure_td                      ( 200.   , 1185.02800) == Approx {  400e6         }.scale (fabs ( 400e6        )));
-    CHECK(pressure_td                      ( 250.   , 1151.71517) == Approx {  400e6         }.scale (fabs ( 400e6        )));
-    CHECK(isobaric_cubic_expansion_coefficient_td ( 273.15 , 999.84229144720587 ) == Approx {  -0.683042e-4  }.scale (fabs ( -0.683042e-4 )));
-    CHECK(isobaric_cubic_expansion_coefficient_td ( 235.15 , 968.09998689675638 ) == Approx {  -29.63381e-4  }.scale (fabs ( -29.63381e-4 )));
-    CHECK(isobaric_cubic_expansion_coefficient_td ( 250.   , 1090.45677) == Approx {  3.267768e-4   }.scale (fabs ( 3.267768e-4  )));
-    CHECK(isobaric_cubic_expansion_coefficient_td ( 200.   , 1185.02800) == Approx {  6.716009e-4   }.scale (fabs ( 6.716009e-4  )));
-    CHECK(isobaric_cubic_expansion_coefficient_td ( 250.   , 1151.71517) == Approx {  4.929927e-4   }.scale (fabs ( 4.929927e-4  )));
-    CHECK(isothermal_compressibility_td    ( 273.15 , 999.84229144720587 ) == Approx {  5.088499e-10  }.scale (fabs ( 5.088499e-10 )));
-    CHECK(isothermal_compressibility_td    ( 235.15 , 968.09998689675638 ) == Approx {  11.580785e-10 }.scale (fabs ( 11.580785e-10)));
-    CHECK(isothermal_compressibility_td    ( 250.   , 1090.45677) == Approx {  3.361311e-10  }.scale (fabs ( 3.361311e-10 )));
-    CHECK(isothermal_compressibility_td    ( 200.   , 1185.02800) == Approx {  2.567237e-10  }.scale (fabs ( 2.567237e-10 )));
-    CHECK(isothermal_compressibility_td    ( 250.   , 1151.71517) == Approx {  2.277029e-10  }.scale (fabs ( 2.277029e-10 )));
-    CHECK(massic_isobaric_heat_capacity_td ( 273.15 , 999.84229144720587 ) == Approx {  4218.3002     }.scale (fabs ( 4218.3002    )));
-    CHECK(massic_isobaric_heat_capacity_td ( 235.15 , 968.09998689675638 ) == Approx {  5997.5632     }.scale (fabs ( 5997.5632    )));
-    CHECK(massic_isobaric_heat_capacity_td ( 250.   , 1090.45677) == Approx {  3708.3902     }.scale (fabs ( 3708.3902    )));
-    CHECK(massic_isobaric_heat_capacity_td ( 200.   , 1185.02800) == Approx {  3338.5250     }.scale (fabs ( 3338.5250    )));
-    CHECK(massic_isobaric_heat_capacity_td ( 250.   , 1151.71517) == Approx {  3757.2144     }.scale (fabs ( 3757.2144    )));
-    CHECK(speed_of_sound_td                ( 273.15 , 999.84229144720587 ) == Approx {  1402.3886     }.scale (fabs ( 1402.3886    )));
-    CHECK(speed_of_sound_td                ( 235.15 , 968.09998689675638 ) == Approx {  1134.5855     }.scale (fabs ( 1134.5855    )));
-    CHECK(speed_of_sound_td                ( 250.   , 1090.45677) == Approx {  1668.2020     }.scale (fabs ( 1668.2020    )));
-    CHECK(speed_of_sound_td                ( 200.   , 1185.02800) == Approx {  1899.3294     }.scale (fabs ( 1899.3294    )));
-    CHECK(speed_of_sound_td                ( 250.   , 1151.71517) == Approx {  2015.8782     }.scale (fabs ( 2015.8782    )));
-
-    CHECK(pressure_dt                      ( 999.84229144720587  , 273.15 ) == Approx {  0.101325e6    }.scale (fabs ( 0.101325e6   )));
-    CHECK(pressure_dt                      ( 968.09998689675638  , 235.15 ) == Approx {  0.101325e6    }.scale (fabs ( 0.101325e6   )));
-    CHECK(pressure_dt                      ( 1090.45677 , 250.   ) == Approx {  200e6         }.scale (fabs ( 200e6        )));
-    CHECK(pressure_dt                      ( 1185.02800 , 200.   ) == Approx {  400e6         }.scale (fabs ( 400e6        )));
-    CHECK(pressure_dt                      ( 1151.71517 , 250.   ) == Approx {  400e6         }.scale (fabs ( 400e6        )));
-    CHECK(isobaric_cubic_expansion_coefficient_dt ( 999.84229144720587  , 273.15 ) == Approx {  -0.683042e-4  }.scale (fabs ( -0.683042e-4 )));
-    CHECK(isobaric_cubic_expansion_coefficient_dt ( 968.09998689675638  , 235.15 ) == Approx {  -29.63381e-4  }.scale (fabs ( -29.63381e-4 )));
-    CHECK(isobaric_cubic_expansion_coefficient_dt ( 1090.45677 , 250.   ) == Approx {  3.267768e-4   }.scale (fabs ( 3.267768e-4  )));
-    CHECK(isobaric_cubic_expansion_coefficient_dt ( 1185.02800 , 200.   ) == Approx {  6.716009e-4   }.scale (fabs ( 6.716009e-4  )));
-    CHECK(isobaric_cubic_expansion_coefficient_dt ( 1151.71517 , 250.   ) == Approx {  4.929927e-4   }.scale (fabs ( 4.929927e-4  )));
-    CHECK(isothermal_compressibility_dt    ( 999.84229144720587  , 273.15 ) == Approx {  5.088499e-10  }.scale (fabs ( 5.088499e-10 )));
-    CHECK(isothermal_compressibility_dt    ( 968.09998689675638  , 235.15 ) == Approx {  11.580785e-10 }.scale (fabs ( 11.580785e-10)));
-    CHECK(isothermal_compressibility_dt    ( 1090.45677 , 250.   ) == Approx {  3.361311e-10  }.scale (fabs ( 3.361311e-10 )));
-    CHECK(isothermal_compressibility_dt    ( 1185.02800 , 200.   ) == Approx {  2.567237e-10  }.scale (fabs ( 2.567237e-10 )));
-    CHECK(isothermal_compressibility_dt    ( 1151.71517 , 250.   ) == Approx {  2.277029e-10  }.scale (fabs ( 2.277029e-10 )));
-    CHECK(massic_isobaric_heat_capacity_dt ( 999.84229144720587  , 273.15 ) == Approx {  4218.3002     }.scale (fabs ( 4218.3002    )));
-    CHECK(massic_isobaric_heat_capacity_dt ( 968.09998689675638  , 235.15 ) == Approx {  5997.5632     }.scale (fabs ( 5997.5632    )));
-    CHECK(massic_isobaric_heat_capacity_dt ( 1090.45677 , 250.   ) == Approx {  3708.3902     }.scale (fabs ( 3708.3902    )));
-    CHECK(massic_isobaric_heat_capacity_dt ( 1185.02800 , 200.   ) == Approx {  3338.5250     }.scale (fabs ( 3338.5250    )));
-    CHECK(massic_isobaric_heat_capacity_dt ( 1151.71517 , 250.   ) == Approx {  3757.2144     }.scale (fabs ( 3757.2144    )));
-    CHECK(speed_of_sound_dt                ( 999.84229144720587  , 273.15 ) == Approx {  1402.3886     }.scale (fabs ( 1402.3886    )));
-    CHECK(speed_of_sound_dt                ( 968.09998689675638  , 235.15 ) == Approx {  1134.5855     }.scale (fabs ( 1134.5855    )));
-    CHECK(speed_of_sound_dt                ( 1090.45677 , 250.   ) == Approx {  1668.2020     }.scale (fabs ( 1668.2020    )));
-    CHECK(speed_of_sound_dt                ( 1185.02800 , 200.   ) == Approx {  1899.3294     }.scale (fabs ( 1899.3294    )));
-    CHECK(speed_of_sound_dt                ( 1151.71517 , 250.   ) == Approx {  2015.8782     }.scale (fabs ( 2015.8782    )));
-
-    // The inversion is as accurate as the rounding allows: the massic volume
-    // at the pressure found gives back the massic volume (within 6.2e-16
-    // relative, measured on 1569 points over 200-300 K, 0.1-400 MPa).
-    for (auto const [temperature, pressure]: {
-          std::pair { 200., 200e6 }
-        , std::pair { 200., 400e6 }
-        , std::pair { 225., 100e6 }
-        , std::pair { 250., 0.1e6 }
-        , std::pair { 250., 400e6 }
-        , std::pair { 275., 200e6 }
-        , std::pair { 300., 0.1e6 }
-        , std::pair { 300., 400e6 }
-    })
+        namespace
+    iapws = calculisto::thermodynamics::iapws;
+        namespace
+    g12 = iapws::g12;
+    SUBCASE("Table 5 of G12-15")
     {
-        INFO ("T = ", temperature, ", P = ", pressure);
-            namespace
-        g12 = calculisto::thermodynamics::iapws::g12;
-            const auto
-        massic_volume = g12::massic_volume_tp (temperature, pressure);
-            const auto
-        found = pressure_vt (massic_volume, temperature);
-        CHECK (
-               g12::massic_volume_tp (temperature, found)
-            == relative_approx (massic_volume, 1e-14)
-        );
+        // The pressure at the density and the temperature of the values for
+        // program verification of G12-15, within the half unit of the last
+        // digit of the density, propagated: half_unit / (rho kappa_T)
+        // (measured: 0.63 of it at worst). The properties there are G12's
+        // (see "Every function"), checked against the table in test-g12.cpp.
+            struct
+        row_t
+        {
+                double
+            temperature, pressure, density, isothermal_compressibility;
+        };
+            row_t const
+        table_5[] {
+              { 273.15, 0.101325e6, 999.84229, 5.088499e-10 }
+            , { 235.15, 0.101325e6, 968.09999, 11.580785e-10 }
+            , { 250., 200e6, 1090.45677, 3.361311e-10 }
+            , { 200., 400e6, 1185.02800, 2.567237e-10 }
+            , { 250., 400e6, 1151.71517, 2.277029e-10 }
+        };
+        for (auto const& row: table_5)
+        {
+            INFO ("rho = ", row.density, ", T = ", row.temperature);
+                auto const
+            tolerance = 5e-6
+                / (row.density * row.isothermal_compressibility)
+                / row.pressure;
+            CHECK (
+                   pressure_dt (row.density, row.temperature)
+                == relative_approx (row.pressure, tolerance)
+            );
+            CHECK (
+                   pressure_td (row.temperature, row.density)
+                == relative_approx (row.pressure, tolerance)
+            );
+        }
     }
-
-    // Each function in (T, v) gives the value of the function in (v, T), bit
-    // for bit.
-    for (auto const [temperature, pressure]: {
-          std::pair { 273.15, 0.101325e6 }
-        , std::pair { 200., 400e6 }
-    })
+    SUBCASE("Round trip")
     {
-        INFO ("T = ", temperature, ", P = ", pressure);
-            namespace
-        g12 = calculisto::thermodynamics::iapws::g12;
+        // The massic volume at the pressure found is the massic volume given,
+        // within 6 epsilons, in double and in long double, in at most 10
+        // evaluations (measured: 4.5 epsilons in double, at 257.1 K and
+        // 288 MPa, 4 in long double, and 10 evaluations, on a grid of 101 x
+        // 100 points over 170-300 K, 4-400 MPa, above the homogeneous ice
+        // nucleation curve).
             auto const
-        massic_volume = g12::massic_volume_tp (temperature, pressure);
+        check_round_trip = [] <class T> (std::type_identity <T>)
+        {
+            for (auto const& [temperature, pressure]: {
+                  std::pair <T, T> { 236., 0.1e6 }
+                , std::pair <T, T> { 300., 0.1e6 }
+                , std::pair <T, T> { 182., 200e6 }
+                , std::pair <T, T> { 241.5, 64e6 }
+                , std::pair <T, T> { 257.1, 288e6 }
+                , std::pair <T, T> { 193., 400e6 }
+                , std::pair <T, T> { 300., 400e6 }
+            })
+            {
+                INFO ("T = ", temperature, ", p = ", pressure);
+                INFO ("sizeof (T) = ", sizeof (T));
+                    auto const
+                massic_volume = g12::massic_volume_tp (temperature, pressure);
+                    auto const
+                [found, found_info] = pressure_vt (
+                      massic_volume
+                    , temperature
+                    , iapws::info::evaluations
+                );
+                    using std::abs;
+                CHECK (
+                       abs (
+                            g12::massic_volume_tp (temperature, found)
+                          / massic_volume
+                          - 1
+                       )
+                    <= 6 * std::numeric_limits <T>::epsilon ()
+                );
+                CHECK (found_info.evaluation_count <= 10);
+            }
+        };
+        check_round_trip (std::type_identity <double> {});
+        check_round_trip (std::type_identity <long double> {});
+    }
+    SUBCASE("Every function")
+    {
+        // Each function at (v, T), (T, v), (rho, T) and (T, rho) is G12's at
+        // the pressure found, bit for bit.
+        for (auto const& [temperature, pressure]: {
+              std::pair { 273.15, 0.101325e6 }
+            , std::pair { 200., 400e6 }
+        })
+        {
+                auto const
+            massic_volume = g12::massic_volume_tp (temperature, pressure);
+                auto const
+            density = 1. / massic_volume;
+                auto const
+            found = pressure_vt (massic_volume, temperature);
+            INFO ("v = ", massic_volume, ", T = ", temperature);
+            CHECK (pressure_tv (temperature, massic_volume) == found);
+            CHECK (pressure_dt (density, temperature) == found);
+            CHECK (pressure_td (temperature, density) == found);
 #define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
-        CHECK (                                                              \
-               NAME##_tv (temperature, massic_volume)                        \
-            == NAME##_vt (massic_volume, temperature)                        \
-        );
-        CALCULISTO_IAPWS_TEST_FUNCTION(pressure)
-        CALCULISTO_IAPWS_TEST_FUNCTION(massic_entropy)
-        CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_compressibility)
-        CALCULISTO_IAPWS_TEST_FUNCTION(isobaric_cubic_expansion_coefficient)
-        CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
-        CALCULISTO_IAPWS_TEST_FUNCTION(massic_isochoric_heat_capacity)
-        CALCULISTO_IAPWS_TEST_FUNCTION(speed_of_sound)
+            CHECK (                                                          \
+                   NAME##_vt (massic_volume, temperature)                    \
+                == g12::NAME##_pt (found, temperature)                       \
+            );                                                               \
+            CHECK (                                                          \
+                   NAME##_tv (temperature, massic_volume)                    \
+                == g12::NAME##_pt (found, temperature)                       \
+            );                                                               \
+            CHECK (                                                          \
+                   NAME##_dt (density, temperature)                          \
+                == g12::NAME##_pt (found, temperature)                       \
+            );                                                               \
+            CHECK (                                                          \
+                   NAME##_td (temperature, density)                          \
+                == g12::NAME##_pt (found, temperature)                       \
+            );
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_gibbs_free_energy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_entropy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_isochoric_heat_capacity)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_enthalpy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_internal_energy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_helmholtz_free_energy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(
+                isobaric_cubic_expansion_coefficient
+            )
+            CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_compressibility)
+            CALCULISTO_IAPWS_TEST_FUNCTION(isentropic_compressibility)
+            CALCULISTO_IAPWS_TEST_FUNCTION(speed_of_sound)
 #undef CALCULISTO_IAPWS_TEST_FUNCTION
+        }
+    }
+    SUBCASE("Optional arguments")
+    {
+        // Each form passes its guess, options and info to pressure_vt: the
+        // pressure at (T, v), (rho, T) and (T, rho) is that at (v, T), and
+        // each property is G12's at the pressure found, with the same
+        // optional arguments, with the same info. The options given stop at
+        // the first convergence test and the guess differs from the default
+        // one, so that each changes the pressure.
+            auto const
+        massic_volume = g12::massic_volume_tp (250., 200e6);
+            auto const
+        density = 1. / massic_volume;
+            auto const
+        temperature = 250.;
+            auto const
+        guess = 2. * initial_pressure_vt (massic_volume, temperature);
+            auto const
+        options = g12_optional_arguments_test::options_t {
+            .converged = [] (auto const&...) { return true; }
+        };
+        REQUIRE (
+               pressure_vt (massic_volume, temperature, guess)
+            != pressure_vt (massic_volume, temperature)
+        );
+        REQUIRE (
+               pressure_vt (massic_volume, temperature, options)
+            != pressure_vt (massic_volume, temperature)
+        );
+            auto const
+        check_form = [&] (auto const&... optional)
+        {
+                auto const
+            pressure = pressure_vt (massic_volume, temperature, optional...);
+                auto const
+            pressure_from_density = pressure_vt (
+                  1. / density
+                , temperature
+                , optional...
+            );
+                auto const
+            same = [] (auto const& a, auto const& b)
+            {
+                    using
+                result_t = std::remove_cvref_t <decltype (a)>;
+                if constexpr (std::is_floating_point_v <result_t>)
+                {
+                    return a == b;
+                }
+                else
+                {
+                    return a.first == b.first
+                        and a.second.evaluation_count
+                         == b.second.evaluation_count;
+                }
+            };
+            CHECK (same (
+                  pressure_tv (temperature, massic_volume, optional...)
+                , pressure
+            ));
+            CHECK (same (
+                  pressure_dt (density, temperature, optional...)
+                , pressure_from_density
+            ));
+            CHECK (same (
+                  pressure_td (temperature, density, optional...)
+                , pressure_from_density
+            ));
+                auto const
+            vt = massic_entropy_vt (massic_volume, temperature, optional...);
+                auto const
+            td = massic_entropy_td (temperature, density, optional...);
+            if constexpr (std::is_floating_point_v <decltype (pressure)>)
+            {
+                    auto const
+                expected = g12::massic_entropy_pt (pressure, temperature);
+                CHECK (vt == expected);
+                CHECK (td == expected);
+            }
+            else
+            {
+                    auto const
+                expected
+                    = g12::massic_entropy_pt (pressure.first, temperature);
+                CHECK (vt.first == expected);
+                CHECK (td.first == expected);
+                CHECK (
+                       vt.second.evaluation_count
+                    == pressure.second.evaluation_count
+                );
+                CHECK (
+                       td.second.evaluation_count
+                    == pressure.second.evaluation_count
+                );
+            }
+        };
+        check_form ();
+        check_form (guess);
+        check_form (options);
+        check_form (iapws::info::evaluations);
+        check_form (guess, options);
+        check_form (guess, iapws::info::evaluations);
+        check_form (options, iapws::info::evaluations);
+        check_form (guess, options, iapws::info::evaluations);
+    }
+    SUBCASE("No convergence")
+    {
+        // Where no pressure gives the massic volume (NaN), or where the
+        // iterates reach states at which G12 is NaN (at 170 K, below the
+        // homogeneous ice nucleation curve, from the default guess), the
+        // method doesn't converge: it throws, or notes it in the info.
+            auto const
+        nan = std::numeric_limits <double>::quiet_NaN ();
+        for (auto const& [massic_volume, temperature]: {
+              std::pair { nan, 250. }
+            , std::pair { g12::massic_volume_tp (170., 192e6), 170. }
+        })
+        {
+            INFO ("v = ", massic_volume, ", T = ", temperature);
+            CHECK_THROWS_AS (
+                  pressure_vt (massic_volume, temperature)
+                , calculisto::root_finding::newton_no_convergence_e
+            );
+            CHECK_FALSE (
+                pressure_vt (
+                      massic_volume
+                    , temperature
+                    , iapws::info::evaluations
+                ).second.converged
+            );
+        }
     }
 }
