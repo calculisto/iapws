@@ -321,46 +321,58 @@ detail
         return root_finding::brent (f, low, hig);
     }
 
+// The homogeneous ice nucleation curve, the lower limit in temperature of
+// the range of validity of the equation of state (Sec. 4): the pressure on
+// it, Eq. (18), from 235.15 K at 0.1 MPa down to the intersection, and its
+// derivative; the temperature on it, Eq. (19), from the intersection to
+// 1500 MPa. The curve is V-shaped: the temperature decreases with the
+// pressure along Eq. (18), and increases along Eq. (19).
         auto
-    p_H (auto const& temperature) noexcept
+    homogeneous_ice_nucleation_pressure_t (auto const& temperature) noexcept
     {
             using std::pow;
             auto const
         theta = temperature / 235.15;
         return (
-              0.1 
+              0.1
             + 228.27 * (1. - pow (theta, 6.243))
             + 15.724 * (1. - pow (theta, 79.81))
         ) * 1e6;
     }
-    /*
-        constexpr auto
-    dp_H_dt (auto const& temperature)
+
+        auto
+    d_homogeneous_ice_nucleation_pressure_d_temperature_t (
+        auto const& temperature
+    ) noexcept
     {
+            using std::pow;
             auto const
         theta = temperature / 235.15;
-        return (
-            + 228.27 * 6.243 * pow (theta, 6.243 - 1.)
+        return -(
+              228.27 * 6.243 * pow (theta, 6.243 - 1.)
             + 15.724 * 79.81 * pow (theta, 79.81 - 1.)
-        ) / 235.15 
-#ifdef ISTO_IAPWS_FLAVOR_
-         / 1.
-#endif
-        ;
+        ) * 1e6 / 235.15;
     }
-    */
+
         constexpr auto
-    T_H (auto const& pressure) noexcept
+    homogeneous_ice_nucleation_temperature_p (auto const& pressure) noexcept
     {
             auto const
-        p = pressure / (1e6);
-        return (
+        p = pressure / 1e6;
+        return
               172.82
             + 0.03718 * p
             + 3.403e-5 * p * p
             - 1.573e-8 * p * p * p
-            );
+        ;
     }
+
+// The pressure where Eqs. (18) and (19) intersect, about 198.9 MPa and
+// 181.4 K (Sec. 4): Eq. (18) applies below it, Eq. (19) above it. Computed
+// as the root of Eq. (18) at the temperature of Eq. (19), in long double,
+// and rounded to double.
+        constexpr auto
+    homogeneous_ice_nucleation_intersection_pressure = 198871388.77680943;
 
 // The state at a temperature and a pressure: those, the reduced temperature
 // and pressure, Eq. (2), the fraction x of the low-density structure, the root of
@@ -604,46 +616,6 @@ CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(massic_internal_energy)
 CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(massic_helmholtz_free_energy)
 CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(isentropic_compressibility)
 #undef CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS
-
-    constexpr auto
-homogeneous_ice_nucleation_limit_temperature_high_p (
-    auto const& pressure
-) noexcept
-{
-    return detail::T_H (pressure);
-}
-    auto
-homogeneous_ice_nucleation_limit_temperature_low_t (
-    auto const& temperature
-) noexcept
-{
-    return detail::p_H (temperature);
-}
-
-    auto
-homogeneous_ice_nucleation_limit_temperature_p (auto const& pressure)
-{
-        using namespace detail;
-        auto const
-    P_ = 198871388.776809;
-    if (pressure > P_)
-    {
-        return T_H (pressure);
-    }
-    return root_finding::brent (
-          [=](auto t){ return p_H (t) - pressure; }
-        , 180.
-        , 240.
-    );
-    /*
-    return newton (
-          [=](auto t){ return p_H (t) * 1e6 - pressure; }
-        , [=](auto t){ return dp_H_dt (t); }
-        , 181.4
-        , [](auto x){ return fabs (x) < 1e-8; }
-    );
-    */
-}
 
 } // namespace g12_15
 } // namespace calculisto::thermodynamics::iapws::g12

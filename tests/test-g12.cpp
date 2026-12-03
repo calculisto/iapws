@@ -62,12 +62,6 @@ CALCULISTO_IAPWS_TEST_FUNCTION(massic_internal_energy)
 CALCULISTO_IAPWS_TEST_FUNCTION(massic_helmholtz_free_energy)
 CALCULISTO_IAPWS_TEST_FUNCTION(isentropic_compressibility)
 #undef CALCULISTO_IAPWS_TEST_FUNCTION
-static_assert (noexcept (
-    homogeneous_ice_nucleation_limit_temperature_high_p (300e6)
-));
-static_assert (noexcept (
-    homogeneous_ice_nucleation_limit_temperature_low_t (200.)
-));
 } // namespace g12_noexcept_test
 
 TEST_CASE("g12.hpp")
@@ -374,25 +368,6 @@ TEST_CASE("g12.hpp")
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_helmholtz_free_energy)
             CALCULISTO_IAPWS_TEST_FUNCTION(isentropic_compressibility)
 #undef CALCULISTO_IAPWS_TEST_FUNCTION
-        }
-    }
-    SUBCASE("Homogeneous ice nucleation temperature")
-    {
-        // Below 198.87 MPa, the temperature is found by root finding: the
-        // pressure there must give back the pressure (within 3e-12 relative,
-        // measured on 2001 pressures).
-        for (auto const pressure: { 0.1e6, 10e6, 50e6, 100e6, 150e6, 198e6 })
-        {
-            INFO ("P = ", pressure);
-                auto const
-            temperature
-                = homogeneous_ice_nucleation_limit_temperature_p (pressure);
-            CHECK (
-                   homogeneous_ice_nucleation_limit_temperature_low_t (
-                    temperature
-                   )
-                == relative_approx (pressure, 1e-10)
-            );
         }
     }
 }
