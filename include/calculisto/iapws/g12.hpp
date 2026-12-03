@@ -326,213 +326,177 @@ detail
             - 1.573e-8 * p * p * p
             );
     }
+
+// The state at a temperature and a pressure: the reduced temperature and
+// pressure, Eq. (2), the fraction x of the low-density structure, the root of
+// Eq. (8), and the order parameter phi and the susceptibility chi, Eq. (12).
+// Each property computes it once.
+        template <class T>
+        struct
+    state_t
+    {
+            T
+        temperature, tau, pi, x, phi, chi;
+    };
+
+        constexpr auto
+    state_tp (auto const& temperature, auto const& pressure)
+    {
+            const auto
+        tau = temperature / T_LL - 1.;
+            const auto
+        pi = pressure / rho_0 / R / T_LL;
+            using
+        value_t = decltype (tau);
+            const auto
+        x = get_x (tau, pi);
+            const auto
+        phi = 2. * x - 1.;
+            const auto
+        chi = 1. / (2. / (1. - phi * phi) - omega (pi));
+        return state_t <value_t> {
+              value_t (temperature)
+            , tau
+            , pi
+            , x
+            , phi
+            , chi
+        };
+    }
+
+// The properties at a state, Eqs. (13) to (17).
+        template <class T>
+        constexpr auto
+    massic_volume (state_t <T> const& state)
+    {
+            const auto
+        [temperature, tau, pi, x, phi, chi] = state;
+        return (
+              (tau + 1) / 2.
+              * (omega_0 / 2. * (1 - phi * phi) + L_p (tau, pi) * (phi + 1.))
+            + Psi_r_p (tau, pi)
+        ) / rho_0;
+    }
+
+        template <class T>
+        constexpr auto
+    density (state_t <T> const& state)
+    {
+        return 1. / massic_volume (state);
+    }
+
+        template <class T>
+        constexpr auto
+    massic_entropy (state_t <T> const& state)
+    {
+            const auto
+        [temperature, tau, pi, x, phi, chi] = state;
+        return - R * ((tau + 1.) * L_t (tau, pi) / 2. * (phi + 1.) + (
+              x * L (tau, pi)
+            + x * log (x)
+            + (1. - x) * log (1. - x)
+            + omega (pi) * x * (1. - x)
+        ) + Psi_r_t (tau, pi));
+    }
+
+        template <class T>
+        constexpr auto
+    isothermal_compressibility (state_t <T> const& state)
+    {
+            const auto
+        [temperature, tau, pi, x, phi, chi] = state;
+        return density (state) / rho_0 / rho_0 / R / T_LL * (
+            (tau + 1.) / 2. * (
+                  chi * pow (L_p (tau, pi) - omega_0 * phi, 2.)
+                  - (phi + 1.) * L_pp (tau, pi)
+            )
+        - Psi_r_pp (tau, pi));
+    }
+
+        template <class T>
+        constexpr auto
+    isobaric_cubic_expansion_coefficient (state_t <T> const& state)
+    {
+            const auto
+        [temperature, tau, pi, x, phi, chi] = state;
+        return density (state) / rho_0 / T_LL * (
+              L_tp (tau, pi) / 2. * (tau + 1.) * (phi + 1.)
+            + 0.5 * (
+                  omega_0 * (1. - phi * phi) / 2.
+                + L_p (tau, pi) * (phi + 1.)
+              )
+            - (tau + 1.) * L_t (tau, pi) / 2. * chi
+                * (L_p (tau, pi) - omega_0 * phi)
+            + Psi_r_tp (tau, pi)
+        );
+    }
+
+        template <class T>
+        constexpr auto
+    massic_isobaric_heat_capacity (state_t <T> const& state)
+    {
+            const auto
+        [temperature, tau, pi, x, phi, chi] = state;
+        return -R * (tau + 1.) * (
+              L_t (tau, pi) * (phi + 1)
+            + 0.5 * (tau + 1.) * (
+                  L_tt (tau, pi) * (phi + 1)
+                - pow (L_t (tau, pi), 2.) * chi
+              )
+            + Psi_r_tt (tau, pi)
+        );
+    }
+
+        template <class T>
+        constexpr auto
+    massic_isochoric_heat_capacity (state_t <T> const& state)
+    {
+        return massic_isobaric_heat_capacity (state)
+            - state.temperature
+            * pow (isobaric_cubic_expansion_coefficient (state), 2)
+            / density (state)
+            / isothermal_compressibility (state)
+        ;
+    }
+
+        template <class T>
+        constexpr auto
+    speed_of_sound (state_t <T> const& state)
+    {
+        return pow (
+              density (state)
+            * isothermal_compressibility (state)
+            * massic_isochoric_heat_capacity (state)
+            / massic_isobaric_heat_capacity (state)
+            , - 0.5
+        );
+    }
 } // namespace detail
-    constexpr auto
-massic_volume_tp (
-      auto const& temperature
-    , auto const& pressure
-){
-        using namespace detail;
-        const auto
-    tau = temperature / T_LL - 1.;
-        const auto
-    pi = pressure / rho_0 / R / T_LL;
-        const auto
-    x = get_x (tau, pi);
-        const auto
-    phi = 2. * x - 1.;
-    return (
-          (tau + 1) / 2. 
-          * (omega_0 / 2. * (1 - phi * phi) + L_p (tau, pi) * (phi + 1.))
-        + Psi_r_p (tau, pi)
-    ) / rho_0;
-}
-    constexpr auto
-massic_volume_pt (
-      auto const& pressure
-    , auto const& temperature
-){
-    return massic_volume_tp (temperature, pressure);
-}
 
-    constexpr auto
-density_tp (
-      auto const& temperature
-    , auto const& pressure
-){
-    return 1. / massic_volume_tp (temperature, pressure);
+#define CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(NAME)                        \
+    constexpr auto                                                           \
+NAME##_tp (                                                                  \
+      auto const& temperature                                                \
+    , auto const& pressure                                                   \
+){                                                                           \
+    return detail::NAME (detail::state_tp (temperature, pressure));          \
+}                                                                            \
+    constexpr auto                                                           \
+NAME##_pt (                                                                  \
+      auto const& pressure                                                   \
+    , auto const& temperature                                                \
+){                                                                           \
+    return NAME##_tp (temperature, pressure);                                \
 }
-    constexpr auto
-density_pt (
-      auto const& pressure
-    , auto const& temperature
-){
-    return density_tp (temperature, pressure);
-}
-
-    constexpr auto
-massic_entropy_tp (
-      auto const& temperature
-    , auto const& pressure
-){
-        using namespace detail;
-        const auto
-    tau = temperature / T_LL - 1.;
-        const auto
-    pi = pressure / rho_0 / R / T_LL;
-        const auto
-    x = get_x (tau, pi);
-        const auto
-    phi = 2. * x - 1.;
-    return - R * ((tau + 1.) * L_t (tau, pi) / 2. * (phi + 1.) + (
-          x * L (tau, pi) 
-        + x * log (x) 
-        + (1. - x) * log (1. - x) 
-        + omega (pi) * x * (1. - x)
-    ) + Psi_r_t (tau, pi));
-}
-    constexpr auto
-massic_entropy_pt (
-      auto const& pressure
-    , auto const& temperature
-){
-    return massic_entropy_tp (temperature, pressure);
-}
-
-    constexpr auto
-isothermal_compressibility_tp (
-      auto const& temperature
-    , auto const& pressure
-){
-        using namespace detail;
-        const auto
-    tau = temperature / T_LL - 1.;
-        const auto
-    pi = pressure / rho_0 / R / T_LL;
-        const auto
-    x = get_x (tau, pi);
-        const auto
-    phi = 2. * x - 1.;
-        const auto
-    chi = 1. / (2. / (1. - phi * phi) - omega (pi));
-    return density_tp (temperature, pressure) / rho_0 / rho_0 / R / T_LL * (
-        (tau + 1.) / 2. * (
-              chi * pow (L_p (tau, pi) - omega_0 * phi, 2.) 
-              - (phi + 1.) * L_pp (tau, pi)
-        ) 
-    - Psi_r_pp (tau, pi));
-}
-    constexpr auto
-isothermal_compressibility_pt (
-      auto const& pressure
-    , auto const& temperature
-){
-    return isothermal_compressibility_tp (temperature, pressure);
-}
-    constexpr auto
-isobaric_cubic_expansion_coefficient_tp (
-      auto const& temperature
-    , auto const& pressure
-){
-        using namespace detail;
-        const auto
-    tau = temperature / T_LL - 1.;
-        const auto
-    pi = pressure / rho_0 / R / T_LL;
-        const auto
-    x = get_x (tau, pi);
-        const auto
-    phi = 2. * x - 1.;
-        const auto
-    chi = 1. / (2. / (1. - phi * phi) - omega (pi));
-    return density_tp (temperature, pressure) / rho_0 / T_LL * (
-          L_tp (tau, pi) / 2. * (tau + 1.) * (phi + 1.)
-        + 0.5 * (omega_0 * (1. - phi * phi) / 2. + L_p (tau, pi) * (phi + 1.))
-        - (tau + 1.) * L_t (tau, pi) / 2. * chi * (L_p (tau, pi) - omega_0 * phi)
-        + Psi_r_tp (tau, pi)
-    );
-}
-    constexpr auto
-isobaric_cubic_expansion_coefficient_pt (
-      auto const& pressure
-    , auto const& temperature
-){
-    return isobaric_cubic_expansion_coefficient_tp (temperature, pressure);
-}
-
-    constexpr auto
-massic_isobaric_heat_capacity_tp (
-      auto const& temperature
-    , auto const& pressure
-){
-        using namespace detail;
-        const auto
-    tau = temperature / T_LL - 1.;
-        const auto
-    pi = pressure / rho_0 / R / T_LL;
-        const auto
-    x = get_x (tau, pi);
-        const auto
-    phi = 2. * x - 1.;
-        const auto
-    chi = 1. / (2. / (1. - phi * phi) - omega (pi));
-    return -R * (tau + 1.) * (
-          L_t (tau, pi) * (phi + 1)
-        + 0.5 * (tau + 1.) * (L_tt (tau, pi) * (phi + 1) - pow (L_t (tau, pi), 2.) * chi)
-        + Psi_r_tt (tau, pi)
-    );
-}
-    constexpr auto
-massic_isobaric_heat_capacity_pt (
-      auto const& pressure
-    , auto const& temperature
-){
-    return massic_isobaric_heat_capacity_tp (temperature, pressure);
-}
-    constexpr auto
-massic_isochoric_heat_capacity_tp (
-      auto const& temperature
-    , auto const& pressure
-){
-    return massic_isobaric_heat_capacity_tp (temperature, pressure)
-        - temperature
-        * pow (
-              isobaric_cubic_expansion_coefficient_tp (temperature, pressure)
-            , 2
-          )
-        / density_tp (temperature, pressure) 
-        / isothermal_compressibility_tp (temperature, pressure)
-    ;
-}
-    constexpr auto
-massic_isochoric_heat_capacity_pt (
-      auto const& pressure
-    , auto const& temperature
-){
-    return massic_isochoric_heat_capacity_tp (temperature, pressure);
-}
-
-    constexpr auto
-speed_of_sound_tp (
-      auto const& temperature
-    , auto const& pressure
-){
-        using std::sqrt;
-    return pow (
-          density_tp  (temperature, pressure) 
-        * isothermal_compressibility_tp (temperature, pressure) 
-        * massic_isochoric_heat_capacity_tp (temperature, pressure) 
-        / massic_isobaric_heat_capacity_tp (temperature, pressure)
-        , - 0.5
-    );
-}
-    constexpr auto
-speed_of_sound_pt (
-      auto const& pressure
-    , auto const& temperature
-){
-    return speed_of_sound_tp (temperature, pressure);
-}
+CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(massic_volume)
+CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(density)
+CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(massic_entropy)
+CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(isothermal_compressibility)
+CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(isobaric_cubic_expansion_coefficient)
+CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(massic_isobaric_heat_capacity)
+CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(massic_isochoric_heat_capacity)
+CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(speed_of_sound)
+#undef CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS
 
     constexpr auto
 homogeneous_ice_nucleation_limit_temperature_high_p (auto const& pressure)
