@@ -1,7 +1,9 @@
 #pragma once
 #include <calculisto/root_finding/root_finding.hpp>
+#include <cmath>
 #include <concepts>
 #include <cstddef>
+#include <limits>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -280,6 +282,101 @@ detail
         else
         {
             return root_finding::newton (
+                  function
+                , derivative
+                , initial_guess
+                , options
+                , info
+            );
+        }
+    }
+
+    // The default convergence test of root_finding::newton, with |current|
+    // replaced by max (|current|, scale). Its tests, relative to |current|,
+    // are never met near a root at 0, where the rounding noise of the
+    // function, absolute there, exceeds sqrt (epsilon) |current|: e.g. the
+    // pressure at a massic volume, whose noise is about epsilon / kappa_T,
+    // 4e-7 Pa for G12.
+        template <std::floating_point Value>
+        auto
+    newton_converged_with_scale (Value const& scale)
+    {
+        return [scale] (
+              Value const& current
+            , Value const& previous
+            , Value const& before_previous
+            , auto const& f
+        ){
+                using std::fabs, std::fmax, std::sqrt;
+                constexpr auto
+            epsilon = std::numeric_limits <Value>::epsilon ();
+                auto const
+            magnitude = fmax (fabs (current), scale);
+                auto const
+            step = fabs (current - previous);
+                auto const
+            previous_step = fabs (previous - before_previous);
+            return
+                   f == 0
+                || step <= epsilon * magnitude
+                || (step >= previous_step && step <= sqrt (epsilon) * magnitude)
+            ;
+        };
+    }
+
+    // The scale of the pressures found by Newton's method, 0.1 MPa: sqrt
+    // (epsilon) times it, 1.5e-3 Pa in double, exceeds the noise of the
+    // pressure (measured with R10 and G12: from 1e3 Pa, they converge down to
+    // 0 Pa, with the same evaluations and accuracy).
+        constexpr auto
+    pressure_scale = 1e5;
+
+    // root_finding::newton, with the options given, or with its default
+    // ones and the convergence test newton_converged_with_scale (scale).
+        template <class Options, info_tag_t InfoTag>
+        auto
+    newton (
+          auto const& function
+        , auto const& derivative
+        , auto const& initial_guess
+        , Options const& options
+        , info_t <InfoTag> info
+        , auto const& scale
+    ){
+        if constexpr (std::same_as <Options, default_options_t>)
+        {
+                using
+            value_t = std::remove_cvref_t <decltype (initial_guess)>;
+                using
+            function_result_t = std::invoke_result_t <
+                  decltype (function)
+                , value_t const&
+            >;
+                using
+            derivative_result_t = std::invoke_result_t <
+                  decltype (derivative)
+                , value_t const&
+            >;
+                auto
+            default_options = root_finding::newton_options_t <
+                  value_t
+                , function_result_t
+                , derivative_result_t
+            > {};
+            default_options.converged = newton_converged_with_scale (
+                value_t (scale)
+            );
+            return root_finding::newton (
+                  function
+                , derivative
+                , initial_guess
+                , default_options
+                , info
+            );
+        }
+        else
+        {
+            return detail::newton (
                   function
                 , derivative
                 , initial_guess

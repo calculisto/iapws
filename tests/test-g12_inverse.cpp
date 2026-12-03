@@ -372,6 +372,85 @@ TEST_CASE("g12_inverse.hpp: pressure")
         check_round_trip (std::type_identity <double> {});
         check_round_trip (std::type_identity <long double> {});
     }
+    SUBCASE("Low pressures")
+    {
+        // Down to 0 Pa, where the noise of the pressure, about
+        // epsilon / kappa_T, exceeds the relative tests of root_finding's
+        // default convergence test, the method converges, and the massic
+        // volume at the pressure found is the massic volume given, within
+        // 6 epsilons, in double and in long double (measured: 4 epsilons, and
+        // 0 failures, on 101 temperatures over 236-300 K at each pressure).
+        // With root_finding's default test, it doesn't converge at 81
+        // of these 404 states in double, and 43 in long double.
+            auto const
+        check_low_pressures = [] <class T> (std::type_identity <T>)
+        {
+            for (auto const pressure: { T (0), T (1), T (10), T (100) })
+            for (int i = 0; i <= 100; ++i)
+            {
+                    auto const
+                temperature = T (236) + (T (300) - T (236)) * T (i) / 100;
+                INFO ("T = ", temperature, ", p = ", pressure);
+                INFO ("sizeof (T) = ", sizeof (T));
+                    auto const
+                massic_volume = g12::massic_volume_tp (temperature, pressure);
+                    auto const
+                [found, found_info] = pressure_vt (
+                      massic_volume
+                    , temperature
+                    , iapws::info::evaluations
+                );
+                REQUIRE (found_info.converged);
+                    using std::abs;
+                CHECK (
+                       abs (
+                            g12::massic_volume_tp (temperature, found)
+                          / massic_volume
+                          - 1
+                       )
+                    <= 6 * std::numeric_limits <T>::epsilon ()
+                );
+            }
+        };
+        check_low_pressures (std::type_identity <double> {});
+        check_low_pressures (std::type_identity <long double> {});
+    }
+    SUBCASE("Default convergence test")
+    {
+        // From 0.1 MPa, the convergence test used without options is that of
+        // root_finding, given with its default options: the same pressure,
+        // bit for bit, in as many evaluations.
+        for (auto const& [temperature, pressure]: { 
+              std::pair { 236., 0.1e6 }
+            , std::pair { 300., 0.1e6 }
+            , std::pair { 241.5, 64e6 }
+            , std::pair { 257.1, 288e6 }
+            , std::pair { 300., 400e6 }
+         })
+        {
+            INFO ("T = ", temperature, ", p = ", pressure);
+                auto const
+            massic_volume = g12::massic_volume_tp (temperature, pressure);
+                auto const
+            [found, found_info] = pressure_vt (
+                  massic_volume
+                , temperature
+                , iapws::info::evaluations
+            );
+                auto const
+            [expected, expected_info] = pressure_vt (
+                  massic_volume
+                , temperature
+                , g12_optional_arguments_test::options_t {}
+                , iapws::info::evaluations
+            );
+            CHECK (found == expected);
+            CHECK (
+                   found_info.evaluation_count
+                == expected_info.evaluation_count
+            );
+        }
+    }
     SUBCASE("Every function")
     {
         // Each function at (v, T), (T, v), (rho, T) and (T, rho) is G12's at

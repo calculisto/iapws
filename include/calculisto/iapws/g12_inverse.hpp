@@ -11,6 +11,10 @@
 // their arguments, an initial guess of the pressure or the temperature, the
 // options of the method (root_finding::newton_options_t) and the info to
 // return, each of which may be omitted.
+// Without options, the pressure is found with the default ones, but with a
+// convergence test absolute below 0.1 MPa
+// (detail::newton_converged_with_scale), which the relative one is not near
+// 0 Pa, where the noise of the pressure exceeds it.
 //
 // There are no functions at (p, v) or (p, rho): the density has a maximum in
 // temperature, from 277.1 K at 0.1 MPa down to the homogeneous ice
@@ -72,6 +76,7 @@ detail
             , pressure_initial_guess
             , options
             , info
+            , iapws::detail::pressure_scale
         );
     }
 
