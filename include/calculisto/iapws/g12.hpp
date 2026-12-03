@@ -1,6 +1,8 @@
 #pragma once
 #include "detail/common.hpp"
 #include "detail/root_finding.hpp"
+#include <cmath>
+#include <limits>
 
     namespace 
 calculisto::thermodynamics::iapws::g12
@@ -131,120 +133,131 @@ detail
     };
 
         constexpr auto
-    omega (auto const& pi)
+    omega (auto const& pi) noexcept
     {
         return 2. + omega_0 * pi;
     }
-        using std::sqrt;
-        constexpr auto
-    K_2 = sqrt (1. + k_2 * k_2);
-
-        constexpr auto
-    K_1 (auto const& tau, auto const& pi)
+// K_2 of Eq. (5), in the type of the computation: std::sqrt isn't constexpr.
+        template <class T>
+        auto
+    K_2 () noexcept
     {
             using std::sqrt;
+        return sqrt (1. + T (k_2) * k_2);
+    }
+
+        auto
+    K_1 (auto const& tau, auto const& pi) noexcept
+    {
+            using std::pow, std::sqrt;
         return sqrt (
               pow (1. + k_0 * k_2 + k_1 * (pi - k_2 * tau), 2.) 
             - 4. * k_0 * k_1 * k_2 * (pi - k_2 * tau)
         );
     }
 
-        constexpr auto
-    L (auto const& tau, auto const& pi)
+        auto
+    L (auto const& tau, auto const& pi) noexcept
     {
-        return L_0 * K_2 / 2. / k_1 / k_2 * (
+        return L_0 * K_2 <decltype (tau + pi)> () / 2. / k_1 / k_2 * (
               1. + k_0 * k_2
             + k_1 * (pi + k_2 * tau) - K_1 (tau, pi)
         );
     }
 
-        constexpr auto
-    L_t (auto const& tau, auto const& pi)
+        auto
+    L_t (auto const& tau, auto const& pi) noexcept
     {
-        return (L_0 * K_2) / 2. * (1. 
+        return (L_0 * K_2 <decltype (tau + pi)> ()) / 2. * (1. 
             + (1. - k_0 * k_2 + k_1 * (pi - k_2 * tau)) / K_1 (tau, pi)
         );
     }
 
-        constexpr auto
-    L_p (auto const& tau, auto const& pi)
+        auto
+    L_p (auto const& tau, auto const& pi) noexcept
     {
-        return (L_0 * K_2 
+        return (L_0 * K_2 <decltype (tau + pi)> () 
             * (K_1 (tau, pi) + k_0 * k_2 - k_1 * pi + k_1 * k_2 * tau - 1.)
         ) / (2. * k_2 * K_1 (tau, pi));
     }
 
-        constexpr auto
-    L_tt (auto const& tau, auto const& pi)
+        auto
+    L_tt (auto const& tau, auto const& pi) noexcept
     {
-        return -2. * L_0 * K_2 * k_0 * k_1 * k_2 * k_2 / pow (K_1 (tau, pi), 3.);
+            using std::pow;
+        return -2. * L_0 * K_2 <decltype (tau + pi)> () * k_0 * k_1 * k_2 * k_2 / pow (K_1 (tau, pi), 3.);
     }
 
-        constexpr auto
-    L_tp (auto const& tau, auto const& pi)
+        auto
+    L_tp (auto const& tau, auto const& pi) noexcept
     {
-        return 2. * L_0 * K_2 * k_0 * k_1 * k_2 / pow (K_1 (tau, pi), 3.);
+            using std::pow;
+        return 2. * L_0 * K_2 <decltype (tau + pi)> () * k_0 * k_1 * k_2 / pow (K_1 (tau, pi), 3.);
     }
 
-        constexpr auto
-    L_pp (auto const& tau, auto const& pi)
+        auto
+    L_pp (auto const& tau, auto const& pi) noexcept
     {
-        return -2. * L_0 * K_2 * k_0 * k_1 / pow (K_1 (tau, pi), 3.);
+            using std::pow;
+        return -2. * L_0 * K_2 <decltype (tau + pi)> () * k_0 * k_1 / pow (K_1 (tau, pi), 3.);
     }
 
-        constexpr auto
-    Psi_r_t (auto const& tau, auto const& pi)
+        auto
+    Psi_r_t (auto const& tau, auto const& pi) noexcept
     {
-            const auto
+            auto const
         tau_ = tau + 1.;
-            const auto
+            auto const
         pi_ = pi + pi_0;
         return sum (c * a * pow (tau_, a - 1.) * pow (pi_, b) * exp (-d * pi_));
     }
 
-        constexpr auto
-    Psi_r_p (auto const& tau, auto const& pi)
+        auto
+    Psi_r_p (auto const& tau, auto const& pi) noexcept
     {
-            const auto
+            auto const
         tau_ = tau + 1.;
-            const auto
+            auto const
         pi_ = pi + pi_0;
         return sum (c * pow (tau_, a) * pow (pi_, b - 1.) * (b - d * pi_) * exp (-d * pi_));
     }
 
-        constexpr auto
-    Psi_r_tt (auto const& tau, auto const& pi)
+        auto
+    Psi_r_tt (auto const& tau, auto const& pi) noexcept
     {
-            const auto
+            auto const
         tau_ = tau + 1.;
-            const auto
+            auto const
         pi_ = pi + pi_0;
         return sum (c * a * (a - 1.) * pow (tau_, a - 2.) * pow (pi_, b) * exp (-d * pi_));
     }
-        constexpr auto
-    Psi_r_tp (auto const& tau, auto const& pi)
+        auto
+    Psi_r_tp (auto const& tau, auto const& pi) noexcept
     {
-            const auto
+            auto const
         tau_ = tau + 1.;
-            const auto
+            auto const
         pi_ = pi + pi_0;
         return sum (c * a * pow (tau_, a - 1.) * pow (pi_, b - 1.) * (b - d * pi_) * exp (-d * pi_));
     }
 
-        constexpr auto
-    Psi_r_pp (auto const& tau, auto const& pi)
+        auto
+    Psi_r_pp (auto const& tau, auto const& pi) noexcept
     {
-            const auto
+            auto const
         tau_ = tau + 1.;
-            const auto
+            auto const
         pi_ = pi + pi_0;
         return sum (c * pow (tau_, a) * pow (pi_, b - 2.) * (pow (d * pi_ - b, 2.) - b) * exp (-d * pi_));
     }
 
 
+// The root x of Eq. (8), found by Brent's method in the intervals of
+// Table 4, or NaN where they don't contain it (below the homogeneous ice
+// nucleation curve).
         template <class T>
-        constexpr auto
-    get_x (T const& tau, T const& pi)
+        auto
+    get_x (T const& tau, T const& pi) noexcept
     {
             auto
         f = [&](auto const x)
@@ -256,18 +269,18 @@ detail
                 + omega (pi) * (1. - 2. * x)
             ;
         };
-            const auto
+            auto const
         L_ = L (tau, pi);
-            const auto
+            auto const
         omega_ = omega (pi);
             T
         low;
             T
         hig;
-            using std::log, std::exp, std::min;
-            const auto
+            using std::log, std::exp, std::fmin;
+            auto const
         a_ = (10. / 9.) * (log (19.) - L_);
-            const auto
+            auto const
         b_ = (50. / 49.) * (log (99.) - L_);
         if (omega_ < a_)
         {
@@ -284,13 +297,24 @@ detail
             low = 0.99 * exp (-(50. / 49.) * L_ - omega_);
             hig = fmin (1.1 * exp (-L_ - omega_), 0.0101);
         }
+        // Written so that NaN values of f, from NaN or infinite arguments,
+        // give NaN too: root_finding::brent would take them for a sign
+        // change, and iterate on them.
+        if (not (f (low) * f (hig) <= 0.))
+        {
+            return std::numeric_limits <T>::quiet_NaN ();
+        }
+        // With a sign change, Brent's method converges and doesn't throw
+        // (measured: at most 89 evaluations of f, on 823794 random arguments
+        // up to 1e30).
         return root_finding::brent (f, low, hig);
     }
 
-        constexpr auto
-    p_H (auto const& temperature)
+        auto
+    p_H (auto const& temperature) noexcept
     {
-            const auto
+            using std::pow;
+            auto const
         theta = temperature / 235.15;
         return (
               0.1 
@@ -302,7 +326,7 @@ detail
         constexpr auto
     dp_H_dt (auto const& temperature)
     {
-            const auto
+            auto const
         theta = temperature / 235.15;
         return (
             + 228.27 * 6.243 * pow (theta, 6.243 - 1.)
@@ -315,9 +339,9 @@ detail
     }
     */
         constexpr auto
-    T_H (auto const& pressure)
+    T_H (auto const& pressure) noexcept
     {
-            const auto
+            auto const
         p = pressure / (1e6);
         return (
               172.82
@@ -339,20 +363,20 @@ detail
         temperature, tau, pi, x, phi, chi;
     };
 
-        constexpr auto
-    state_tp (auto const& temperature, auto const& pressure)
+        auto
+    state_tp (auto const& temperature, auto const& pressure) noexcept
     {
-            const auto
+            auto const
         tau = temperature / T_LL - 1.;
-            const auto
+            auto const
         pi = pressure / rho_0 / R / T_LL;
             using
         value_t = decltype (tau);
-            const auto
+            auto const
         x = get_x (tau, pi);
-            const auto
+            auto const
         phi = 2. * x - 1.;
-            const auto
+            auto const
         chi = 1. / (2. / (1. - phi * phi) - omega (pi));
         return state_t <value_t> {
               value_t (temperature)
@@ -366,10 +390,10 @@ detail
 
 // The properties at a state, Eqs. (13) to (17).
         template <class T>
-        constexpr auto
-    massic_volume (state_t <T> const& state)
+        auto
+    massic_volume (state_t <T> const& state) noexcept
     {
-            const auto
+            auto const
         [temperature, tau, pi, x, phi, chi] = state;
         return (
               (tau + 1) / 2.
@@ -379,17 +403,17 @@ detail
     }
 
         template <class T>
-        constexpr auto
-    density (state_t <T> const& state)
+        auto
+    density (state_t <T> const& state) noexcept
     {
         return 1. / massic_volume (state);
     }
 
         template <class T>
-        constexpr auto
-    massic_entropy (state_t <T> const& state)
+        auto
+    massic_entropy (state_t <T> const& state) noexcept
     {
-            const auto
+            auto const
         [temperature, tau, pi, x, phi, chi] = state;
         return - R * ((tau + 1.) * L_t (tau, pi) / 2. * (phi + 1.) + (
               x * L (tau, pi)
@@ -400,10 +424,10 @@ detail
     }
 
         template <class T>
-        constexpr auto
-    isothermal_compressibility (state_t <T> const& state)
+        auto
+    isothermal_compressibility (state_t <T> const& state) noexcept
     {
-            const auto
+            auto const
         [temperature, tau, pi, x, phi, chi] = state;
         return density (state) / rho_0 / rho_0 / R / T_LL * (
             (tau + 1.) / 2. * (
@@ -414,10 +438,10 @@ detail
     }
 
         template <class T>
-        constexpr auto
-    isobaric_cubic_expansion_coefficient (state_t <T> const& state)
+        auto
+    isobaric_cubic_expansion_coefficient (state_t <T> const& state) noexcept
     {
-            const auto
+            auto const
         [temperature, tau, pi, x, phi, chi] = state;
         return density (state) / rho_0 / T_LL * (
               L_tp (tau, pi) / 2. * (tau + 1.) * (phi + 1.)
@@ -432,10 +456,10 @@ detail
     }
 
         template <class T>
-        constexpr auto
-    massic_isobaric_heat_capacity (state_t <T> const& state)
+        auto
+    massic_isobaric_heat_capacity (state_t <T> const& state) noexcept
     {
-            const auto
+            auto const
         [temperature, tau, pi, x, phi, chi] = state;
         return -R * (tau + 1.) * (
               L_t (tau, pi) * (phi + 1)
@@ -448,8 +472,8 @@ detail
     }
 
         template <class T>
-        constexpr auto
-    massic_isochoric_heat_capacity (state_t <T> const& state)
+        auto
+    massic_isochoric_heat_capacity (state_t <T> const& state) noexcept
     {
         return massic_isobaric_heat_capacity (state)
             - state.temperature
@@ -460,8 +484,8 @@ detail
     }
 
         template <class T>
-        constexpr auto
-    speed_of_sound (state_t <T> const& state)
+        auto
+    speed_of_sound (state_t <T> const& state) noexcept
     {
         return pow (
               density (state)
@@ -474,18 +498,20 @@ detail
 } // namespace detail
 
 #define CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(NAME)                        \
-    constexpr auto                                                           \
+    auto                                                                     \
 NAME##_tp (                                                                  \
       auto const& temperature                                                \
     , auto const& pressure                                                   \
-){                                                                           \
+) noexcept                                                                   \
+{                                                                            \
     return detail::NAME (detail::state_tp (temperature, pressure));          \
 }                                                                            \
-    constexpr auto                                                           \
+    auto                                                                     \
 NAME##_pt (                                                                  \
       auto const& pressure                                                   \
     , auto const& temperature                                                \
-){                                                                           \
+) noexcept                                                                   \
+{                                                                            \
     return NAME##_tp (temperature, pressure);                                \
 }
 CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(massic_volume)
@@ -499,21 +525,25 @@ CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(speed_of_sound)
 #undef CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS
 
     constexpr auto
-homogeneous_ice_nucleation_limit_temperature_high_p (auto const& pressure)
+homogeneous_ice_nucleation_limit_temperature_high_p (
+    auto const& pressure
+) noexcept
 {
     return detail::T_H (pressure);
 }
-    constexpr auto
-homogeneous_ice_nucleation_limit_temperature_low_t (auto const& temperature)
+    auto
+homogeneous_ice_nucleation_limit_temperature_low_t (
+    auto const& temperature
+) noexcept
 {
     return detail::p_H (temperature);
 }
 
-    constexpr auto
+    auto
 homogeneous_ice_nucleation_limit_temperature_p (auto const& pressure)
 {
         using namespace detail;
-        const auto
+        auto const
     P_ = 198871388.776809;
     if (pressure > P_)
     {

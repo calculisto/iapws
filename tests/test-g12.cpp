@@ -1,8 +1,34 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
+#include <cmath>
+#include <limits>
 #include <utility>
 #include <calculisto/iapws/g12.hpp>
     using namespace calculisto::thermodynamics::iapws::g12;
+
+// The functions have no precondition: they don't throw.
+    namespace
+g12_noexcept_test
+{
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
+    static_assert (noexcept (NAME##_tp (250., 1e5)));                        \
+    static_assert (noexcept (NAME##_pt (1e5, 250.)));
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_volume)
+CALCULISTO_IAPWS_TEST_FUNCTION(density)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_entropy)
+CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_compressibility)
+CALCULISTO_IAPWS_TEST_FUNCTION(isobaric_cubic_expansion_coefficient)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_isochoric_heat_capacity)
+CALCULISTO_IAPWS_TEST_FUNCTION(speed_of_sound)
+#undef CALCULISTO_IAPWS_TEST_FUNCTION
+static_assert (noexcept (
+    homogeneous_ice_nucleation_limit_temperature_high_p (300e6)
+));
+static_assert (noexcept (
+    homogeneous_ice_nucleation_limit_temperature_low_t (200.)
+));
+} // namespace g12_noexcept_test
 
 TEST_CASE("g12.hpp")
 {
@@ -124,6 +150,37 @@ TEST_CASE("g12.hpp")
                    NAME##_pt (pressure, temperature)                         \
                 == NAME##_tp (temperature, pressure)                         \
             );
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_volume)
+            CALCULISTO_IAPWS_TEST_FUNCTION(density)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_entropy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_compressibility)
+            CALCULISTO_IAPWS_TEST_FUNCTION(isobaric_cubic_expansion_coefficient)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_isochoric_heat_capacity)
+            CALCULISTO_IAPWS_TEST_FUNCTION(speed_of_sound)
+#undef CALCULISTO_IAPWS_TEST_FUNCTION
+        }
+    }
+    SUBCASE("No root in the intervals of Table 4")
+    {
+        // Where the intervals of Table 4 don't contain the root of Eq. (8),
+        // e.g. at 200 K and 0.1 MPa, below the homogeneous ice nucleation
+        // curve, and for NaN or infinite arguments, the functions give NaN.
+            auto const
+        nan = std::numeric_limits <double>::quiet_NaN ();
+            auto const
+        infinity = std::numeric_limits <double>::infinity ();
+        for (auto const& [temperature, pressure]: {
+              std::pair { 200., 0.1e6 }
+            , std::pair { nan, 0.1e6 }
+            , std::pair { 250., nan }
+            , std::pair { infinity, 0.1e6 }
+            , std::pair { 250., -infinity }
+        })
+        {
+            INFO ("T = ", temperature, ", p = ", pressure);
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
+            CHECK (std::isnan (NAME##_tp (temperature, pressure)));
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_volume)
             CALCULISTO_IAPWS_TEST_FUNCTION(density)
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_entropy)
