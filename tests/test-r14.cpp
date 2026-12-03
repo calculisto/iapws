@@ -11,32 +11,32 @@ TEST_CASE("r14.hpp")
         // curve, within half a unit of their last digit (measured: 0.85 half
         // unit at worst, ice VII).
         CHECK (
-               ih::melting_pressure_t (260.) / 1e6
+               ice_ih::melting_pressure_t (260.) / 1e6
             == within_half_unit ({ 138.268, 5e-4 })
         );
         CHECK (
-               iii::melting_pressure_t (254.) / 1e6
+               ice_iii::melting_pressure_t (254.) / 1e6
             == within_half_unit ({ 268.685, 5e-4 })
         );
         CHECK (
-               v::melting_pressure_t (265.) / 1e6
+               ice_v::melting_pressure_t (265.) / 1e6
             == within_half_unit ({ 479.640, 5e-4 })
         );
         CHECK (
-               vi::melting_pressure_t (320.) / 1e6
+               ice_vi::melting_pressure_t (320.) / 1e6
             == within_half_unit ({ 1356.76, 5e-3 })
         );
         CHECK (
-               vii::melting_pressure_t (550.) / 1e6
+               ice_vii::melting_pressure_t (550.) / 1e6
             == within_half_unit ({ 6308.71, 5e-3 })
         );
         CHECK (
-               ih::sublimation_pressure_t (230.) / 1e6
+               ice_ih::sublimation_pressure_t (230.) / 1e6
             == within_half_unit ({ 8.94735e-6, 5e-12 })
         );
         CHECK (
                sublimation_pressure_t (230.)
-            == ih::sublimation_pressure_t (230.)
+            == ice_ih::sublimation_pressure_t (230.)
         );
     }
     SUBCASE("Triple point")
@@ -48,11 +48,11 @@ TEST_CASE("r14.hpp")
         // which a change of a coefficient of Eq. (6) in its last digit
         // exceeds, where Table 3 doesn't see it.
         CHECK (
-               ih::melting_pressure_t (273.16)
+               ice_ih::melting_pressure_t (273.16)
             == relative_approx (611.657, 1e-15)
         );
         CHECK (
-               ih::sublimation_pressure_t (273.16)
+               ice_ih::sublimation_pressure_t (273.16)
             == relative_approx (611.657, 1e-15)
         );
     }
@@ -78,43 +78,43 @@ TEST_CASE("r14.hpp")
             }
         };
             double const
-        iii_temperatures[] { 251.165, 253., 254., 256.164 };
+        ice_iii_temperatures[] { 251.165, 253., 254., 256.164 };
         check_round_trip (
               [] (double temperature)
               {
-                return iii::melting_pressure_t (temperature);
+                return ice_iii::melting_pressure_t (temperature);
               }
             , [] (double pressure)
               {
-                return iii::melting_temperature_p (pressure);
+                return ice_iii::melting_temperature_p (pressure);
               }
-            , iii_temperatures
+            , ice_iii_temperatures
         );
             double const
-        v_temperatures[] { 256.164, 260., 265., 273.31 };
+        ice_v_temperatures[] { 256.164, 260., 265., 273.31 };
         check_round_trip (
               [] (double temperature)
               {
-                return v::melting_pressure_t (temperature);
+                return ice_v::melting_pressure_t (temperature);
               }
             , [] (double pressure)
               {
-                return v::melting_temperature_p (pressure);
+                return ice_v::melting_temperature_p (pressure);
               }
-            , v_temperatures
+            , ice_v_temperatures
         );
             double const
-        vi_temperatures[] { 273.31, 300., 320., 355. };
+        ice_vi_temperatures[] { 273.31, 300., 320., 355. };
         check_round_trip (
               [] (double temperature)
               {
-                return vi::melting_pressure_t (temperature);
+                return ice_vi::melting_pressure_t (temperature);
               }
             , [] (double pressure)
               {
-                return vi::melting_temperature_p (pressure);
+                return ice_vi::melting_temperature_p (pressure);
               }
-            , vi_temperatures
+            , ice_vi_temperatures
         );
     }
 }

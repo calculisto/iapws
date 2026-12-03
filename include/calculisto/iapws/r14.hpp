@@ -8,7 +8,7 @@ calculisto::thermodynamics::iapws::r14
 r14_08_2011
 {
     namespace
-ih
+ice_ih
 {
     constexpr auto
 melting_pressure_t (auto const& temperature)
@@ -35,9 +35,9 @@ sublimation_pressure_t (auto const& temperature)
         + -0.610598130e1 * pow (theta, 0.170333333e1 )
     )) * (611.657);
 }
-} // namespace ih
+} // namespace ice_ih
     namespace
-iii
+ice_iii
 {
     constexpr auto
 melting_pressure_t (auto const& temperature)
@@ -57,9 +57,9 @@ melting_temperature_p (auto const& pressure)
     pi = pressure / (208.566e6);
     return pow ((pi - 1. + 0.299948) / 0.299948, 1. / 60.) * (251.165);
 }
-} // namespace iii
+} // namespace ice_iii
     namespace
-v
+ice_v
 {
     constexpr auto
 melting_pressure_t (auto const& temperature)
@@ -79,9 +79,9 @@ melting_temperature_p (auto const& pressure)
     pi = pressure / (350.1e6);
     return pow ((pi - 1. + 1.18721) / 1.18721, 1. / 8.) * (256.164);
 }
-} // namespace v
+} // namespace ice_v
     namespace
-vi
+ice_vi
 {
     constexpr auto
 melting_pressure_t (auto const& temperature)
@@ -101,9 +101,9 @@ melting_temperature_p (auto const& pressure)
     pi = pressure / (632.4e6);
     return pow ((pi - 1. + 1.07476) / 1.07476, 1. / 4.6) * (273.31);
 }
-} // namespace vi
+} // namespace ice_vi
     namespace
-vii
+ice_vii
 {
     constexpr auto
 melting_pressure_t (auto const& temperature)
@@ -117,7 +117,7 @@ melting_pressure_t (auto const& temperature)
         + 0.806106e-7 * (1. - pow (theta, 22.))
     )) * (2216e6);
 }
-} // namespace vii
+} // namespace ice_vii
 /* Not possible.
     constexpr auto
 melting_pressure_t (auto const& temperature)
@@ -128,7 +128,7 @@ melting_pressure_t (auto const& temperature)
     constexpr auto
 sublimation_pressure_t (auto const& temperature)
 {
-    return ih::sublimation_pressure_t (temperature);
+    return ice_ih::sublimation_pressure_t (temperature);
 }
 
 } // namespace r14_08_2011
