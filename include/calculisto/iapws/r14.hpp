@@ -77,35 +77,85 @@ sublimation_b1 = 0.333333333e-2;
 sublimation_b2 = 0.120666667e1;
     constexpr auto
 sublimation_b3 = 0.170333333e1;
+
+// The reduced melting pressure pi of Eq. (1), and its derivative in
+// temperature, in 1/K.
+    auto
+reduced_melting_pressure_t (auto const& temperature) noexcept
+{
+        using std::pow;
+        auto const
+    theta = temperature / r14::detail::triple_point_temperature;
+    return
+          1.
+        + melting_a1 * (1. - pow (theta, melting_b1))
+        + melting_a2 * (1. - pow (theta, melting_b2))
+        + melting_a3 * (1. - pow (theta, melting_b3))
+    ;
+}
+    auto
+d_reduced_melting_pressure_d_temperature_t (
+    auto const& temperature
+) noexcept
+{
+        using std::pow;
+        auto const
+    theta = temperature / r14::detail::triple_point_temperature;
+    return -(
+          melting_a1 * melting_b1 * pow (theta, melting_b1 - 1.)
+        + melting_a2 * melting_b2 * pow (theta, melting_b2 - 1.)
+        + melting_a3 * melting_b3 * pow (theta, melting_b3 - 1.)
+    ) / r14::detail::triple_point_temperature;
+}
+
+// The logarithm of the reduced sublimation pressure, ln pi of Eq. (6), and
+// its derivative in temperature, in 1/K.
+    auto
+log_reduced_sublimation_pressure_t (auto const& temperature) noexcept
+{
+        using std::pow;
+        auto const
+    theta = temperature / r14::detail::triple_point_temperature;
+    return (1. / theta) * (
+          sublimation_a1 * pow (theta, sublimation_b1)
+        + sublimation_a2 * pow (theta, sublimation_b2)
+        + sublimation_a3 * pow (theta, sublimation_b3)
+    );
+}
+    auto
+d_log_reduced_sublimation_pressure_d_temperature_t (
+    auto const& temperature
+) noexcept
+{
+        using std::pow;
+        auto const
+    theta = temperature / r14::detail::triple_point_temperature;
+    return (
+          sublimation_a1 * (sublimation_b1 - 1.)
+            * pow (theta, sublimation_b1 - 2.)
+        + sublimation_a2 * (sublimation_b2 - 1.)
+            * pow (theta, sublimation_b2 - 2.)
+        + sublimation_a3 * (sublimation_b3 - 1.)
+            * pow (theta, sublimation_b3 - 2.)
+    ) / r14::detail::triple_point_temperature;
+}
 } // namespace detail
 
 // The melting pressure of ice Ih, Eq. (1), from 251.165 K to 273.16 K.
     auto
 melting_pressure_t (auto const& temperature) noexcept
 {
-        using std::pow;
-        auto const
-    theta = temperature / r14::detail::triple_point_temperature;
-    return (
-          1.
-        + detail::melting_a1 * (1. - pow (theta, detail::melting_b1))
-        + detail::melting_a2 * (1. - pow (theta, detail::melting_b2))
-        + detail::melting_a3 * (1. - pow (theta, detail::melting_b3))
-    ) * r14::detail::triple_point_pressure;
+    return detail::reduced_melting_pressure_t (temperature)
+        * r14::detail::triple_point_pressure;
 }
 
 // The sublimation pressure of ice Ih, Eq. (6), from 50 K to 273.16 K.
     auto
 sublimation_pressure_t (auto const& temperature) noexcept
 {
-        using std::pow, std::exp;
-        auto const
-    theta = temperature / r14::detail::triple_point_temperature;
-    return exp ((1. / theta) * (
-          detail::sublimation_a1 * pow (theta, detail::sublimation_b1)
-        + detail::sublimation_a2 * pow (theta, detail::sublimation_b2)
-        + detail::sublimation_a3 * pow (theta, detail::sublimation_b3)
-    )) * r14::detail::triple_point_pressure;
+        using std::exp;
+    return exp (detail::log_reduced_sublimation_pressure_t (temperature))
+        * r14::detail::triple_point_pressure;
 }
 } // namespace ice_ih
 
@@ -245,6 +295,35 @@ b1 = -1.;
 b2 = 5.;
     constexpr auto
 b3 = 22.;
+
+// The logarithm of the reduced melting pressure, ln pi of Eq. (5), and its
+// derivative in temperature, in 1/K.
+    auto
+log_reduced_melting_pressure_t (auto const& temperature) noexcept
+{
+        using std::pow;
+        auto const
+    theta = temperature / ice_vi_ice_vii_liquid_triple_point_temperature;
+    return
+          a1 * (1. - pow (theta, b1))
+        + a2 * (1. - pow (theta, b2))
+        + a3 * (1. - pow (theta, b3))
+    ;
+}
+    auto
+d_log_reduced_melting_pressure_d_temperature_t (
+    auto const& temperature
+) noexcept
+{
+        using std::pow;
+        auto const
+    theta = temperature / ice_vi_ice_vii_liquid_triple_point_temperature;
+    return -(
+          a1 * b1 * pow (theta, b1 - 1.)
+        + a2 * b2 * pow (theta, b2 - 1.)
+        + a3 * b3 * pow (theta, b3 - 1.)
+    ) / ice_vi_ice_vii_liquid_triple_point_temperature;
+}
 } // namespace detail
 
 // The melting pressure of ice VII, Eq. (5), from 355 K to 715 K, the highest
@@ -252,14 +331,9 @@ b3 = 22.;
     auto
 melting_pressure_t (auto const& temperature) noexcept
 {
-        using std::pow, std::exp;
-        auto const
-    theta = temperature / ice_vi_ice_vii_liquid_triple_point_temperature;
-    return exp (
-          detail::a1 * (1. - pow (theta, detail::b1))
-        + detail::a2 * (1. - pow (theta, detail::b2))
-        + detail::a3 * (1. - pow (theta, detail::b3))
-    ) * ice_vi_ice_vii_liquid_triple_point_pressure;
+        using std::exp;
+    return exp (detail::log_reduced_melting_pressure_t (temperature))
+        * ice_vi_ice_vii_liquid_triple_point_pressure;
 }
 } // namespace ice_vii
 
