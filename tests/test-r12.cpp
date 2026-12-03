@@ -1,17 +1,50 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
+#include <type_traits>
 #include <utility>
 #include <calculisto/iapws/r12.hpp>
     using namespace calculisto::thermodynamics::iapws::r12;
+
+// Each function computes in the type of its arguments, at least double:
+// long double if one of them is a long double.
+    namespace
+r12_argument_types_test
+{
+        using
+    d = double;
+        using
+    ld = long double;
+#define CALCULISTO_IAPWS_TEST_TYPES(NAME, A, B)                               \
+    static_assert (std::is_same_v <decltype (NAME##_##A##B (d {}, d {})), d>); \
+    static_assert (                                                          \
+        std::is_same_v <decltype (NAME##_##A##B (ld {}, ld {})), ld>         \
+    );                                                                       \
+    static_assert (                                                          \
+        std::is_same_v <decltype (NAME##_##A##B (d {}, ld {})), ld>          \
+    );                                                                       \
+    static_assert (                                                          \
+        std::is_same_v <decltype (NAME##_##A##B (ld {}, d {})), ld>          \
+    );                                                                       \
+    static_assert (std::is_same_v <decltype (NAME##_##A##B (0, 0)), d>);
+CALCULISTO_IAPWS_TEST_TYPES(viscosity, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(viscosity, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(industrial::viscosity, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(industrial::viscosity, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(industrial::viscosity, p, t)
+CALCULISTO_IAPWS_TEST_TYPES(industrial::viscosity, t, p)
+#undef CALCULISTO_IAPWS_TEST_TYPES
+} // namespace r12_argument_types_test
 
 TEST_CASE("r12.hpp")
 {
     SUBCASE("Table 4 of R12-08")
     {
         // The viscosity (uPa s) at (T, rho), within half a unit of its last
-        // digit (measured: 0.97 half unit at worst). Table 4 is computed
-        // without the critical enhancement (mu2 = 1), which differs from 1
-        // by less than 1e-9 at these points.
+        // digit, in double and in long double (measured: 0.97 half unit at
+        // worst in both). Table 4 is computed without the critical
+        // enhancement (mu2 = 1), as Section 3 recommends for industrial use:
+        // it differs from 1 by less than 1e-9 at these points, so the
+        // viscosity with it and the industrial one both give the table.
             struct
         row_t
         {
@@ -34,21 +67,38 @@ TEST_CASE("r12.hpp")
             , { 1173.15,  100., {   47.640433, 5e-7 } }
             , { 1173.15,  400., {   64.154608, 5e-7 } }
         };
-        for (auto const& row: table_4)
+            auto const
+        check_row = [] <class T> (std::type_identity <T>, row_t const& row)
         {
+                auto const
+            t = T (row.temperature);
+                auto const
+            rho = T (row.density);
+                auto const
+            d = [] (T value) { return static_cast <double> (value); };
             INFO ("T = ", row.temperature, ", rho = ", row.density);
+            INFO ("sizeof (T) = ", sizeof (T));
             CHECK (
-                   viscosity_td (row.temperature, row.density) * 1e6
+                   d (viscosity_td (t, rho) * 1e6)
                 == within_half_unit (row.viscosity)
             );
+            CHECK (
+                   d (industrial::viscosity_td (t, rho) * 1e6)
+                == within_half_unit (row.viscosity)
+            );
+        };
+        for (auto const& row: table_4)
+        {
+            check_row (std::type_identity <double> {}, row);
+            check_row (std::type_identity <long double> {}, row);
         }
     }
     SUBCASE("Table 5 of R12-08")
     {
         // The correlation length (nm), the critical enhancement and the
         // viscosity (uPa s) near the critical point, within half a unit of
-        // their last digit (measured: 0.87, 0.81 and 0.95 half unit at
-        // worst).
+        // their last digit, in double and in long double (measured: 0.87,
+        // 0.81 and 0.95 half unit at worst in both).
             struct
         row_t
         {
@@ -72,25 +122,34 @@ TEST_CASE("r12.hpp")
             , { 647.35, 422.
               , {  1.876244, 5e-7 }, { 1.00596332, 5e-9 }, { 49.436256, 5e-7 } }
         };
-        for (auto const& row: table_5)
+            auto const
+        check_row = [] <class T> (std::type_identity <T>, row_t const& row)
         {
                 auto const
-            t = row.temperature;
+            t = T (row.temperature);
                 auto const
-            rho = row.density;
-            INFO ("T = ", t, ", rho = ", rho);
+            rho = T (row.density);
+                auto const
+            d = [] (T value) { return static_cast <double> (value); };
+            INFO ("T = ", row.temperature, ", rho = ", row.density);
+            INFO ("sizeof (T) = ", sizeof (T));
             CHECK (
-                   detail::xi (t, rho) * 1e9
+                   d (detail::xi (t, rho) * 1e9)
                 == within_half_unit (row.correlation_length)
             );
             CHECK (
-                   detail::mu_2 (t, rho)
+                   d (detail::mu_2 (t, rho))
                 == within_half_unit (row.critical_enhancement)
             );
             CHECK (
-                   viscosity_td (t, rho) * 1e6
+                   d (viscosity_td (t, rho) * 1e6)
                 == within_half_unit (row.viscosity)
             );
+        };
+        for (auto const& row: table_5)
+        {
+            check_row (std::type_identity <double> {}, row);
+            check_row (std::type_identity <long double> {}, row);
         }
     }
     SUBCASE("Continuity of the critical enhancement")
@@ -141,43 +200,6 @@ TEST_CASE("r12.hpp")
             CHECK (
                    viscosity_dt (density, temperature)
                 == viscosity_td (temperature, density)
-            );
-        }
-    }
-    SUBCASE("Industrial use: Table 4 of R12-08")
-    {
-        // Table 4 is computed without the critical enhancement, as Section 3
-        // recommends for industrial use: the same values, within half a unit
-        // of their last digit (measured: 0.97 half unit at worst).
-            struct
-        row_t
-        {
-                double
-            temperature, density;
-                printed_t
-            viscosity;
-        };
-            row_t const
-        table_4[] {
-              {  298.15,  998., {  889.735100, 5e-7 } }
-            , {  298.15, 1200., { 1437.649467, 5e-7 } }
-            , {  373.15, 1000., {  307.883622, 5e-7 } }
-            , {  433.15,    1., {   14.538324, 5e-7 } }
-            , {  433.15, 1000., {  217.685358, 5e-7 } }
-            , {  873.15,    1., {   32.619287, 5e-7 } }
-            , {  873.15,  100., {   35.802262, 5e-7 } }
-            , {  873.15,  600., {   77.430195, 5e-7 } }
-            , { 1173.15,    1., {   44.217245, 5e-7 } }
-            , { 1173.15,  100., {   47.640433, 5e-7 } }
-            , { 1173.15,  400., {   64.154608, 5e-7 } }
-        };
-        for (auto const& row: table_4)
-        {
-            INFO ("T = ", row.temperature, ", rho = ", row.density);
-            CHECK (
-                   industrial::viscosity_td (row.temperature, row.density)
-                 * 1e6
-                == within_half_unit (row.viscosity)
             );
         }
     }
