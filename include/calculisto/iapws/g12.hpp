@@ -377,12 +377,14 @@ detail
         auto
     state_tp (auto const& temperature, auto const& pressure) noexcept
     {
-            auto const
-        tau = temperature / T_LL - 1.;
-            auto const
-        pi = pressure / rho_0 / R / T_LL;
+        // The type of the computation: that of the arguments, at least
+        // double.
             using
-        value_t = decltype (tau);
+        value_t = decltype (temperature * pressure * 1.);
+            auto const
+        tau = value_t (temperature) / T_LL - 1.;
+            auto const
+        pi = value_t (pressure) / rho_0 / R / T_LL;
             auto const
         x = get_x (tau, pi);
             auto const

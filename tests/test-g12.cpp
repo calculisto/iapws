@@ -2,6 +2,7 @@
 #include "test_tools.hpp"
 #include <cmath>
 #include <limits>
+#include <type_traits>
 #include <utility>
 #include <calculisto/finite_difference/finite_difference.hpp>
 #include <calculisto/iapws/g12.hpp>
@@ -9,6 +10,36 @@
 #include <calculisto/iapws/r6_inverse.hpp>
     using namespace calculisto::thermodynamics::iapws::g12;
     using calculisto::finite_difference::central_finite_difference;
+
+// Each function computes in the type of its arguments, at least double.
+    namespace
+g12_argument_types_test
+{
+        using
+    d = double;
+        using
+    ld = long double;
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
+    static_assert (std::is_same_v <decltype (NAME##_tp (d {}, d {})), d>);  \
+    static_assert (std::is_same_v <decltype (NAME##_tp (ld {}, ld {})), ld>);\
+    static_assert (std::is_same_v <decltype (NAME##_tp (ld {}, d {})), ld>); \
+    static_assert (std::is_same_v <decltype (NAME##_tp (d {}, ld {})), ld>); \
+    static_assert (std::is_same_v <decltype (NAME##_tp (0, 0)), d>);
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_volume)
+CALCULISTO_IAPWS_TEST_FUNCTION(density)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_entropy)
+CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_compressibility)
+CALCULISTO_IAPWS_TEST_FUNCTION(isobaric_cubic_expansion_coefficient)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_isochoric_heat_capacity)
+CALCULISTO_IAPWS_TEST_FUNCTION(speed_of_sound)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_gibbs_free_energy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_enthalpy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_internal_energy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_helmholtz_free_energy)
+CALCULISTO_IAPWS_TEST_FUNCTION(isentropic_compressibility)
+#undef CALCULISTO_IAPWS_TEST_FUNCTION
+} // namespace g12_argument_types_test
 
 // The functions have no precondition: they don't throw.
     namespace
@@ -44,8 +75,9 @@ TEST_CASE("g12.hpp")
     SUBCASE("Table 5 of G12-15")
     {
         // The values for program verification of G12-15, at (T, p), within
-        // half a unit of their last digit (measured: 0.96 half unit at
-        // worst, the thermal expansion coefficient at 273.15 K): the
+        // half a unit of their last digit, in double and in long double
+        // (measured: 0.96 half unit at worst in both, the thermal expansion
+        // coefficient at 273.15 K): the
         // density, the thermal expansion coefficient (1e-4/K), the
         // isothermal compressibility (1/MPa), the isobaric heat capacity, the
         // speed of sound, and x and L.
@@ -56,7 +88,7 @@ TEST_CASE("g12.hpp")
             temperature, pressure;
                 printed_t
               density
-            , isobaric_cubic_expansion_coefficient
+            , expansion_coefficient
             , isothermal_compressibility
             , isobaric_heat_capacity
             , speed_of_sound
@@ -111,37 +143,46 @@ TEST_CASE("g12.hpp")
                 , { 1.4345145, 5e-8 }
               }
         };
-        for (auto const& row: table_5)
+            auto const
+        check = [&] <class T> (std::type_identity <T>)
         {
                 auto const
-            t = row.temperature;
-                auto const
-            p = row.pressure;
-                auto const
-            tau = t / detail::T_LL - 1.;
-                auto const
-            pi = p / detail::rho_0 / detail::R / detail::T_LL;
-            INFO ("T = ", t, ", p = ", p);
-            CHECK (density_tp (t, p) == within_half_unit (row.density));
-            CHECK (
-                   isobaric_cubic_expansion_coefficient_tp (t, p) * 1e4
-                == within_half_unit (row.isobaric_cubic_expansion_coefficient)
-            );
-            CHECK (
-                   isothermal_compressibility_tp (t, p) * 1e6
-                == within_half_unit (row.isothermal_compressibility)
-            );
-            CHECK (
-                   massic_isobaric_heat_capacity_tp (t, p)
-                == within_half_unit (row.isobaric_heat_capacity)
-            );
-            CHECK (
-                   speed_of_sound_tp (t, p)
-                == within_half_unit (row.speed_of_sound)
-            );
-            CHECK (detail::get_x (tau, pi) == within_half_unit (row.x));
-            CHECK (detail::L (tau, pi) == within_half_unit (row.L));
-        }
+            d = [] (T value) { return static_cast <double> (value); };
+            for (auto const& row: table_5)
+            {
+                    auto const
+                t = T (row.temperature);
+                    auto const
+                p = T (row.pressure);
+                    auto const
+                tau = t / detail::T_LL - 1.;
+                    auto const
+                pi = p / detail::rho_0 / detail::R / detail::T_LL;
+                INFO ("T = ", row.temperature, ", p = ", row.pressure);
+                INFO ("sizeof (T) = ", sizeof (T));
+                CHECK (d (density_tp (t, p)) == within_half_unit (row.density));
+                CHECK (
+                       d (isobaric_cubic_expansion_coefficient_tp (t, p) * 1e4)
+                    == within_half_unit (row.expansion_coefficient)
+                );
+                CHECK (
+                       d (isothermal_compressibility_tp (t, p) * 1e6)
+                    == within_half_unit (row.isothermal_compressibility)
+                );
+                CHECK (
+                       d (massic_isobaric_heat_capacity_tp (t, p))
+                    == within_half_unit (row.isobaric_heat_capacity)
+                );
+                CHECK (
+                       d (speed_of_sound_tp (t, p))
+                    == within_half_unit (row.speed_of_sound)
+                );
+                CHECK (d (detail::get_x (tau, pi)) == within_half_unit (row.x));
+                CHECK (d (detail::L (tau, pi)) == within_half_unit (row.L));
+            }
+        };
+        check (std::type_identity <double> {});
+        check (std::type_identity <long double> {});
     }
     SUBCASE("Arguments in pressure and temperature")
     {
