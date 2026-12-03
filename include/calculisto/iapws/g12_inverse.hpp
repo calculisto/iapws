@@ -298,7 +298,7 @@ NAME##_td (                                                                     
 
 ISTO_IAPWS_G12_INVERSE_GEN(massic_entropy)
 ISTO_IAPWS_G12_INVERSE_GEN(isothermal_compressibility)
-ISTO_IAPWS_G12_INVERSE_GEN(thermal_expansion_coefficient)
+ISTO_IAPWS_G12_INVERSE_GEN(isobaric_cubic_expansion_coefficient)
 ISTO_IAPWS_G12_INVERSE_GEN(massic_isobaric_heat_capacity)
 ISTO_IAPWS_G12_INVERSE_GEN(massic_isochoric_heat_capacity)
 ISTO_IAPWS_G12_INVERSE_GEN(speed_of_sound)

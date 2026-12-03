@@ -430,7 +430,7 @@ isothermal_compressibility_pt (
     return isothermal_compressibility_tp (temperature, pressure);
 }
     constexpr auto
-thermal_expansion_coefficient_tp (
+isobaric_cubic_expansion_coefficient_tp (
       auto const& temperature
     , auto const& pressure
 ){
@@ -453,11 +453,11 @@ thermal_expansion_coefficient_tp (
     );
 }
     constexpr auto
-thermal_expansion_coefficient_pt (
+isobaric_cubic_expansion_coefficient_pt (
       auto const& pressure
     , auto const& temperature
 ){
-    return thermal_expansion_coefficient_tp (temperature, pressure);
+    return isobaric_cubic_expansion_coefficient_tp (temperature, pressure);
 }
 
     constexpr auto
@@ -496,7 +496,10 @@ massic_isochoric_heat_capacity_tp (
 ){
     return massic_isobaric_heat_capacity_tp (temperature, pressure)
         - temperature
-        * pow (thermal_expansion_coefficient_tp (temperature, pressure), 2) 
+        * pow (
+              isobaric_cubic_expansion_coefficient_tp (temperature, pressure)
+            , 2
+          )
         / density_tp (temperature, pressure) 
         / isothermal_compressibility_tp (temperature, pressure)
     ;

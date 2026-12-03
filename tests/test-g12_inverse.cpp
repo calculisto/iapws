@@ -12,11 +12,11 @@ TEST_CASE("g12.hpp")
     CHECK(pressure_td                      ( 250.   , 1090.45677) == Approx {  200e6         }.scale (fabs ( 200e6        )));
     CHECK(pressure_td                      ( 200.   , 1185.02800) == Approx {  400e6         }.scale (fabs ( 400e6        )));
     CHECK(pressure_td                      ( 250.   , 1151.71517) == Approx {  400e6         }.scale (fabs ( 400e6        )));
-    CHECK(thermal_expansion_coefficient_td ( 273.15 , 999.84229144720587 ) == Approx {  -0.683042e-4  }.scale (fabs ( -0.683042e-4 )));
-    CHECK(thermal_expansion_coefficient_td ( 235.15 , 968.09998689675638 ) == Approx {  -29.63381e-4  }.scale (fabs ( -29.63381e-4 )));
-    CHECK(thermal_expansion_coefficient_td ( 250.   , 1090.45677) == Approx {  3.267768e-4   }.scale (fabs ( 3.267768e-4  )));
-    CHECK(thermal_expansion_coefficient_td ( 200.   , 1185.02800) == Approx {  6.716009e-4   }.scale (fabs ( 6.716009e-4  )));
-    CHECK(thermal_expansion_coefficient_td ( 250.   , 1151.71517) == Approx {  4.929927e-4   }.scale (fabs ( 4.929927e-4  )));
+    CHECK(isobaric_cubic_expansion_coefficient_td ( 273.15 , 999.84229144720587 ) == Approx {  -0.683042e-4  }.scale (fabs ( -0.683042e-4 )));
+    CHECK(isobaric_cubic_expansion_coefficient_td ( 235.15 , 968.09998689675638 ) == Approx {  -29.63381e-4  }.scale (fabs ( -29.63381e-4 )));
+    CHECK(isobaric_cubic_expansion_coefficient_td ( 250.   , 1090.45677) == Approx {  3.267768e-4   }.scale (fabs ( 3.267768e-4  )));
+    CHECK(isobaric_cubic_expansion_coefficient_td ( 200.   , 1185.02800) == Approx {  6.716009e-4   }.scale (fabs ( 6.716009e-4  )));
+    CHECK(isobaric_cubic_expansion_coefficient_td ( 250.   , 1151.71517) == Approx {  4.929927e-4   }.scale (fabs ( 4.929927e-4  )));
     CHECK(isothermal_compressibility_td    ( 273.15 , 999.84229144720587 ) == Approx {  5.088499e-10  }.scale (fabs ( 5.088499e-10 )));
     CHECK(isothermal_compressibility_td    ( 235.15 , 968.09998689675638 ) == Approx {  11.580785e-10 }.scale (fabs ( 11.580785e-10)));
     CHECK(isothermal_compressibility_td    ( 250.   , 1090.45677) == Approx {  3.361311e-10  }.scale (fabs ( 3.361311e-10 )));
@@ -38,11 +38,11 @@ TEST_CASE("g12.hpp")
     CHECK(pressure_dt                      ( 1090.45677 , 250.   ) == Approx {  200e6         }.scale (fabs ( 200e6        )));
     CHECK(pressure_dt                      ( 1185.02800 , 200.   ) == Approx {  400e6         }.scale (fabs ( 400e6        )));
     CHECK(pressure_dt                      ( 1151.71517 , 250.   ) == Approx {  400e6         }.scale (fabs ( 400e6        )));
-    CHECK(thermal_expansion_coefficient_dt ( 999.84229144720587  , 273.15 ) == Approx {  -0.683042e-4  }.scale (fabs ( -0.683042e-4 )));
-    CHECK(thermal_expansion_coefficient_dt ( 968.09998689675638  , 235.15 ) == Approx {  -29.63381e-4  }.scale (fabs ( -29.63381e-4 )));
-    CHECK(thermal_expansion_coefficient_dt ( 1090.45677 , 250.   ) == Approx {  3.267768e-4   }.scale (fabs ( 3.267768e-4  )));
-    CHECK(thermal_expansion_coefficient_dt ( 1185.02800 , 200.   ) == Approx {  6.716009e-4   }.scale (fabs ( 6.716009e-4  )));
-    CHECK(thermal_expansion_coefficient_dt ( 1151.71517 , 250.   ) == Approx {  4.929927e-4   }.scale (fabs ( 4.929927e-4  )));
+    CHECK(isobaric_cubic_expansion_coefficient_dt ( 999.84229144720587  , 273.15 ) == Approx {  -0.683042e-4  }.scale (fabs ( -0.683042e-4 )));
+    CHECK(isobaric_cubic_expansion_coefficient_dt ( 968.09998689675638  , 235.15 ) == Approx {  -29.63381e-4  }.scale (fabs ( -29.63381e-4 )));
+    CHECK(isobaric_cubic_expansion_coefficient_dt ( 1090.45677 , 250.   ) == Approx {  3.267768e-4   }.scale (fabs ( 3.267768e-4  )));
+    CHECK(isobaric_cubic_expansion_coefficient_dt ( 1185.02800 , 200.   ) == Approx {  6.716009e-4   }.scale (fabs ( 6.716009e-4  )));
+    CHECK(isobaric_cubic_expansion_coefficient_dt ( 1151.71517 , 250.   ) == Approx {  4.929927e-4   }.scale (fabs ( 4.929927e-4  )));
     CHECK(isothermal_compressibility_dt    ( 999.84229144720587  , 273.15 ) == Approx {  5.088499e-10  }.scale (fabs ( 5.088499e-10 )));
     CHECK(isothermal_compressibility_dt    ( 968.09998689675638  , 235.15 ) == Approx {  11.580785e-10 }.scale (fabs ( 11.580785e-10)));
     CHECK(isothermal_compressibility_dt    ( 1090.45677 , 250.   ) == Approx {  3.361311e-10  }.scale (fabs ( 3.361311e-10 )));
@@ -106,7 +106,7 @@ TEST_CASE("g12.hpp")
         CALCULISTO_IAPWS_TEST_FUNCTION(pressure)
         CALCULISTO_IAPWS_TEST_FUNCTION(massic_entropy)
         CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_compressibility)
-        CALCULISTO_IAPWS_TEST_FUNCTION(thermal_expansion_coefficient)
+        CALCULISTO_IAPWS_TEST_FUNCTION(isobaric_cubic_expansion_coefficient)
         CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
         CALCULISTO_IAPWS_TEST_FUNCTION(massic_isochoric_heat_capacity)
         CALCULISTO_IAPWS_TEST_FUNCTION(speed_of_sound)

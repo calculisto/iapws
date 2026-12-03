@@ -21,7 +21,7 @@ TEST_CASE("g12.hpp")
             temperature, pressure;
                 printed_t
               density
-            , thermal_expansion_coefficient
+            , isobaric_cubic_expansion_coefficient
             , isothermal_compressibility
             , isobaric_heat_capacity
             , speed_of_sound
@@ -89,8 +89,8 @@ TEST_CASE("g12.hpp")
             INFO ("T = ", t, ", p = ", p);
             CHECK (density_tp (t, p) == within_half_unit (row.density));
             CHECK (
-                   thermal_expansion_coefficient_tp (t, p) * 1e4
-                == within_half_unit (row.thermal_expansion_coefficient)
+                   isobaric_cubic_expansion_coefficient_tp (t, p) * 1e4
+                == within_half_unit (row.isobaric_cubic_expansion_coefficient)
             );
             CHECK (
                    isothermal_compressibility_tp (t, p) * 1e6
@@ -128,7 +128,7 @@ TEST_CASE("g12.hpp")
             CALCULISTO_IAPWS_TEST_FUNCTION(density)
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_entropy)
             CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_compressibility)
-            CALCULISTO_IAPWS_TEST_FUNCTION(thermal_expansion_coefficient)
+            CALCULISTO_IAPWS_TEST_FUNCTION(isobaric_cubic_expansion_coefficient)
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_isochoric_heat_capacity)
             CALCULISTO_IAPWS_TEST_FUNCTION(speed_of_sound)
