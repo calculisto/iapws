@@ -1,5 +1,6 @@
 #pragma once
 #include "r6.hpp"
+#include "r7.hpp"
 
     namespace 
 calculisto::thermodynamics::iapws::r12
@@ -144,5 +145,40 @@ viscosity_dt (auto const& density, auto const& temperature)
 {
     return viscosity_td (temperature, density);
 }
+
+// The viscosity for industrial use, as Section 3 of R12-08 recommends:
+// without the critical enhancement (mu2 = 1), which is significant only near
+// the critical point (Eq. (13)), and at (p, T) with the density of
+// IAPWS-IF97 (R7). It is valid where IAPWS-IF97 is (up to 100 MPa), outside
+// the near-critical region: beyond, R7 gives meaningless densities (e.g.
+// negative ones at 500 MPa).
+    namespace
+industrial
+{
+    auto
+viscosity_td (auto const& temperature, auto const& density) noexcept
+{
+        auto const
+    t = temperature / (647.096);
+        auto const
+    d = density / (322.);
+    return (detail::mu_0 (t) * detail::mu_1 (t, d)) * (1e-6);
+}
+    auto
+viscosity_dt (auto const& density, auto const& temperature) noexcept
+{
+    return viscosity_td (temperature, density);
+}
+    auto
+viscosity_pt (auto const& pressure, auto const& temperature) noexcept
+{
+    return viscosity_td (temperature, r7::density_pt (pressure, temperature));
+}
+    auto
+viscosity_tp (auto const& temperature, auto const& pressure) noexcept
+{
+    return viscosity_pt (pressure, temperature);
+}
+} // namespace industrial
 } // namespace r12_08_2008
 } // namespace calculisto::thermodynamics::iapws::r12

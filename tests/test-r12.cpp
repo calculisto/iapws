@@ -144,4 +144,91 @@ TEST_CASE("r12.hpp")
             );
         }
     }
+    SUBCASE("Industrial use: Table 4 of R12-08")
+    {
+        // Table 4 is computed without the critical enhancement, as Section 3
+        // recommends for industrial use: the same values, within half a unit
+        // of their last digit (measured: 0.97 half unit at worst).
+            struct
+        row_t
+        {
+                double
+            temperature, density;
+                printed_t
+            viscosity;
+        };
+            row_t const
+        table_4[] {
+              {  298.15,  998., {  889.735100, 5e-7 } }
+            , {  298.15, 1200., { 1437.649467, 5e-7 } }
+            , {  373.15, 1000., {  307.883622, 5e-7 } }
+            , {  433.15,    1., {   14.538324, 5e-7 } }
+            , {  433.15, 1000., {  217.685358, 5e-7 } }
+            , {  873.15,    1., {   32.619287, 5e-7 } }
+            , {  873.15,  100., {   35.802262, 5e-7 } }
+            , {  873.15,  600., {   77.430195, 5e-7 } }
+            , { 1173.15,    1., {   44.217245, 5e-7 } }
+            , { 1173.15,  100., {   47.640433, 5e-7 } }
+            , { 1173.15,  400., {   64.154608, 5e-7 } }
+        };
+        for (auto const& row: table_4)
+        {
+            INFO ("T = ", row.temperature, ", rho = ", row.density);
+            CHECK (
+                   industrial::viscosity_td (row.temperature, row.density)
+                 * 1e6
+                == within_half_unit (row.viscosity)
+            );
+        }
+    }
+    SUBCASE("Industrial use: without the critical enhancement")
+    {
+        // At the critical density, 0.25 K above the critical temperature,
+        // the critical enhancement is 1.09 (Table 5): the industrial
+        // viscosity is the viscosity divided by it, within 1e-15 (measured:
+        // 1.7e-16).
+            auto const
+        temperature = 647.35;
+            auto const
+        density = 322.;
+        CHECK (
+               industrial::viscosity_td (temperature, density)
+            == relative_approx (
+                  viscosity_td (temperature, density)
+                / detail::mu_2 (temperature, density)
+                , 1e-15
+               )
+        );
+    }
+    SUBCASE("Industrial use: arguments in pressure and temperature")
+    {
+        // The function in (p, T) is the function in (T, rho) at the density
+        // of IAPWS-IF97 (R7), bit for bit, and the functions in (rho, T) and
+        // (T, p) give the values of those in (T, rho) and (p, T).
+        for (auto const& [pressure, temperature]: {
+              std::pair { 0.1e6, 300. }
+            , std::pair { 10e6, 650. }
+            , std::pair { 50e6, 1073.15 }
+        })
+        {
+            INFO ("p = ", pressure, ", T = ", temperature);
+                auto const
+            density = calculisto::thermodynamics::iapws::r7::density_pt (
+                  pressure
+                , temperature
+            );
+            CHECK (
+                   industrial::viscosity_pt (pressure, temperature)
+                == industrial::viscosity_td (temperature, density)
+            );
+            CHECK (
+                   industrial::viscosity_tp (temperature, pressure)
+                == industrial::viscosity_pt (pressure, temperature)
+            );
+            CHECK (
+                   industrial::viscosity_dt (density, temperature)
+                == industrial::viscosity_td (temperature, density)
+            );
+        }
+    }
 }
