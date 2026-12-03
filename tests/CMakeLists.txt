@@ -33,6 +33,7 @@ add_executable (tests
     test-r12.cpp
     test-r12_inverse.cpp
     test-r14.cpp
+    test-r14_inverse.cpp
 )
 target_link_libraries (tests PRIVATE
     calculisto::iapws
