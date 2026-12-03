@@ -16,7 +16,8 @@
 // detail/root_finding.hpp: after the pressure, an initial guess of the
 // temperature, the options of the method (root_finding::newton_options_t) and
 // the info to return, each of which may be omitted. The melting temperatures of
-// ices III, V and VI are in r14.hpp.
+// ices III, V and VI are in r14.hpp; melting_temperature_p gives that of the
+// ice in equilibrium with the liquid at any pressure.
     namespace
 calculisto::thermodynamics::iapws::r14_inverse
 {
@@ -270,6 +271,56 @@ melting_temperature_p (
     );
 }
 } // namespace ice_vii
+
+// The melting temperature, that of the ice in equilibrium with the liquid
+// at the pressure: ice Ih up to the triple point ice Ih-ice III-liquid
+// (208.566 MPa), then ices III, V and VI up to the triple points of Table 1,
+// then ice VII; each curve includes the triple point at its upper end. Unlike
+// the melting pressure, it is a function: the melting temperatures of the
+// ices don't overlap in pressure. Below the triple point solid-liquid-gas
+// (611.657 Pa), the curve of ice Ih is extrapolated. Where the temperature
+// has a closed form (ices III, V and VI), no root is searched for: a guess
+// and options given are unused, and the info notes 0 evaluations.
+    template <class Pressure, class... Optional>
+    requires iapws::detail::newton_arguments <Optional...>
+    auto
+melting_temperature_p (
+      Pressure const& pressure
+    , Optional const&... optional
+){
+        using
+    result_t = decltype (ice_ih::melting_temperature_p (pressure, optional...));
+        auto const
+    closed_form = [] (auto const& temperature) -> result_t
+    {
+        if constexpr (
+            iapws::detail::optional_info_tag <Optional...> == info::tag::none
+        ){
+            return temperature;
+        }
+        else
+        {
+            return { temperature, {} };
+        }
+    };
+    if (pressure <= r14::ice_ih_ice_iii_liquid_triple_point_pressure)
+    {
+        return ice_ih::melting_temperature_p (pressure, optional...);
+    }
+    if (pressure <= r14::ice_iii_ice_v_liquid_triple_point_pressure)
+    {
+        return closed_form (r14::ice_iii::melting_temperature_p (pressure));
+    }
+    if (pressure <= r14::ice_v_ice_vi_liquid_triple_point_pressure)
+    {
+        return closed_form (r14::ice_v::melting_temperature_p (pressure));
+    }
+    if (pressure <= r14::ice_vi_ice_vii_liquid_triple_point_pressure)
+    {
+        return closed_form (r14::ice_vi::melting_temperature_p (pressure));
+    }
+    return ice_vii::melting_temperature_p (pressure, optional...);
+}
 
 // The sublimation temperature, that of ice Ih.
     template <class Pressure, class... Optional>

@@ -2,6 +2,7 @@
 #include "test_tools.hpp"
 #include <cmath>
 #include <limits>
+#include <utility>
 #include <type_traits>
 #include <calculisto/iapws/r14_inverse.hpp>
     using namespace calculisto::thermodynamics::iapws;
@@ -62,6 +63,10 @@ CALCULISTO_IAPWS_TEST_FORMS(
 CALCULISTO_IAPWS_TEST_FORMS(
       sublimation_temperature_p
     , sublimation_temperature_p_accepts
+)
+CALCULISTO_IAPWS_TEST_FORMS(
+      melting_temperature_p
+    , melting_temperature_p_accepts
 )
 #undef CALCULISTO_IAPWS_TEST_FORMS
 
@@ -321,5 +326,138 @@ TEST_CASE("r14_inverse.hpp")
             ).second.converged
         );
         CHECK_THROWS (ice_vii::melting_temperature_p (pressure));
+    }
+    SUBCASE("Melting temperature")
+    {
+        // The melting temperature is that of the ice of the pressure, bit
+        // for bit: ice Ih up to 208.566 MPa, then ices III, V, VI and VII,
+        // each curve including the triple point at its upper end.
+            auto const
+        ice_ih_t = [] (double p)
+        {
+            return ice_ih::melting_temperature_p (p);
+        };
+            auto const
+        ice_iii_t = [] (double p)
+        {
+            return r14::ice_iii::melting_temperature_p (p);
+        };
+            auto const
+        ice_v_t = [] (double p)
+        {
+            return r14::ice_v::melting_temperature_p (p);
+        };
+            auto const
+        ice_vi_t = [] (double p)
+        {
+            return r14::ice_vi::melting_temperature_p (p);
+        };
+            auto const
+        ice_vii_t = [] (double p)
+        {
+            return ice_vii::melting_temperature_p (p);
+        };
+            auto const
+        check = [] (double pressure, auto const& expected)
+        {
+            INFO ("p = ", pressure);
+            CHECK (melting_temperature_p (pressure) == expected (pressure));
+        };
+            auto const
+        above = [] (double pressure)
+        {
+            return std::nextafter (pressure, 2 * pressure);
+        };
+        check (611.657, ice_ih_t);
+        check (138.268e6, ice_ih_t);
+        check (208.566e6, ice_ih_t);
+        check (above (208.566e6), ice_iii_t);
+        check (268.685e6, ice_iii_t);
+        check (350.1e6, ice_iii_t);
+        check (above (350.1e6), ice_v_t);
+        check (479.640e6, ice_v_t);
+        check (632.4e6, ice_v_t);
+        check (above (632.4e6), ice_vi_t);
+        check (1356.76e6, ice_vi_t);
+        check (2216e6, ice_vi_t);
+        check (above (2216e6), ice_vii_t);
+        check (6308.71e6, ice_vii_t);
+    }
+    SUBCASE("Melting temperature at the triple points")
+    {
+        // The equations of two ices meet at their triple point only within
+        // their fits: the melting temperature jumps there by less than
+        // 1e-4 K (measured: 7.7e-5 K at worst, at 2216 MPa).
+        for (auto pressure: { 208.566e6, 350.1e6, 632.4e6, 2216e6 })
+        {
+            INFO ("p = ", pressure);
+            CHECK (
+                   std::abs (
+                        melting_temperature_p (
+                            std::nextafter (pressure, 2 * pressure)
+                        )
+                      - melting_temperature_p (pressure)
+                   )
+                <= 1e-4
+            );
+        }
+    }
+    SUBCASE("Melting temperature: optional arguments")
+    {
+        // Where the temperature is found by Newton's method (ices Ih and
+        // VII), the optional arguments are passed on; where it has a closed
+        // form (ices III, V and VI), they are unused, and the info notes a
+        // convergence without evaluation.
+            auto const
+        guess = 255.;
+            auto const
+        options = r14_optional_arguments_test::options_t {
+            .converged = [] (auto const&...) { return true; }
+        };
+        for (auto pressure: { 138.268e6, 6308.71e6 })
+        {
+            INFO ("p = ", pressure);
+                auto const
+            expected = pressure < 208.566e6
+                ? ice_ih::melting_temperature_p (
+                      pressure
+                    , guess
+                    , options
+                    , info::evaluations
+                  )
+                : ice_vii::melting_temperature_p (
+                      pressure
+                    , guess
+                    , options
+                    , info::evaluations
+                  )
+            ;
+                auto const
+            found = melting_temperature_p (
+                  pressure
+                , guess
+                , options
+                , info::evaluations
+            );
+            CHECK (found.first == expected.first);
+            CHECK (
+                   found.second.evaluation_count
+                == expected.second.evaluation_count
+            );
+        }
+        for (auto pressure: { 268.685e6, 479.640e6, 1356.76e6 })
+        {
+            INFO ("p = ", pressure);
+                auto const
+            [found, found_info] = melting_temperature_p (
+                  pressure
+                , guess
+                , options
+                , info::evaluations
+            );
+            CHECK (found == melting_temperature_p (pressure));
+            CHECK (found_info.converged);
+            CHECK (found_info.evaluation_count == 0);
+        }
     }
 }
