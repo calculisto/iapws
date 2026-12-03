@@ -1,30 +1,120 @@
 #include <doctest/doctest.h>
-    using doctest::Approx;
+#include "test_tools.hpp"
 #include <calculisto/iapws/r14.hpp>
     using namespace calculisto::thermodynamics::iapws::r14;
 
 TEST_CASE("r14.hpp")
 {
-SUBCASE("main API")
-{
-    CHECK( ih::melting_pressure_t (260.0) == Approx {  138.268e6 }.scale (1e8).epsilon (1e-6));
-    CHECK(iii::melting_pressure_t (254.0) == Approx {  268.685e6 }.scale (1e8).epsilon (1e-6));
-    CHECK(  v::melting_pressure_t (265.0) == Approx {  479.640e6 }.scale (1e8).epsilon (1e-6));
-    CHECK( vi::melting_pressure_t (320.0) == Approx { 1356.760e6 }.scale (1e9).epsilon (1e-5));
-    CHECK(vii::melting_pressure_t (550.0) == Approx { 6308.710e6 }.scale (1e9).epsilon (1e-6));
-    CHECK( ih::sublimation_pressure_t (230.0) == Approx { 8.94735 }.scale (1e0).epsilon (1e-6));
-
-    CHECK(iii::melting_temperature_p ( 268.685e6) == Approx { 254.0 }.scale (1e3).epsilon (1e-6));
-    CHECK(  v::melting_temperature_p ( 479.640e6) == Approx { 265.0 }.scale (1e8).epsilon (1e-6));
-    CHECK( vi::melting_temperature_p (1356.760e6) == Approx { 320.0 }.scale (1e9).epsilon (1e-5));
-
-/* Not possible.
-    CHECK(melting_pressure_t (260.0) == Approx {  138.268e6 }.scale (1e8).epsilon (1e-8));
-    CHECK(melting_pressure_t (254.0) == Approx {  268.685e6 }.scale (1e8).epsilon (1e-8));
-    CHECK(melting_pressure_t (265.0) == Approx {  479.640e6 }.scale (1e8).epsilon (1e-8));
-    CHECK(melting_pressure_t (320.0) == Approx { 1356.760e6 }.scale (1e9).epsilon (1e-8));
-    CHECK(melting_pressure_t (550.0) == Approx { 6305.710e6 }.scale (1e9).epsilon (1e-8));
-    CHECK(sublimation_pressure_t (230.0) == Approx { 8.94735e-6 }.scale (1e-6).epsilon (1e-8));
-*/
-} // SUBCASE("main API")
-} // TEST_CASE("r14.hpp")
+    SUBCASE("Table 3 of R14-08(2011)")
+    {
+        // The pressures (MPa) on the melting curves and on the sublimation
+        // curve, within half a unit of their last digit (measured: 0.85 half
+        // unit at worst, ice VII).
+        CHECK (
+               ih::melting_pressure_t (260.) / 1e6
+            == within_half_unit ({ 138.268, 5e-4 })
+        );
+        CHECK (
+               iii::melting_pressure_t (254.) / 1e6
+            == within_half_unit ({ 268.685, 5e-4 })
+        );
+        CHECK (
+               v::melting_pressure_t (265.) / 1e6
+            == within_half_unit ({ 479.640, 5e-4 })
+        );
+        CHECK (
+               vi::melting_pressure_t (320.) / 1e6
+            == within_half_unit ({ 1356.76, 5e-3 })
+        );
+        CHECK (
+               vii::melting_pressure_t (550.) / 1e6
+            == within_half_unit ({ 6308.71, 5e-3 })
+        );
+        CHECK (
+               ih::sublimation_pressure_t (230.) / 1e6
+            == within_half_unit ({ 8.94735e-6, 5e-12 })
+        );
+        CHECK (
+               sublimation_pressure_t (230.)
+            == ih::sublimation_pressure_t (230.)
+        );
+    }
+    SUBCASE("Triple point")
+    {
+        // At the triple point solid-liquid-gas, the melting pressure of ice
+        // Ih, Eq. (1), and the sublimation pressure, Eq. (6), are the
+        // triple-point pressure: each term of Eq. (1) vanishes, and the
+        // coefficients of Eq. (6) sum to 0. Within 1e-15 (measured: exact),
+        // which a change of a coefficient of Eq. (6) in its last digit
+        // exceeds, where Table 3 doesn't see it.
+        CHECK (
+               ih::melting_pressure_t (273.16)
+            == relative_approx (611.657, 1e-15)
+        );
+        CHECK (
+               ih::sublimation_pressure_t (273.16)
+            == relative_approx (611.657, 1e-15)
+        );
+    }
+    SUBCASE("Melting temperatures")
+    {
+        // The melting temperatures of ices III, V and VI, Eqs. (2) to (4)
+        // solved for the temperature, give back the temperature of the
+        // pressure they solve for, within 2 eps, 4.4e-16 (measured: 1 eps at
+        // worst, over their ranges).
+            auto const
+        check_round_trip = [] (
+              auto const& pressure_t
+            , auto const& temperature_p
+            , auto const& temperatures
+        ){
+            for (auto t: temperatures)
+            {
+                INFO ("T = ", t);
+                CHECK (
+                       temperature_p (pressure_t (t))
+                    == relative_approx (t, 4.4e-16)
+                );
+            }
+        };
+            double const
+        iii_temperatures[] { 251.165, 253., 254., 256.164 };
+        check_round_trip (
+              [] (double temperature)
+              {
+                return iii::melting_pressure_t (temperature);
+              }
+            , [] (double pressure)
+              {
+                return iii::melting_temperature_p (pressure);
+              }
+            , iii_temperatures
+        );
+            double const
+        v_temperatures[] { 256.164, 260., 265., 273.31 };
+        check_round_trip (
+              [] (double temperature)
+              {
+                return v::melting_pressure_t (temperature);
+              }
+            , [] (double pressure)
+              {
+                return v::melting_temperature_p (pressure);
+              }
+            , v_temperatures
+        );
+            double const
+        vi_temperatures[] { 273.31, 300., 320., 355. };
+        check_round_trip (
+              [] (double temperature)
+              {
+                return vi::melting_pressure_t (temperature);
+              }
+            , [] (double pressure)
+              {
+                return vi::melting_temperature_p (pressure);
+              }
+            , vi_temperatures
+        );
+    }
+}
