@@ -1,7 +1,7 @@
 cmake_minimum_required (VERSION 3.25)
 
 project (calculisto_iapws
-    VERSION 0.0.0
+    VERSION 0.1.0
     DESCRIPTION "The IAPWS formulations of the properties of water"
     LANGUAGES CXX
 )
