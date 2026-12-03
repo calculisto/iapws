@@ -2,84 +2,54 @@
 #include "r12.hpp"
 #include "r6_inverse.hpp"
 #include "detail/root_finding.hpp"
+#include <utility>
 
-
-    namespace 
+// The viscosity of R12 at (p, T), the density found by R6's inverse
+// (r6_inverse::density_pt), as Section 2.4 of R12-08 recommends. It follows
+// the common interface described in detail/root_finding.hpp: after its
+// arguments, an initial guess of the density, the options of the method
+// (root_finding::newton_options_t) and the info to return, each of which may
+// be omitted. The viscosity for industrial use at (p, T),
+// r12::industrial::viscosity_pt, needs no root finding: it takes the density
+// of IAPWS-IF97 (R7).
+    namespace
 calculisto::thermodynamics::iapws::r12_inverse
 {
-    inline namespace 
+    inline namespace
 r12_08_2008
 {
-    template <info_tag_t InfoTag = info::tag::none>
-    constexpr auto
+    template <class Pressure, class Temperature, class... Optional>
+    requires iapws::detail::newton_arguments <Optional...>
+    auto
 viscosity_pt (
-      auto const& pressure
-    , auto const& temperature
-    , auto const& initial_guess
-    , info_t <InfoTag> info = info::none
+      Pressure const& pressure
+    , Temperature const& temperature
+    , Optional const&... optional
 ){
-        const auto
-    density = r6_inverse::density_pt (
-          pressure
-        , temperature
-        , initial_guess
-        , info
-    );
-    if constexpr (InfoTag != info::tag::none)
-    {
-        return std::pair { 
-              r12::viscosity_dt (density.first, temperature)
-            , density.second 
-        };
+        auto const
+    density = r6_inverse::density_pt (pressure, temperature, optional...);
+    if constexpr (
+        iapws::detail::optional_info_tag <Optional...> == info::tag::none
+    ){
+        return r12::viscosity_dt (density, temperature);
     }
     else
     {
-        return r12::viscosity_dt (density, temperature);
+        return std::pair {
+              r12::viscosity_dt (density.first, temperature)
+            , density.second
+        };
     }
 }
-    template <info_tag_t InfoTag>
-    constexpr auto
-viscosity_pt (
-      auto const& pressure
-    , auto const& temperature
-    , info_t <InfoTag> info
-){
-    return viscosity_pt (
-          pressure
-        , temperature
-        , r6_inverse::initial_density_pt (pressure, temperature)
-        , info
-    );
-}
-    constexpr auto
-viscosity_pt (auto const& pressure, auto const& temperature)
-{
-    return viscosity_pt (pressure, temperature, info::none);
-}
-
-    template <info_tag_t InfoTag = info::tag::none>
-    constexpr auto
+    template <class Temperature, class Pressure, class... Optional>
+    requires iapws::detail::newton_arguments <Optional...>
+    auto
 viscosity_tp (
-      auto const& temperature
-    , auto const& pressure
-    , auto const& initial_guess
-    , info_t <InfoTag> info = info::none
+      Temperature const& temperature
+    , Pressure const& pressure
+    , Optional const&... optional
 ){
-    return viscosity_pt (pressure, temperature, initial_guess, info);
-}
-    template <info_tag_t InfoTag>
-    constexpr auto
-viscosity_tp (
-      auto const& temperature
-    , auto const& pressure
-    , info_t <InfoTag> info
-){
-    return viscosity_pt (pressure, temperature, info);
-}
-    constexpr auto
-viscosity_tp (auto const& temperature, auto const& pressure)
-{
-    return viscosity_pt (pressure, temperature, info::none);
+    return viscosity_pt (pressure, temperature, optional...);
 }
 } // namespace r12_08_2008
 } // namespace calculisto::thermodynamics::iapws::r12_inverse

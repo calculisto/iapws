@@ -1,44 +1,206 @@
 #include <doctest/doctest.h>
-    using doctest::Approx;
+#include "test_tools.hpp"
+#include <type_traits>
+#include <utility>
 #include <calculisto/iapws/r12_inverse.hpp>
+    using namespace calculisto::thermodynamics::iapws;
     using namespace calculisto::thermodynamics::iapws::r12_inverse;
-    using namespace calculisto::thermodynamics::iapws::r6;
+
+// The common interface of the functions that find roots: after their
+// arguments, a guess, the options and the info, each of which may be omitted,
+// in that order (detail/root_finding.hpp).
+    namespace
+r12_optional_arguments_test
+{
+        namespace
+    root_finding = calculisto::root_finding;
+        using
+    d = double;
+        using
+    options_t = root_finding::newton_options_t <double, double, double>;
+        using
+    info_e = decltype (info::evaluations);
+
+        template <class... Arguments>
+        concept
+    viscosity_pt_accepts = requires (Arguments const&... arguments)
+    {
+        viscosity_pt (arguments...);
+    };
+        template <class... Arguments>
+        concept
+    viscosity_tp_accepts = requires (Arguments const&... arguments)
+    {
+        viscosity_tp (arguments...);
+    };
+
+#define CALCULISTO_IAPWS_TEST_FORMS(ACCEPTS)                                  \
+    static_assert (ACCEPTS <d, d>);                                          \
+    static_assert (ACCEPTS <d, d, d>);                                       \
+    static_assert (ACCEPTS <d, d, options_t>);                               \
+    static_assert (ACCEPTS <d, d, info_e>);                                  \
+    static_assert (ACCEPTS <d, d, d, options_t>);                            \
+    static_assert (ACCEPTS <d, d, d, info_e>);                               \
+    static_assert (ACCEPTS <d, d, options_t, info_e>);                       \
+    static_assert (ACCEPTS <d, d, d, options_t, info_e>);                    \
+    static_assert (not ACCEPTS <d, d, info_e, d>);                           \
+    static_assert (not ACCEPTS <d, d, options_t, d>);                        \
+    static_assert (not ACCEPTS <d, d, info_e, options_t>);                   \
+    static_assert (not ACCEPTS <d, d, d, d>);                                \
+    static_assert (not ACCEPTS <d, d, int>);                                 \
+    static_assert (not ACCEPTS <d, d, d, options_t, info_e, info_e>);
+CALCULISTO_IAPWS_TEST_FORMS(viscosity_pt_accepts)
+CALCULISTO_IAPWS_TEST_FORMS(viscosity_tp_accepts)
+#undef CALCULISTO_IAPWS_TEST_FORMS
+
+// Each function can still be named with the types of its arguments, the
+// optional ones omitted, e.g. to be passed to central_finite_difference.
+    static_assert (std::is_pointer_v <decltype (&viscosity_pt <d, d>)>);
+    static_assert (std::is_pointer_v <decltype (&viscosity_tp <d, d>)>);
+} // namespace r12_optional_arguments_test
 
 TEST_CASE("r12_inverse.hpp")
 {
-    CHECK(viscosity_tp ( 298.15, pressure_td ( 298.15,  998.)) == Approx {  889.735100e-6 }.scale (1e-3).epsilon (1e-6));
-    CHECK(viscosity_tp ( 298.15, pressure_td ( 298.15, 1200.)) == Approx { 1437.649467e-6 }.scale (1e-2).epsilon (1e-6));
-    CHECK(viscosity_tp ( 373.15, pressure_td ( 373.15, 1000.)) == Approx {  307.883622e-6 }.scale (1e-3).epsilon (1e-6));
-    CHECK(viscosity_tp ( 433.15, pressure_td ( 433.15,    1.)) == Approx {   14.538324e-6 }.scale (1e-4).epsilon (1e-6));
-    CHECK(viscosity_tp ( 433.15, pressure_td ( 433.15, 1000.)) == Approx {  217.685358e-6 }.scale (1e-3).epsilon (1e-6));
-    CHECK(viscosity_tp ( 873.15, pressure_td ( 873.15,    1.)) == Approx {   32.619287e-6 }.scale (1e-4).epsilon (1e-6));
-    CHECK(viscosity_tp ( 873.15, pressure_td ( 873.15,  100.)) == Approx {   35.802262e-6 }.scale (1e-4).epsilon (1e-6));
-    CHECK(viscosity_tp ( 873.15, pressure_td ( 873.15,  600.)) == Approx {   77.430195e-6 }.scale (1e-4).epsilon (1e-6));
-    CHECK(viscosity_tp (1173.15, pressure_td (1173.15,    1.)) == Approx {   44.217245e-6 }.scale (1e-4).epsilon (1e-6));
-    CHECK(viscosity_tp (1173.15, pressure_td (1173.15,  100.)) == Approx {   47.640433e-6 }.scale (1e-4).epsilon (1e-6));
-    CHECK(viscosity_tp (1173.15, pressure_td (1173.15,  400.)) == Approx {   64.154608e-6 }.scale (1e-4).epsilon (1e-6));
-    CHECK(viscosity_tp ( 647.35, pressure_td ( 647.35,  122.)) == Approx { 25.520677e-6 }.scale (1e-5).epsilon (1e-8));
-    CHECK(viscosity_tp ( 647.35, pressure_td ( 647.35,  222.)) == Approx { 31.337589e-6 }.scale (1e-5).epsilon (1e-8));
-    CHECK(viscosity_tp ( 647.35, pressure_td ( 647.35,  272.)) == Approx { 36.228143e-6 }.scale (1e-5).epsilon (1e-8));
-    CHECK(viscosity_tp ( 647.35, pressure_td ( 647.35,  322.)) == Approx { 42.961579e-6 }.scale (1e-5).epsilon (1e-8));
-    CHECK(viscosity_tp ( 647.35, pressure_td ( 647.35,  372.)) == Approx { 45.688204e-6 }.scale (1e-5).epsilon (1e-8));
-    CHECK(viscosity_tp ( 647.35, pressure_td ( 647.35,  422.)) == Approx { 49.436256e-6 }.scale (1e-5).epsilon (1e-8));
-
-    CHECK(viscosity_pt (pressure_dt ( 998.,  298.15),  298.15) == Approx {  889.735100e-6 }.scale (1e-3).epsilon (1e-6));
-    CHECK(viscosity_pt (pressure_dt (1200.,  298.15),  298.15) == Approx { 1437.649467e-6 }.scale (1e-2).epsilon (1e-6));
-    CHECK(viscosity_pt (pressure_dt (1000.,  373.15),  373.15) == Approx {  307.883622e-6 }.scale (1e-3).epsilon (1e-6));
-    CHECK(viscosity_pt (pressure_dt (   1.,  433.15),  433.15) == Approx {   14.538324e-6 }.scale (1e-4).epsilon (1e-6));
-    CHECK(viscosity_pt (pressure_dt (1000.,  433.15),  433.15) == Approx {  217.685358e-6 }.scale (1e-3).epsilon (1e-6));
-    CHECK(viscosity_pt (pressure_dt (   1.,  873.15),  873.15) == Approx {   32.619287e-6 }.scale (1e-4).epsilon (1e-6));
-    CHECK(viscosity_pt (pressure_dt ( 100.,  873.15),  873.15) == Approx {   35.802262e-6 }.scale (1e-4).epsilon (1e-6));
-    CHECK(viscosity_pt (pressure_dt ( 600.,  873.15),  873.15) == Approx {   77.430195e-6 }.scale (1e-4).epsilon (1e-6));
-    CHECK(viscosity_pt (pressure_dt (   1., 1173.15), 1173.15) == Approx {   44.217245e-6 }.scale (1e-4).epsilon (1e-6));
-    CHECK(viscosity_pt (pressure_dt ( 100., 1173.15), 1173.15) == Approx {   47.640433e-6 }.scale (1e-4).epsilon (1e-6));
-    CHECK(viscosity_pt (pressure_dt ( 400., 1173.15), 1173.15) == Approx {   64.154608e-6 }.scale (1e-4).epsilon (1e-6));
-    CHECK(viscosity_pt (pressure_dt ( 122.,  647.35),  647.35) == Approx { 25.520677e-6 }.scale (1e-5).epsilon (1e-8));
-    CHECK(viscosity_pt (pressure_dt ( 222.,  647.35),  647.35) == Approx { 31.337589e-6 }.scale (1e-5).epsilon (1e-8));
-    CHECK(viscosity_pt (pressure_dt ( 272.,  647.35),  647.35) == Approx { 36.228143e-6 }.scale (1e-5).epsilon (1e-8));
-    CHECK(viscosity_pt (pressure_dt ( 322.,  647.35),  647.35) == Approx { 42.961579e-6 }.scale (1e-5).epsilon (1e-8));
-    CHECK(viscosity_pt (pressure_dt ( 372.,  647.35),  647.35) == Approx { 45.688204e-6 }.scale (1e-5).epsilon (1e-8));
-    CHECK(viscosity_pt (pressure_dt ( 422.,  647.35),  647.35) == Approx { 49.436256e-6 }.scale (1e-5).epsilon (1e-8));
+    SUBCASE("Tables 4 and 5 of R12-08")
+    {
+        // The viscosity (uPa s) at the pressure that R6 gives at the
+        // (T, rho) of the tables, within half a unit of its last digit
+        // (measured: 0.97 half unit at worst, as at (T, rho): the density
+        // found is within 1.5e-13 of the table's).
+            struct
+        row_t
+        {
+                double
+            temperature, density;
+                printed_t
+            viscosity;
+        };
+            row_t const
+        tables_4_and_5[] {
+              {  298.15,  998., {  889.735100, 5e-7 } }
+            , {  298.15, 1200., { 1437.649467, 5e-7 } }
+            , {  373.15, 1000., {  307.883622, 5e-7 } }
+            , {  433.15,    1., {   14.538324, 5e-7 } }
+            , {  433.15, 1000., {  217.685358, 5e-7 } }
+            , {  873.15,    1., {   32.619287, 5e-7 } }
+            , {  873.15,  100., {   35.802262, 5e-7 } }
+            , {  873.15,  600., {   77.430195, 5e-7 } }
+            , { 1173.15,    1., {   44.217245, 5e-7 } }
+            , { 1173.15,  100., {   47.640433, 5e-7 } }
+            , { 1173.15,  400., {   64.154608, 5e-7 } }
+            , {  647.35,  122., {   25.520677, 5e-7 } }
+            , {  647.35,  222., {   31.337589, 5e-7 } }
+            , {  647.35,  272., {   36.228143, 5e-7 } }
+            , {  647.35,  322., {   42.961579, 5e-7 } }
+            , {  647.35,  372., {   45.688204, 5e-7 } }
+            , {  647.35,  422., {   49.436256, 5e-7 } }
+        };
+        for (auto const& row: tables_4_and_5)
+        {
+                auto const
+            pressure = r6::pressure_td (row.temperature, row.density);
+            INFO ("T = ", row.temperature, ", rho = ", row.density);
+            CHECK (
+                   viscosity_pt (pressure, row.temperature) * 1e6
+                == within_half_unit (row.viscosity)
+            );
+            CHECK (
+                   viscosity_tp (row.temperature, pressure) * 1e6
+                == within_half_unit (row.viscosity)
+            );
+        }
+    }
+    SUBCASE("At the density of R6")
+    {
+        // The viscosity at (p, T) is R12's at R6's density, bit for bit.
+        for (auto const& [pressure, temperature]: {
+              std::pair { 0.101325e6, 300. }
+            , std::pair { 22.064e6, 647.35 }
+            , std::pair { 1000e6, 373.15 }
+            , std::pair { 10e6, 1173.15 }
+        })
+        {
+                auto const
+            density = r6_inverse::density_pt (pressure, temperature);
+            INFO ("p = ", pressure, ", T = ", temperature);
+            CHECK (
+                   viscosity_pt (pressure, temperature)
+                == r12::viscosity_dt (density, temperature)
+            );
+            CHECK (
+                   viscosity_tp (temperature, pressure)
+                == r12::viscosity_dt (density, temperature)
+            );
+        }
+    }
+    SUBCASE("Optional arguments")
+    {
+        // Each form passes its guess, options and info to R6's density: its
+        // result is R12's at the density found with the same optional
+        // arguments, with the same info. The options given stop at the
+        // first convergence test and the guess differs from the default
+        // one, so that each changes the density.
+            auto const
+        pressure = 10e6;
+            auto const
+        temperature = 300.;
+            auto const
+        guess = 1.01 * r6_inverse::initial_density_pt (pressure, temperature);
+            auto const
+        options = r12_optional_arguments_test::options_t {
+            .converged = [] (auto const&...) { return true; }
+        };
+        REQUIRE (
+               r6_inverse::density_pt (pressure, temperature, guess)
+            != r6_inverse::density_pt (pressure, temperature)
+        );
+        REQUIRE (
+               r6_inverse::density_pt (pressure, temperature, options)
+            != r6_inverse::density_pt (pressure, temperature)
+        );
+            auto const
+        check_form = [&] (auto const&... optional)
+        {
+                auto const
+            density = r6_inverse::density_pt (
+                  pressure
+                , temperature
+                , optional...
+            );
+                auto const
+            pt = viscosity_pt (pressure, temperature, optional...);
+                auto const
+            tp = viscosity_tp (temperature, pressure, optional...);
+            if constexpr (std::is_floating_point_v <decltype (density)>)
+            {
+                    auto const
+                expected = r12::viscosity_dt (density, temperature);
+                CHECK (pt == expected);
+                CHECK (tp == expected);
+            }
+            else
+            {
+                    auto const
+                expected = r12::viscosity_dt (density.first, temperature);
+                CHECK (pt.first == expected);
+                CHECK (tp.first == expected);
+                CHECK (
+                       pt.second.evaluation_count
+                    == density.second.evaluation_count
+                );
+                CHECK (
+                       tp.second.evaluation_count
+                    == density.second.evaluation_count
+                );
+            }
+        };
+        check_form ();
+        check_form (guess);
+        check_form (options);
+        check_form (info::evaluations);
+        check_form (guess, options);
+        check_form (guess, info::evaluations);
+        check_form (options, info::evaluations);
+        check_form (guess, options, info::evaluations);
+    }
 }
