@@ -79,25 +79,16 @@ detail
 
         T_b_r = 1.5;
             auto const
-        T_b = temperature / (647.096);
-            auto const
-        rho_b = density / (322.);
-            auto const
         T_r = T_b_r * (647.096);
+        // zeta of Eq. (21a), (d rho / d p)_T in reduced variables.
             auto const
-        p = r6::pressure_td (temperature, density);
+        zeta = (22.064e6 / 322.)
+            / r6::d_pressure_d_density_at_temperature_dt (density, temperature);
             auto const
-        p_b = p / (22.064e6);
+        zeta_R = (22.064e6 / 322.)
+            / r6::d_pressure_d_density_at_temperature_dt (density, T_r);
             auto const
-        p_R = r6::pressure_td (T_r, density);
-            auto const
-        p_b_R = p_R / (22.064e6);
-            auto const
-        A = rho_b / p_b * density / r6::isothermal_stress_coefficient_dt (density, temperature);
-            auto const
-        B = rho_b / p_b_R * density / r6::isothermal_stress_coefficient_dt (density, T_r);
-            auto const
-        DX = rho_b * (A - T_b_r / T_b * B);
+        DX = density / (322.) * (zeta - zeta_R * T_r / temperature);
         return DX < 0. ? 0. : xi_0 * pow (DX / gamma_0, nu / gamma);
     }
     
