@@ -122,3 +122,31 @@ elseif (CMAKE_CXX_COMPILER_ID STREQUAL "Clang"
         "/wholearchive:${asan_thunk}"
     )
 endif ()
+
+# The installation: install into the build directory, then build and run a
+# project using the installed library through find_package. The project also
+# searches the prefixes where array and root_finding may have been found (when
+# they were downloaded instead, they are installed with iapws).
+if (CALCULISTO_IAPWS_INSTALL)
+    set (test_prefix "${PROJECT_BINARY_DIR}/test-install")
+    set (consumer_prefix_path "${test_prefix}")
+    foreach (prefix IN LISTS CMAKE_PREFIX_PATH)
+        string (APPEND consumer_prefix_path "$<SEMICOLON>${prefix}")
+    endforeach ()
+    add_test (NAME install
+        COMMAND "${CMAKE_COMMAND}" --install "${PROJECT_BINARY_DIR}"
+            --prefix "${test_prefix}" --config $<CONFIG>
+    )
+    set_tests_properties (install PROPERTIES FIXTURES_SETUP installed)
+    add_test (NAME consumer
+        COMMAND "${CMAKE_CTEST_COMMAND}" -C $<CONFIG>
+            --build-and-test
+                "${CMAKE_CURRENT_SOURCE_DIR}/consumer"
+                "${CMAKE_CURRENT_BINARY_DIR}/consumer"
+            --build-generator "${CMAKE_GENERATOR}"
+            --build-project calculisto_iapws_consumer
+            --build-options "-DCMAKE_PREFIX_PATH=${consumer_prefix_path}"
+            --test-command consumer
+    )
+    set_tests_properties (consumer PROPERTIES FIXTURES_REQUIRED installed)
+endif ()

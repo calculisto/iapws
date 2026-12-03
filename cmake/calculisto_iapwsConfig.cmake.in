@@ -1,0 +1,9 @@
+@PACKAGE_INIT@
+
+include (CMakeFindDependencyMacro)
+find_dependency (calculisto_array 0.1)
+find_dependency (calculisto_root_finding 0.1)
+
+include ("${CMAKE_CURRENT_LIST_DIR}/calculisto_iapwsTargets.cmake")
+
+check_required_components (calculisto_iapws)
