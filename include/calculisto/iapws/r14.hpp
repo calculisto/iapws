@@ -133,14 +133,17 @@ melting_pressure_t (auto const& temperature) noexcept
         * ice_ih_ice_iii_liquid_triple_point_pressure;
 }
 
-// The melting temperature of ice III, Eq. (2) solved for it.
+// The melting temperature of ice III, Eq. (2) solved for it, with the
+// exponent 1 / b in the type of the computation.
     auto
 melting_temperature_p (auto const& pressure) noexcept
 {
         using std::pow;
         auto const
     pi = pressure / ice_ih_ice_iii_liquid_triple_point_pressure;
-    return pow ((pi - 1. + detail::a) / detail::a, 1. / detail::b)
+        using
+    value_t = decltype (pi);
+    return pow ((pi - 1. + detail::a) / detail::a, value_t (1) / detail::b)
         * ice_ih_ice_iii_liquid_triple_point_temperature;
 }
 } // namespace ice_iii
@@ -169,14 +172,17 @@ melting_pressure_t (auto const& temperature) noexcept
         * ice_iii_ice_v_liquid_triple_point_pressure;
 }
 
-// The melting temperature of ice V, Eq. (3) solved for it.
+// The melting temperature of ice V, Eq. (3) solved for it, with the
+// exponent 1 / b in the type of the computation.
     auto
 melting_temperature_p (auto const& pressure) noexcept
 {
         using std::pow;
         auto const
     pi = pressure / ice_iii_ice_v_liquid_triple_point_pressure;
-    return pow ((pi - 1. + detail::a) / detail::a, 1. / detail::b)
+        using
+    value_t = decltype (pi);
+    return pow ((pi - 1. + detail::a) / detail::a, value_t (1) / detail::b)
         * ice_iii_ice_v_liquid_triple_point_temperature;
 }
 } // namespace ice_v
@@ -205,14 +211,17 @@ melting_pressure_t (auto const& temperature) noexcept
         * ice_v_ice_vi_liquid_triple_point_pressure;
 }
 
-// The melting temperature of ice VI, Eq. (4) solved for it.
+// The melting temperature of ice VI, Eq. (4) solved for it, with the
+// exponent 1 / b in the type of the computation.
     auto
 melting_temperature_p (auto const& pressure) noexcept
 {
         using std::pow;
         auto const
     pi = pressure / ice_v_ice_vi_liquid_triple_point_pressure;
-    return pow ((pi - 1. + detail::a) / detail::a, 1. / detail::b)
+        using
+    value_t = decltype (pi);
+    return pow ((pi - 1. + detail::a) / detail::a, value_t (1) / detail::b)
         * ice_v_ice_vi_liquid_triple_point_temperature;
 }
 } // namespace ice_vi
