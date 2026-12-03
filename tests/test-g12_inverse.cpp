@@ -420,7 +420,7 @@ TEST_CASE("g12_inverse.hpp: pressure")
         // From 0.1 MPa, the convergence test used without options is that of
         // root_finding, given with its default options: the same pressure,
         // bit for bit, in as many evaluations.
-        for (auto const& [temperature, pressure]: { 
+        for (auto const& [temperature, pressure]: {
               std::pair { 236., 0.1e6 }
             , std::pair { 300., 0.1e6 }
             , std::pair { 241.5, 64e6 }

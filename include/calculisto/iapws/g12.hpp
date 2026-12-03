@@ -4,10 +4,10 @@
 #include <cmath>
 #include <limits>
 
-    namespace 
+    namespace
 calculisto::thermodynamics::iapws::g12
 {
-    inline namespace 
+    inline namespace
 g12_15
 {
     namespace
@@ -137,6 +137,7 @@ detail
     {
         return 2. + omega_0 * pi;
     }
+
 // K_2 of Eq. (5), in the type of the computation: std::sqrt isn't constexpr.
         template <class T>
         auto
@@ -151,7 +152,7 @@ detail
     {
             using std::pow, std::sqrt;
         return sqrt (
-              pow (1. + k_0 * k_2 + k_1 * (pi - k_2 * tau), 2.) 
+              pow (1. + k_0 * k_2 + k_1 * (pi - k_2 * tau), 2.)
             - 4. * k_0 * k_1 * k_2 * (pi - k_2 * tau)
         );
     }
@@ -168,7 +169,7 @@ detail
         auto
     L_t (auto const& tau, auto const& pi) noexcept
     {
-        return (L_0 * K_2 <decltype (tau + pi)> ()) / 2. * (1. 
+        return (L_0 * K_2 <decltype (tau + pi)> ()) / 2. * (1.
             + (1. - k_0 * k_2 + k_1 * (pi - k_2 * tau)) / K_1 (tau, pi)
         );
     }
@@ -176,7 +177,7 @@ detail
         auto
     L_p (auto const& tau, auto const& pi) noexcept
     {
-        return (L_0 * K_2 <decltype (tau + pi)> () 
+        return (L_0 * K_2 <decltype (tau + pi)> ()
             * (K_1 (tau, pi) + k_0 * k_2 - k_1 * pi + k_1 * k_2 * tau - 1.)
         ) / (2. * k_2 * K_1 (tau, pi));
     }
@@ -185,21 +186,24 @@ detail
     L_tt (auto const& tau, auto const& pi) noexcept
     {
             using std::pow;
-        return -2. * L_0 * K_2 <decltype (tau + pi)> () * k_0 * k_1 * k_2 * k_2 / pow (K_1 (tau, pi), 3.);
+        return -2. * L_0 * K_2 <decltype (tau + pi)> () * k_0 * k_1 * k_2 * k_2
+            / pow (K_1 (tau, pi), 3.);
     }
 
         auto
     L_tp (auto const& tau, auto const& pi) noexcept
     {
             using std::pow;
-        return 2. * L_0 * K_2 <decltype (tau + pi)> () * k_0 * k_1 * k_2 / pow (K_1 (tau, pi), 3.);
+        return 2. * L_0 * K_2 <decltype (tau + pi)> () * k_0 * k_1 * k_2
+            / pow (K_1 (tau, pi), 3.);
     }
 
         auto
     L_pp (auto const& tau, auto const& pi) noexcept
     {
             using std::pow;
-        return -2. * L_0 * K_2 <decltype (tau + pi)> () * k_0 * k_1 / pow (K_1 (tau, pi), 3.);
+        return -2. * L_0 * K_2 <decltype (tau + pi)> () * k_0 * k_1
+            / pow (K_1 (tau, pi), 3.);
     }
 
 // Psi_r of Eq. (3), and its derivatives of Table 3.
@@ -220,7 +224,9 @@ detail
         tau_ = tau + 1.;
             auto const
         pi_ = pi + pi_0;
-        return sum (c * a * pow (tau_, a - 1.) * pow (pi_, b) * exp (-d * pi_));
+        return sum (
+            c * a * pow (tau_, a - 1.) * pow (pi_, b) * exp (-d * pi_)
+        );
     }
 
         auto
@@ -230,7 +236,10 @@ detail
         tau_ = tau + 1.;
             auto const
         pi_ = pi + pi_0;
-        return sum (c * pow (tau_, a) * pow (pi_, b - 1.) * (b - d * pi_) * exp (-d * pi_));
+        return sum (
+              c * pow (tau_, a) * pow (pi_, b - 1.) * (b - d * pi_)
+            * exp (-d * pi_)
+        );
     }
 
         auto
@@ -240,8 +249,12 @@ detail
         tau_ = tau + 1.;
             auto const
         pi_ = pi + pi_0;
-        return sum (c * a * (a - 1.) * pow (tau_, a - 2.) * pow (pi_, b) * exp (-d * pi_));
+        return sum (
+              c * a * (a - 1.) * pow (tau_, a - 2.) * pow (pi_, b)
+            * exp (-d * pi_)
+        );
     }
+
         auto
     Psi_r_tp (auto const& tau, auto const& pi) noexcept
     {
@@ -249,7 +262,10 @@ detail
         tau_ = tau + 1.;
             auto const
         pi_ = pi + pi_0;
-        return sum (c * a * pow (tau_, a - 1.) * pow (pi_, b - 1.) * (b - d * pi_) * exp (-d * pi_));
+        return sum (
+              c * a * pow (tau_, a - 1.) * pow (pi_, b - 1.) * (b - d * pi_)
+            * exp (-d * pi_)
+        );
     }
 
         auto
@@ -259,9 +275,11 @@ detail
         tau_ = tau + 1.;
             auto const
         pi_ = pi + pi_0;
-        return sum (c * pow (tau_, a) * pow (pi_, b - 2.) * (pow (d * pi_ - b, 2.) - b) * exp (-d * pi_));
+        return sum (
+              c * pow (tau_, a) * pow (pi_, b - 2.)
+            * (pow (d * pi_ - b, 2.) - b) * exp (-d * pi_)
+        );
     }
-
 
 // The root x of Eq. (8), found by Brent's method in the intervals of
 // Table 4, or NaN where they don't contain it (below the homogeneous ice
@@ -274,9 +292,9 @@ detail
         f = [&](auto const x)
         {
                 using std::log;
-            return 
-                  L (tau, pi) 
-                + log (x / (1. - x)) 
+            return
+                  L (tau, pi)
+                + log (x / (1. - x))
                 + omega (pi) * (1. - 2. * x)
             ;
         };
@@ -375,9 +393,9 @@ detail
     homogeneous_ice_nucleation_intersection_pressure = 198871388.77680943;
 
 // The state at a temperature and a pressure: those, the reduced temperature
-// and pressure, Eq. (2), the fraction x of the low-density structure, the root of
-// Eq. (8), and the order parameter phi and the susceptibility chi, Eq. (12).
-// Each property computes it once.
+// and pressure, Eq. (2), the fraction x of the low-density structure, the
+// root of Eq. (8), and the order parameter phi and the susceptibility chi,
+// Eq. (12). Each property computes it once.
         template <class T>
         struct
     state_t
