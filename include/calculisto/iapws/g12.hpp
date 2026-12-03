@@ -427,6 +427,7 @@ detail
         auto
     isothermal_compressibility (state_t <T> const& state) noexcept
     {
+            using std::pow;
             auto const
         [temperature, tau, pi, x, phi, chi] = state;
         return density (state) / rho_0 / rho_0 / R / T_LL * (
@@ -459,6 +460,7 @@ detail
         auto
     massic_isobaric_heat_capacity (state_t <T> const& state) noexcept
     {
+            using std::pow;
             auto const
         [temperature, tau, pi, x, phi, chi] = state;
         return -R * (tau + 1.) * (
@@ -475,6 +477,7 @@ detail
         auto
     massic_isochoric_heat_capacity (state_t <T> const& state) noexcept
     {
+            using std::pow;
         return massic_isobaric_heat_capacity (state)
             - state.temperature
             * pow (isobaric_cubic_expansion_coefficient (state), 2)
@@ -487,6 +490,7 @@ detail
         auto
     speed_of_sound (state_t <T> const& state) noexcept
     {
+            using std::pow;
         return pow (
               density (state)
             * isothermal_compressibility (state)
