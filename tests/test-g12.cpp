@@ -3,8 +3,12 @@
 #include <cmath>
 #include <limits>
 #include <utility>
+#include <calculisto/finite_difference/finite_difference.hpp>
 #include <calculisto/iapws/g12.hpp>
+#include <calculisto/iapws/r6.hpp>
+#include <calculisto/iapws/r6_inverse.hpp>
     using namespace calculisto::thermodynamics::iapws::g12;
+    using calculisto::finite_difference::central_finite_difference;
 
 // The functions have no precondition: they don't throw.
     namespace
@@ -21,6 +25,11 @@ CALCULISTO_IAPWS_TEST_FUNCTION(isobaric_cubic_expansion_coefficient)
 CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
 CALCULISTO_IAPWS_TEST_FUNCTION(massic_isochoric_heat_capacity)
 CALCULISTO_IAPWS_TEST_FUNCTION(speed_of_sound)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_gibbs_free_energy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_enthalpy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_internal_energy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_helmholtz_free_energy)
+CALCULISTO_IAPWS_TEST_FUNCTION(isentropic_compressibility)
 #undef CALCULISTO_IAPWS_TEST_FUNCTION
 static_assert (noexcept (
     homogeneous_ice_nucleation_limit_temperature_high_p (300e6)
@@ -158,7 +167,136 @@ TEST_CASE("g12.hpp")
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_isochoric_heat_capacity)
             CALCULISTO_IAPWS_TEST_FUNCTION(speed_of_sound)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_gibbs_free_energy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_enthalpy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_internal_energy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_helmholtz_free_energy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(isentropic_compressibility)
 #undef CALCULISTO_IAPWS_TEST_FUNCTION
+        }
+    }
+    SUBCASE("Triple point")
+    {
+        // At the triple point of Eq. (10), the entropy is 0, Eq. (9), and the
+        // Gibbs free energy is that of IAPWS-95, Eq. (11), as far as the
+        // rounding of the coefficients allows: half a unit of the last digit
+        // of c_3 gives R 5e-14 = 2.3e-11 J/kg/K in s (measured: -4.6e-12),
+        // and those of c_1 and c_3 of Table 2 and of n_1^0 and n_2^0 of R6,
+        // 3.27e-8 J/kg in g (measured: -3.17e-8, with R6's liquid).
+            namespace
+        iapws = calculisto::thermodynamics::iapws;
+            auto const
+        temperature = 273.16;
+            auto const
+        pressure = 611.654771007894;
+        CHECK (std::abs (massic_entropy_tp (temperature, pressure)) <= 2.3e-11);
+            auto const
+        liquid_density = iapws::r6_inverse::density_pt (
+              pressure
+            , temperature
+            , 1000.
+        );
+            auto const
+        r6_gibbs_free_energy = iapws::r6::massic_gibbs_free_energy_dt (
+              liquid_density
+            , temperature
+        );
+        CHECK (
+               std::abs (
+                  massic_gibbs_free_energy_tp (temperature, pressure)
+                - r6_gibbs_free_energy
+               )
+            <= 3.27e-8
+        );
+    }
+    SUBCASE("Thermodynamic relations")
+    {
+        // At the states of Table 5, the Gibbs free energy, the enthalpy and
+        // the Helmholtz free energy have the derivatives of the
+        // thermodynamic relations, within the error of central differences
+        // of 4th order (measured, with steps of 0.1 K and 0.1 MPa: 7.7e-9
+        // for the entropy, 2.9e-12 for the volume, 9.6e-9 for the heat
+        // capacity, 5.6e-8 for the derivative of f, small at 273.15 K).
+        // The isentropic compressibility is 1 / (rho w^2), and
+        // u - f = h - g = T s, within 2 eps (measured: 1 eps).
+            auto const
+        gibbs_free_energy = [] (double t, double p)
+        {
+            return massic_gibbs_free_energy_tp (t, p);
+        };
+            auto const
+        enthalpy = [] (double t, double p)
+        {
+            return massic_enthalpy_tp (t, p);
+        };
+            auto const
+        helmholtz_free_energy = [] (double t, double p)
+        {
+            return massic_helmholtz_free_energy_tp (t, p);
+        };
+        for (auto const& [t, p]: {
+              std::pair { 273.15, 0.101325e6 }
+            , std::pair { 235.15, 0.101325e6 }
+            , std::pair { 250., 200e6 }
+            , std::pair { 200., 400e6 }
+            , std::pair { 250., 400e6 }
+        })
+        {
+            INFO ("T = ", t, ", p = ", p);
+            CHECK (
+                   -central_finite_difference <0, 1, 4> (
+                      gibbs_free_energy
+                    , 0.1
+                    , t
+                    , p
+                   )
+                == relative_approx (massic_entropy_tp (t, p), 2e-8)
+            );
+            CHECK (
+                   central_finite_difference <1, 1, 4> (
+                      gibbs_free_energy
+                    , 1e5
+                    , t
+                    , p
+                   )
+                == relative_approx (massic_volume_tp (t, p), 1e-11)
+            );
+                auto const
+            heat_capacity = massic_isobaric_heat_capacity_tp (t, p);
+            CHECK (
+                   central_finite_difference <0, 1, 4> (enthalpy, 0.1, t, p)
+                == relative_approx (heat_capacity, 2e-8)
+            );
+                auto const
+            d_helmholtz_free_energy_d_pressure = p
+                * isothermal_compressibility_tp (t, p)
+                * massic_volume_tp (t, p);
+            CHECK (
+                   central_finite_difference <1, 1, 4> (
+                      helmholtz_free_energy
+                    , 1e5
+                    , t
+                    , p
+                   )
+                == relative_approx (d_helmholtz_free_energy_d_pressure, 1e-7)
+            );
+                auto const
+            density = density_tp (t, p);
+                auto const
+            speed = speed_of_sound_tp (t, p);
+            CHECK (
+                   isentropic_compressibility_tp (t, p)
+                == relative_approx (1. / (density * speed * speed), 4.4e-16)
+            );
+            CHECK (
+                   massic_internal_energy_tp (t, p)
+                 - massic_helmholtz_free_energy_tp (t, p)
+                == relative_approx (
+                      massic_enthalpy_tp (t, p)
+                    - massic_gibbs_free_energy_tp (t, p)
+                    , 4.4e-16
+                   )
+            );
         }
     }
     SUBCASE("No root in the intervals of Table 4")
@@ -189,6 +327,11 @@ TEST_CASE("g12.hpp")
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_isochoric_heat_capacity)
             CALCULISTO_IAPWS_TEST_FUNCTION(speed_of_sound)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_gibbs_free_energy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_enthalpy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_internal_energy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_helmholtz_free_energy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(isentropic_compressibility)
 #undef CALCULISTO_IAPWS_TEST_FUNCTION
         }
     }

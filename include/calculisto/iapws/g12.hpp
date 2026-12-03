@@ -202,6 +202,17 @@ detail
         return -2. * L_0 * K_2 <decltype (tau + pi)> () * k_0 * k_1 / pow (K_1 (tau, pi), 3.);
     }
 
+// Psi_r of Eq. (3), and its derivatives of Table 3.
+        auto
+    Psi_r (auto const& tau, auto const& pi) noexcept
+    {
+            auto const
+        tau_ = tau + 1.;
+            auto const
+        pi_ = pi + pi_0;
+        return sum (c * pow (tau_, a) * pow (pi_, b) * exp (-d * pi_));
+    }
+
         auto
     Psi_r_t (auto const& tau, auto const& pi) noexcept
     {
@@ -351,8 +362,8 @@ detail
             );
     }
 
-// The state at a temperature and a pressure: the reduced temperature and
-// pressure, Eq. (2), the fraction x of the low-density structure, the root of
+// The state at a temperature and a pressure: those, the reduced temperature
+// and pressure, Eq. (2), the fraction x of the low-density structure, the root of
 // Eq. (8), and the order parameter phi and the susceptibility chi, Eq. (12).
 // Each property computes it once.
         template <class T>
@@ -360,7 +371,7 @@ detail
     state_t
     {
             T
-        temperature, tau, pi, x, phi, chi;
+        temperature, pressure, tau, pi, x, phi, chi;
     };
 
         auto
@@ -380,6 +391,7 @@ detail
         chi = 1. / (2. / (1. - phi * phi) - omega (pi));
         return state_t <value_t> {
               value_t (temperature)
+            , value_t (pressure)
             , tau
             , pi
             , x
@@ -388,13 +400,30 @@ detail
         };
     }
 
-// The properties at a state, Eqs. (13) to (17).
+// The properties at a state: the massic Gibbs free energy, Eq. (1), the
+// properties of Eqs. (13) to (17), and those that follow from them by the
+// thermodynamic relations.
+        template <class T>
+        auto
+    massic_gibbs_free_energy (state_t <T> const& state) noexcept
+    {
+            using std::log;
+            auto const
+        [temperature, pressure, tau, pi, x, phi, chi] = state;
+        return R * T_LL * ((tau + 1.) * (
+              x * L (tau, pi)
+            + x * log (x)
+            + (1. - x) * log (1. - x)
+            + omega (pi) * x * (1. - x)
+        ) + Psi_r (tau, pi));
+    }
+
         template <class T>
         auto
     massic_volume (state_t <T> const& state) noexcept
     {
             auto const
-        [temperature, tau, pi, x, phi, chi] = state;
+        [temperature, pressure, tau, pi, x, phi, chi] = state;
         return (
               (tau + 1) / 2.
               * (omega_0 / 2. * (1 - phi * phi) + L_p (tau, pi) * (phi + 1.))
@@ -413,8 +442,9 @@ detail
         auto
     massic_entropy (state_t <T> const& state) noexcept
     {
+            using std::log;
             auto const
-        [temperature, tau, pi, x, phi, chi] = state;
+        [temperature, pressure, tau, pi, x, phi, chi] = state;
         return - R * ((tau + 1.) * L_t (tau, pi) / 2. * (phi + 1.) + (
               x * L (tau, pi)
             + x * log (x)
@@ -429,7 +459,7 @@ detail
     {
             using std::pow;
             auto const
-        [temperature, tau, pi, x, phi, chi] = state;
+        [temperature, pressure, tau, pi, x, phi, chi] = state;
         return density (state) / rho_0 / rho_0 / R / T_LL * (
             (tau + 1.) / 2. * (
                   chi * pow (L_p (tau, pi) - omega_0 * phi, 2.)
@@ -443,7 +473,7 @@ detail
     isobaric_cubic_expansion_coefficient (state_t <T> const& state) noexcept
     {
             auto const
-        [temperature, tau, pi, x, phi, chi] = state;
+        [temperature, pressure, tau, pi, x, phi, chi] = state;
         return density (state) / rho_0 / T_LL * (
               L_tp (tau, pi) / 2. * (tau + 1.) * (phi + 1.)
             + 0.5 * (
@@ -462,7 +492,7 @@ detail
     {
             using std::pow;
             auto const
-        [temperature, tau, pi, x, phi, chi] = state;
+        [temperature, pressure, tau, pi, x, phi, chi] = state;
         return -R * (tau + 1.) * (
               L_t (tau, pi) * (phi + 1)
             + 0.5 * (tau + 1.) * (
@@ -483,6 +513,46 @@ detail
             * pow (isobaric_cubic_expansion_coefficient (state), 2)
             / density (state)
             / isothermal_compressibility (state)
+        ;
+    }
+
+        template <class T>
+        auto
+    massic_enthalpy (state_t <T> const& state) noexcept
+    {
+        return massic_gibbs_free_energy (state)
+            + state.temperature * massic_entropy (state)
+        ;
+    }
+
+        template <class T>
+        auto
+    massic_internal_energy (state_t <T> const& state) noexcept
+    {
+        return massic_gibbs_free_energy (state)
+            + state.temperature * massic_entropy (state)
+            - state.pressure * massic_volume (state)
+        ;
+    }
+
+        template <class T>
+        auto
+    massic_helmholtz_free_energy (state_t <T> const& state) noexcept
+    {
+        return massic_gibbs_free_energy (state)
+            - state.pressure * massic_volume (state)
+        ;
+    }
+
+        template <class T>
+        auto
+    isentropic_compressibility (state_t <T> const& state) noexcept
+    {
+            using std::pow;
+        return isothermal_compressibility (state)
+            - state.temperature * massic_volume (state)
+            * pow (isobaric_cubic_expansion_coefficient (state), 2)
+            / massic_isobaric_heat_capacity (state)
         ;
     }
 
@@ -526,6 +596,11 @@ CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(isobaric_cubic_expansion_coefficient)
 CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(massic_isobaric_heat_capacity)
 CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(massic_isochoric_heat_capacity)
 CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(speed_of_sound)
+CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(massic_gibbs_free_energy)
+CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(massic_enthalpy)
+CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(massic_internal_energy)
+CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(massic_helmholtz_free_energy)
+CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(isentropic_compressibility)
 #undef CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS
 
     constexpr auto
