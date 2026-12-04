@@ -3,12 +3,112 @@
 #include <array>
 #include <cmath>
 #include <string>
+#include <type_traits>
 #include <calculisto/finite_difference/finite_difference.hpp>
 #include <calculisto/root_finding/root_finding.hpp>
 #include <calculisto/iapws/r7.hpp>
     using namespace calculisto::thermodynamics::iapws::r7;
 #include <calculisto/iapws/detail/data_for_the_tests.hpp>
 
+// Each function computes in the type of its arguments, at least double:
+// long double if one of them is a long double.
+    namespace
+r7_argument_types_test
+{
+        using
+    d = double;
+        using
+    ld = long double;
+#define CALCULISTO_IAPWS_TEST_TYPES(NAME, A, B)                               \
+    static_assert (std::is_same_v <decltype (NAME##_##A##B (d {}, d {})), d>); \
+    static_assert (                                                          \
+        std::is_same_v <decltype (NAME##_##A##B (ld {}, ld {})), ld>         \
+    );                                                                       \
+    static_assert (                                                          \
+        std::is_same_v <decltype (NAME##_##A##B (d {}, ld {})), ld>          \
+    );                                                                       \
+    static_assert (                                                          \
+        std::is_same_v <decltype (NAME##_##A##B (ld {}, d {})), ld>          \
+    );                                                                       \
+    static_assert (std::is_same_v <decltype (NAME##_##A##B (0, 0)), d>);
+CALCULISTO_IAPWS_TEST_TYPES(saturation_temperature, h, s)
+CALCULISTO_IAPWS_TEST_TYPES(massic_volume, p, t)
+CALCULISTO_IAPWS_TEST_TYPES(massic_volume, t, p)
+CALCULISTO_IAPWS_TEST_TYPES(density, p, t)
+CALCULISTO_IAPWS_TEST_TYPES(density, t, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_enthalpy, p, t)
+CALCULISTO_IAPWS_TEST_TYPES(massic_enthalpy, t, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_internal_energy, p, t)
+CALCULISTO_IAPWS_TEST_TYPES(massic_internal_energy, t, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_entropy, p, t)
+CALCULISTO_IAPWS_TEST_TYPES(massic_entropy, t, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_isobaric_heat_capacity, p, t)
+CALCULISTO_IAPWS_TEST_TYPES(massic_isobaric_heat_capacity, t, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_isochoric_heat_capacity, p, t)
+CALCULISTO_IAPWS_TEST_TYPES(massic_isochoric_heat_capacity, t, p)
+CALCULISTO_IAPWS_TEST_TYPES(speed_of_sound, p, t)
+CALCULISTO_IAPWS_TEST_TYPES(speed_of_sound, t, p)
+CALCULISTO_IAPWS_TEST_TYPES(isobaric_cubic_expansion_coefficient, p, t)
+CALCULISTO_IAPWS_TEST_TYPES(isobaric_cubic_expansion_coefficient, t, p)
+CALCULISTO_IAPWS_TEST_TYPES(isothermal_compressibility, p, t)
+CALCULISTO_IAPWS_TEST_TYPES(isothermal_compressibility, t, p)
+CALCULISTO_IAPWS_TEST_TYPES(relative_pressure_coefficient, p, t)
+CALCULISTO_IAPWS_TEST_TYPES(relative_pressure_coefficient, t, p)
+CALCULISTO_IAPWS_TEST_TYPES(isothermal_stress_coefficient, p, t)
+CALCULISTO_IAPWS_TEST_TYPES(isothermal_stress_coefficient, t, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_gibbs_free_energy, p, t)
+CALCULISTO_IAPWS_TEST_TYPES(massic_gibbs_free_energy, t, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_helmholtz_free_energy, p, t)
+CALCULISTO_IAPWS_TEST_TYPES(massic_helmholtz_free_energy, t, p)
+CALCULISTO_IAPWS_TEST_TYPES(pressure, h, s)
+CALCULISTO_IAPWS_TEST_TYPES(pressure, s, h)
+CALCULISTO_IAPWS_TEST_TYPES(massic_internal_energy, h, s)
+CALCULISTO_IAPWS_TEST_TYPES(massic_internal_energy, s, h)
+CALCULISTO_IAPWS_TEST_TYPES(massic_gibbs_free_energy, h, s)
+CALCULISTO_IAPWS_TEST_TYPES(massic_gibbs_free_energy, s, h)
+CALCULISTO_IAPWS_TEST_TYPES(massic_helmholtz_free_energy, h, s)
+CALCULISTO_IAPWS_TEST_TYPES(massic_helmholtz_free_energy, s, h)
+CALCULISTO_IAPWS_TEST_TYPES(massic_volume, h, s)
+CALCULISTO_IAPWS_TEST_TYPES(massic_volume, s, h)
+CALCULISTO_IAPWS_TEST_TYPES(density, h, s)
+CALCULISTO_IAPWS_TEST_TYPES(density, s, h)
+CALCULISTO_IAPWS_TEST_TYPES(massic_internal_energy, p, h)
+CALCULISTO_IAPWS_TEST_TYPES(massic_internal_energy, h, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_entropy, p, h)
+CALCULISTO_IAPWS_TEST_TYPES(massic_entropy, h, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_gibbs_free_energy, p, h)
+CALCULISTO_IAPWS_TEST_TYPES(massic_gibbs_free_energy, h, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_helmholtz_free_energy, p, h)
+CALCULISTO_IAPWS_TEST_TYPES(massic_helmholtz_free_energy, h, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_volume, p, h)
+CALCULISTO_IAPWS_TEST_TYPES(massic_volume, h, p)
+CALCULISTO_IAPWS_TEST_TYPES(density, p, h)
+CALCULISTO_IAPWS_TEST_TYPES(density, h, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_internal_energy, p, s)
+CALCULISTO_IAPWS_TEST_TYPES(massic_internal_energy, s, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_enthalpy, p, s)
+CALCULISTO_IAPWS_TEST_TYPES(massic_enthalpy, s, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_gibbs_free_energy, p, s)
+CALCULISTO_IAPWS_TEST_TYPES(massic_gibbs_free_energy, s, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_helmholtz_free_energy, p, s)
+CALCULISTO_IAPWS_TEST_TYPES(massic_helmholtz_free_energy, s, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_volume, p, s)
+CALCULISTO_IAPWS_TEST_TYPES(massic_volume, s, p)
+CALCULISTO_IAPWS_TEST_TYPES(density, p, s)
+CALCULISTO_IAPWS_TEST_TYPES(density, s, p)
+#undef CALCULISTO_IAPWS_TEST_TYPES
+#define CALCULISTO_IAPWS_TEST_TYPES(NAME)                                     \
+    static_assert (std::is_same_v <decltype (NAME (d {})), d>);              \
+    static_assert (std::is_same_v <decltype (NAME (ld {})), ld>);            \
+    static_assert (std::is_same_v <decltype (NAME (0)), d>);
+CALCULISTO_IAPWS_TEST_TYPES(saturation_pressure_t)
+CALCULISTO_IAPWS_TEST_TYPES(saturation_temperature_p)
+CALCULISTO_IAPWS_TEST_TYPES(saturation_pressure_h)
+CALCULISTO_IAPWS_TEST_TYPES(saturation_pressure_s)
+CALCULISTO_IAPWS_TEST_TYPES(boundary_23_pressure_t)
+CALCULISTO_IAPWS_TEST_TYPES(boundary_23_temperature_p)
+#undef CALCULISTO_IAPWS_TEST_TYPES
+} // namespace r7_argument_types_test
 
 // The check values of the releases (R7-97(2012) and its supplementary
 // releases) are given to 9 or 10 significant digits: the results are checked

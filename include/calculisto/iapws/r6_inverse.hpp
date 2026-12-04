@@ -199,6 +199,7 @@ detail
         auto
     f_saturation (std::array <T, 3> const& x, auto const tau)
     {
+            using std::log;
             using namespace r6::detail;
             auto
         r = std::array <T, 3> {};
@@ -262,6 +263,7 @@ detail
         auto
     f_saturation_p (std::array <T, 3> const& x, auto const pi_per_tau)
     {
+            using std::log;
             using namespace r6::detail;
             auto
         r = std::array <T, 3> {};

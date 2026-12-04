@@ -2317,6 +2317,7 @@ n = array_t ///{{{
     auto
 pressure_c_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
+        using std::pow;
         using namespace p_hs;
         auto const
     eta = massic_enthalpy / (3500e3);
@@ -2330,6 +2331,7 @@ pressure_c_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
     auto
 pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
+        using std::pow;
         using namespace detail::p_hs;
     switch (detail::subregion_hs (massic_enthalpy, massic_entropy))
     {
@@ -3406,6 +3408,7 @@ massic_isobaric_heat_capacity_dt (
     , auto const& temperature
 ) noexcept
 {
+        using std::pow;
         auto const
     delta = density / critical_density;
         auto const
@@ -3426,6 +3429,8 @@ massic_isobaric_heat_capacity_dt (
     auto
 speed_of_sound_dt (auto const& density, auto const& temperature) noexcept
 {
+        using std::pow;
+        using std::sqrt;
         auto const
     delta = density / critical_density;
         auto const
@@ -9319,6 +9324,7 @@ n = array_t //{{{
     auto
 h_pp_2ab_s (auto const& massic_entropy) noexcept
 {
+        using std::exp;
         using namespace h_pp_2ab;
         auto const
     sigma1 = massic_entropy / (5.21e3);
@@ -9401,6 +9407,7 @@ n = array_t //{{{
     auto
 h_pp_2c3b_s (auto const& massic_entropy) noexcept
 {
+        using std::pow;
         using namespace h_pp_2c3b;
         auto const
     sigma = massic_entropy / (5.9e3);

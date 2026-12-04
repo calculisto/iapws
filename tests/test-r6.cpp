@@ -2,12 +2,104 @@
 #include "test_tools.hpp"
 #include <calculisto/iapws/r6.hpp>
 #include <limits>
+#include <type_traits>
 #include <calculisto/iapws/r6_inverse.hpp>
     using namespace calculisto::thermodynamics::iapws;
     using namespace calculisto::thermodynamics::iapws::r6;
 #include <calculisto/iapws/detail/data_for_the_tests.hpp>
 #include <calculisto/finite_difference/finite_difference.hpp>
     using calculisto::finite_difference::central_finite_difference;
+
+// Each function computes in the type of its arguments, at least double:
+// long double if one of them is a long double.
+    namespace
+r6_argument_types_test
+{
+        using
+    d = double;
+        using
+    ld = long double;
+#define CALCULISTO_IAPWS_TEST_TYPES(NAME, A, B)                               \
+    static_assert (std::is_same_v <decltype (NAME##_##A##B (d {}, d {})), d>); \
+    static_assert (                                                          \
+        std::is_same_v <decltype (NAME##_##A##B (ld {}, ld {})), ld>         \
+    );                                                                       \
+    static_assert (                                                          \
+        std::is_same_v <decltype (NAME##_##A##B (d {}, ld {})), ld>          \
+    );                                                                       \
+    static_assert (                                                          \
+        std::is_same_v <decltype (NAME##_##A##B (ld {}, d {})), ld>          \
+    );                                                                       \
+    static_assert (std::is_same_v <decltype (NAME##_##A##B (0, 0)), d>);
+CALCULISTO_IAPWS_TEST_TYPES(pressure, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(pressure, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(massic_internal_energy, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(massic_internal_energy, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(massic_entropy, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(massic_entropy, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(massic_enthalpy, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(massic_enthalpy, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(massic_isochoric_heat_capacity, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(massic_isochoric_heat_capacity, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(massic_isobaric_heat_capacity, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(massic_isobaric_heat_capacity, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(massic_gibbs_free_energy, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(massic_gibbs_free_energy, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(massic_helmholtz_free_energy, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(massic_helmholtz_free_energy, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(speed_of_sound, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(speed_of_sound, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(isothermal_stress_coefficient, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(isothermal_stress_coefficient, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(relative_pressure_coefficient, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(relative_pressure_coefficient, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(isobaric_cubic_expansion_coefficient, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(isobaric_cubic_expansion_coefficient, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(isothermal_compressibility, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(isothermal_compressibility, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(joule_thomson_coefficient, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(joule_thomson_coefficient, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(isothermal_throttling_coefficient, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(isothermal_throttling_coefficient, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(isentropic_temperature_pressure_coefficient, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(isentropic_temperature_pressure_coefficient, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(d_pressure_d_density_at_temperature, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(d_pressure_d_density_at_temperature, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(isentropic_compressibility, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(isentropic_compressibility, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(d_density_d_temperature_at_pressure, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(d_density_d_temperature_at_pressure, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(d2_density_d_temperature2_at_pressure, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(d2_density_d_temperature2_at_pressure, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_density_d_temperature_at_pressure_d_temperature_at_density
+    , d
+    , t
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_density_d_temperature_at_pressure_d_temperature_at_density
+    , t
+    , d
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_density_d_temperature_at_pressure_d_density_at_temperature
+    , d
+    , t
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_density_d_temperature_at_pressure_d_density_at_temperature
+    , t
+    , d
+)
+#undef CALCULISTO_IAPWS_TEST_TYPES
+#define CALCULISTO_IAPWS_TEST_TYPES(NAME)                                     \
+    static_assert (std::is_same_v <decltype (NAME (d {})), d>);              \
+    static_assert (std::is_same_v <decltype (NAME (ld {})), ld>);            \
+    static_assert (std::is_same_v <decltype (NAME (0)), d>);
+CALCULISTO_IAPWS_TEST_TYPES(second_virial_coefficient_t)
+CALCULISTO_IAPWS_TEST_TYPES(third_virial_coefficient_t)
+#undef CALCULISTO_IAPWS_TEST_TYPES
+} // namespace r6_argument_types_test
 
 TEST_CASE("r6.hpp")
 {

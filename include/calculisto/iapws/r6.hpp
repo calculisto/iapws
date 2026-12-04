@@ -821,6 +821,7 @@ Delta_ttt (auto const&, auto const&) noexcept
     auto
 Delta_dt (auto const& delta, auto const& /*tau*/) noexcept
 {
+        using std::fabs;
     return (delta - 1 < 0 ? -1 : 1) * (
         - 2 * A / beta_2 * pow (fabs (delta - 1), 1 / beta_2 - 1)
 );
@@ -829,6 +830,7 @@ Delta_dt (auto const& delta, auto const& /*tau*/) noexcept
     auto
 Delta_ddt (auto const& delta, auto const& /*tau*/) noexcept
 {
+        using std::fabs;
     return -2 * A / beta_2 * (1 / beta_2 - 1)
         * pow (fabs (delta - 1), 1 / beta_2 - 2);
     // return - 2 * Theta_dd (delta, tau);
@@ -1352,6 +1354,7 @@ NAME##_dt (                                              \
     , auto const& temperature                            \
 ) noexcept                                               \
 {                                                        \
+        using std::pow;                                  \
         auto                                             \
     delta = density / critical_density;                  \
         auto                                             \
@@ -1585,6 +1588,7 @@ isentropic_compressibility_dt (
     , auto const& temperature
 ) noexcept
 {
+        using std::pow;
     return 1. / (density * pow (speed_of_sound_dt (density, temperature), 2));
 }
     auto
@@ -1626,6 +1630,7 @@ d2_density_d_temperature2_at_pressure_dt (
     , auto const& temperature
 ) noexcept
 {
+        using std::pow;
         auto const
     delta = density / critical_density;
         auto const
@@ -1670,6 +1675,7 @@ d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
     , auto const& temperature
 ) noexcept
 {
+        using std::pow;
         auto const
     delta = density / critical_density;
         auto const
@@ -1719,6 +1725,7 @@ d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
     , auto const& temperature
 ) noexcept
 {
+        using std::pow;
         auto const
     delta = density / critical_density;
         auto const
