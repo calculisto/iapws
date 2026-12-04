@@ -10064,12 +10064,15 @@ density_sh (auto const& massic_entropy, auto const& massic_enthalpy)
     auto
 temperature_ph (auto const& pressure, auto const& massic_enthalpy)
 {
+    // The saturation temperature in the type of the other regions'.
+        using
+    value_t = decltype (pressure * massic_enthalpy * 1.);
     switch (region_ph (pressure, massic_enthalpy))
     {
         case 1: return r1::temperature_ph (pressure, massic_enthalpy);
         case 2: return r2::temperature_ph (pressure, massic_enthalpy);
         case 3: return r3::temperature_ph (pressure, massic_enthalpy);
-        case 4: return saturation_temperature_p (pressure);
+        case 4: return saturation_temperature_p (value_t (pressure));
         case 5: throw not_implemented_e {};
         default: throw internal_error_e {};
     }
@@ -10172,12 +10175,15 @@ density_hp (auto const& massic_enthalpy, auto const& pressure)
     auto
 temperature_ps (auto const& pressure, auto const& massic_entropy)
 {
+    // The saturation temperature in the type of the other regions'.
+        using
+    value_t = decltype (pressure * massic_entropy * 1.);
     switch (region_ps (pressure, massic_entropy))
     {
         case 1: return r1::temperature_ps (pressure, massic_entropy);
         case 2: return r2::temperature_ps (pressure, massic_entropy);
         case 3: return r3::temperature_ps (pressure, massic_entropy);
-        case 4: return saturation_temperature_p (pressure);
+        case 4: return saturation_temperature_p (value_t (pressure));
         case 5: throw not_implemented_e {};
         default: throw internal_error_e {};
     }
