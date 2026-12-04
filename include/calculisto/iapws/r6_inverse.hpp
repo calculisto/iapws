@@ -503,10 +503,14 @@ saturation_temperature_p (
 // Temperature
     auto
 initial_temperature_pd (
-      auto const& pressure [[maybe_unused]]
-    , auto const& density  [[maybe_unused]]
+      auto const& pressure
+    , auto const& density
 ){
-    return critical_temperature;
+    // In the type of the arguments, at least double, in which the
+    // temperature is computed.
+        using
+    value_t = decltype (pressure * density * 1.);
+    return value_t (critical_temperature);
 }
 
     namespace

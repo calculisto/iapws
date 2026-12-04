@@ -94,6 +94,66 @@ CALCULISTO_IAPWS_TEST_TYPES(
     , t
     , p
 )
+CALCULISTO_IAPWS_TEST_TYPES(temperature, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(temperature, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_internal_energy, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(massic_internal_energy, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_entropy, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(massic_entropy, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_enthalpy, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(massic_enthalpy, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_isochoric_heat_capacity, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(massic_isochoric_heat_capacity, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_isobaric_heat_capacity, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(massic_isobaric_heat_capacity, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_gibbs_free_energy, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(massic_gibbs_free_energy, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(massic_helmholtz_free_energy, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(massic_helmholtz_free_energy, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(speed_of_sound, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(speed_of_sound, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(isothermal_stress_coefficient, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(isothermal_stress_coefficient, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(relative_pressure_coefficient, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(relative_pressure_coefficient, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(isobaric_cubic_expansion_coefficient, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(isobaric_cubic_expansion_coefficient, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(isothermal_compressibility, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(isothermal_compressibility, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(joule_thomson_coefficient, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(joule_thomson_coefficient, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(isothermal_throttling_coefficient, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(isothermal_throttling_coefficient, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(isentropic_temperature_pressure_coefficient, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(isentropic_temperature_pressure_coefficient, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(isentropic_compressibility, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(isentropic_compressibility, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(d_pressure_d_density_at_temperature, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(d_pressure_d_density_at_temperature, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(d_density_d_temperature_at_pressure, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(d_density_d_temperature_at_pressure, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(d2_density_d_temperature2_at_pressure, p, d)
+CALCULISTO_IAPWS_TEST_TYPES(d2_density_d_temperature2_at_pressure, d, p)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_density_d_temperature_at_pressure_d_temperature_at_density
+    , p
+    , d
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_density_d_temperature_at_pressure_d_temperature_at_density
+    , d
+    , p
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_density_d_temperature_at_pressure_d_density_at_temperature
+    , p
+    , d
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_density_d_temperature_at_pressure_d_density_at_temperature
+    , d
+    , p
+)
 #undef CALCULISTO_IAPWS_TEST_TYPES
 // The saturation functions give the pressure or the temperature, and the
 // densities of the liquid and of the vapour.
