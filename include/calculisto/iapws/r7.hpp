@@ -9863,15 +9863,16 @@ CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
 
 // Main API
 // What the general functions give in region 4: the property of the mixture,
-// or NaN for the properties that don't add up by mass (c_p, w...).
-#define CALCULISTO_IAPWS_R7_REGION_4_MIXED(NAME, SATURATION, FRACTION) \
-    {                                                                  \
-            auto const                                                 \
-        saturation = SATURATION;                                       \
-        return detail::mixture_##NAME (saturation, FRACTION);          \
+// or NaN for the properties that don't add up by mass (c_p, w...), of the
+// type T of the results in the other regions.
+#define CALCULISTO_IAPWS_R7_REGION_4_MIXED(NAME, SATURATION, FRACTION, T) \
+    {                                                                     \
+            auto const                                                    \
+        saturation = SATURATION;                                          \
+        return detail::mixture_##NAME (saturation, FRACTION);             \
     }
-#define CALCULISTO_IAPWS_R7_REGION_4_UNDEFINED(NAME, SATURATION, FRACTION) \
-    return std::numeric_limits <double>::quiet_NaN ();
+#define CALCULISTO_IAPWS_R7_REGION_4_UNDEFINED(NAME, SATURATION, FRACTION, T) \
+    return std::numeric_limits <T>::quiet_NaN ();
 // P-T
 #define CALCULISTO_IAPWS_R7_GEN_PT(NAME)                       \
     auto                                                       \
@@ -9988,6 +9989,7 @@ NAME##_hs (auto const& massic_enthalpy, auto const& massic_entropy) \
                   NAME                                              \
                 , detail::saturation_hs (h, s)                      \
                 , detail::vapour_fraction_h (saturation, h)         \
+                , decltype (h * s * 1.)                             \
             )                                                       \
         case 5: throw not_implemented_e {};                         \
         default: throw internal_error_e {};                         \
@@ -10102,6 +10104,7 @@ NAME##_ph (auto const& pressure, auto const& massic_enthalpy)        \
                   NAME                                               \
                 , detail::saturation_p (p)                           \
                 , detail::vapour_fraction_h (saturation, h)          \
+                , decltype (p * h * 1.)                              \
             )                                                        \
         case 5: throw not_implemented_e {};                          \
         default: throw internal_error_e {};                          \
@@ -10209,6 +10212,7 @@ NAME##_ps (auto const& pressure, auto const& massic_entropy)         \
                   NAME                                               \
                 , detail::saturation_p (p)                           \
                 , detail::vapour_fraction_s (saturation, s)          \
+                , decltype (p * s * 1.)                              \
             )                                                        \
         case 5: throw not_implemented_e {};                          \
         default: throw internal_error_e {};                          \
