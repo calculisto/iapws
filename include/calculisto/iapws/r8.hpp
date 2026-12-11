@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include <numbers>
 #include "detail/common.hpp"
 #include "r6.hpp"
@@ -566,8 +567,7 @@ detail
         B = b (molar_density);
             auto const
         C = c (A, B);
-            using std::pow;
-            using std::sqrt;
+            using std::pow, std::sqrt;
             auto const
         sqrtC = sqrt (C);
             auto const

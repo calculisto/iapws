@@ -281,8 +281,7 @@ massic_isochoric_heat_capacity_pt (
     auto
 speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
 {
-        using std::pow;
-        using std::sqrt;
+        using std::pow, std::sqrt;
         auto const
     pi = pressure / (16.53 * 1e6);
         auto const
@@ -530,6 +529,7 @@ temperature_ps (auto const& pressure, auto const& entropy) noexcept
     auto
 pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
+        using std::pow;
         constexpr auto
     I_ = array_t
     {
@@ -599,7 +599,6 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
         ,  0.114284032569021e4
         , -0.436407041874559e3
     };
-        using std::pow;
         auto const
     eta = massic_enthalpy / (3400e3);
         auto const
@@ -797,8 +796,7 @@ n_r
     auto
 gamma_0 (auto const& pi, auto const& tau) noexcept
 {
-        using std::pow;
-        using std::log;
+        using std::pow, std::log;
     return log (pi) + sum (
           n_0
         * pow (tau, J_0)
@@ -1010,8 +1008,7 @@ massic_isochoric_heat_capacity_pt (
     auto
 speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
 {
-        using std::pow;
-        using std::sqrt;
+        using std::pow, std::sqrt;
         auto const
     pi = pressure / 1e6;
         auto const
@@ -2436,8 +2433,7 @@ n_r
     auto
 gamma_0 (auto const& pi, auto const& tau) noexcept
 {
-        using std::pow;
-        using std::log;
+        using std::pow, std::log;
     return log (pi) + sum (
           n_0
         * pow (tau, J_0)
@@ -2650,8 +2646,7 @@ massic_isochoric_heat_capacity_pt (
     auto
 speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
 {
-        using std::pow;
-        using std::sqrt;
+        using std::pow, std::sqrt;
         auto const
     pi = pressure / 1e6;
         auto const
@@ -2763,8 +2758,7 @@ n = array_t
     auto
 saturation_pressure_t (auto const& temperature) noexcept
 {
-        using std::pow;
-        using std::sqrt;
+        using std::pow, std::sqrt;
         using namespace detail::pt_sat;
         auto const
     t = temperature / (1);
@@ -2782,8 +2776,7 @@ saturation_pressure_t (auto const& temperature) noexcept
     auto
 saturation_temperature_p (auto const& pressure) noexcept
 {
-        using std::pow;
-        using std::sqrt;
+        using std::pow, std::sqrt;
         using namespace detail::pt_sat;
         auto const
     beta = pow (pressure / 1e6, 0.25);
@@ -3217,8 +3210,7 @@ n
 phi (auto const& delta, auto const& tau) noexcept
 {
         using namespace direct;
-        using std::log;
-        using std::pow;
+        using std::log, std::pow;
     return
           n1
         * log (delta)
@@ -3392,8 +3384,7 @@ massic_isobaric_heat_capacity_dt (
     auto
 speed_of_sound_dt (auto const& density, auto const& temperature) noexcept
 {
-        using std::pow;
-        using std::sqrt;
+        using std::pow, std::sqrt;
         auto const
     delta = density / critical_density;
         auto const
@@ -8804,8 +8795,7 @@ massic_isochoric_heat_capacity_pt (
     auto
 speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
 {
-        using std::pow;
-        using std::sqrt;
+        using std::pow, std::sqrt;
         auto const
     pi = pressure / 1e6;
         auto const

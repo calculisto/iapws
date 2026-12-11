@@ -1,5 +1,6 @@
 #pragma once
 #include "detail/common.hpp"
+#include <cmath>
 
     namespace
 calculisto::thermodynamics::h2o::iapws::r6
@@ -10,8 +11,6 @@ r6_95_2018
     namespace
 detail
 {
-    using std::pow;
-
     // Table 6.1.
     constexpr double
 n_0_1 = -8.3204464837497;
@@ -365,7 +364,7 @@ A
     auto
 phi_0 (auto const& delta, auto const& tau) noexcept
 {
-        using std::log;
+        using std::exp, std::log;
     return
           log (delta) + n_0_1 + n_0_2 * tau + n_0_3 * log (tau)
         + sum (n_0 * log (1. - exp (-gamma_0 * tau)))
@@ -384,6 +383,7 @@ phi_0_dd (auto const& delta, auto const& /*tau*/) noexcept
     auto
 phi_0_t (auto const& /*delta*/, auto const& tau) noexcept
 {
+        using std::exp, std::pow;
     return
           n_0_2 + n_0_3 / tau
         + sum (n_0 * gamma_0 * (pow (1. - exp (-gamma_0 * tau), -1.) - 1.))
@@ -392,6 +392,7 @@ phi_0_t (auto const& /*delta*/, auto const& tau) noexcept
     auto
 phi_0_tt (auto const& /*delta*/, auto const& tau) noexcept
 {
+        using std::exp, std::pow;
     return
         - n_0_3 / tau / tau
         - sum (n_0 * gamma_0 * gamma_0 * exp (-gamma_0 * tau)
@@ -402,22 +403,26 @@ phi_0_tt (auto const& /*delta*/, auto const& tau) noexcept
     auto
 phi_1_r (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return sum (n_1 * pow (delta, d_1) * pow (tau, t_1));
 }
 // =====================================
     auto
 phi_1_r_d (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return sum (n_1 * d_1 * pow (delta, d_1 - 1) * pow (tau, t_1));
 }
     auto
 phi_1_r_dd (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return sum (n_1 * d_1 * (d_1 - 1) * pow (delta, d_1 - 2) * pow (tau, t_1));
 }
     auto
 phi_1_r_ddd (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return sum (
           n_1 * d_1 * (d_1 - 1) * (d_1 - 2) * pow (delta, d_1 - 3)
         * pow (tau, t_1)
@@ -427,16 +432,19 @@ phi_1_r_ddd (auto const& delta, auto const& tau) noexcept
     auto
 phi_1_r_t (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return sum (n_1 * pow (delta, d_1) * t_1 * pow (tau, t_1 - 1));
 }
     auto
 phi_1_r_tt (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return sum (n_1 * pow (delta, d_1) * t_1 * (t_1 - 1) * pow (tau, t_1 - 2));
 }
     auto
 phi_1_r_ttt (auto const& delta, auto const& tau)
 {
+        using std::pow;
     return sum (
           n_1 * pow (delta, d_1) * t_1 * (t_1 - 1) * (t_1 - 2)
         * pow (tau, t_1 - 3)
@@ -446,11 +454,13 @@ phi_1_r_ttt (auto const& delta, auto const& tau)
     auto
 phi_1_r_dt (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return sum (n_1 * d_1 * pow (delta, d_1 - 1) * t_1 * pow (tau, t_1 - 1));
 }
     auto
 phi_1_r_ddt (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return sum (
           n_1 * d_1 * (d_1 - 1) * pow (delta, d_1 - 2) * t_1
         * pow (tau, t_1 - 1)
@@ -459,6 +469,7 @@ phi_1_r_ddt (auto const& delta, auto const& tau) noexcept
     auto
 phi_1_r_dtt (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return sum (
           n_1 * d_1 * pow (delta, d_1 - 1) * t_1 * (t_1 - 1)
         * pow (tau, t_1 - 2)
@@ -469,6 +480,7 @@ phi_1_r_dtt (auto const& delta, auto const& tau) noexcept
     auto
 phi_2_r (auto const& delta, auto const& tau) noexcept
 {
+        using std::exp, std::pow;
     return sum (
         n_2 * pow (delta, d_2) * pow (tau, t_2) * exp (-pow (delta, c_2))
     );
@@ -477,6 +489,7 @@ phi_2_r (auto const& delta, auto const& tau) noexcept
     auto
 phi_2_r_d (auto const& delta, auto const& tau) noexcept
 {
+        using std::exp, std::pow;
     return sum (
         n_2 * pow (delta, d_2 - 1) * pow (tau, t_2) * (
             d_2 - c_2 * pow (delta, c_2)
@@ -486,6 +499,7 @@ phi_2_r_d (auto const& delta, auto const& tau) noexcept
     auto
 phi_2_r_dd (auto const& delta, auto const& tau) noexcept
 {
+        using std::exp, std::pow;
     return sum (
         n_2 * pow (delta, d_2 - 2) * pow (tau, t_2) * (
             d_2 * (d_2 - 1)
@@ -497,6 +511,7 @@ phi_2_r_dd (auto const& delta, auto const& tau) noexcept
     auto
 phi_2_r_ddd (auto const& delta, auto const& tau) noexcept
 {
+        using std::exp, std::pow;
     return sum (
         n_2 * pow (delta, d_2 - 3) * pow (tau, t_2) * (
               d_2 * (d_2 - 1) * (d_2 - 2) 
@@ -511,6 +526,7 @@ phi_2_r_ddd (auto const& delta, auto const& tau) noexcept
     auto
 phi_2_r_t (auto const& delta, auto const& tau) noexcept
 {
+        using std::exp, std::pow;
     return sum (
         n_2 * pow (delta, d_2) * t_2 * pow (tau, t_2 - 1)
       * exp (-pow (delta, c_2))
@@ -519,6 +535,7 @@ phi_2_r_t (auto const& delta, auto const& tau) noexcept
     auto
 phi_2_r_tt (auto const& delta, auto const& tau) noexcept
 {
+        using std::exp, std::pow;
     return sum (
         n_2 * pow (delta, d_2) * t_2 * (t_2 - 1) * pow (tau, t_2 - 2)
       * exp (-pow (delta, c_2))
@@ -527,6 +544,7 @@ phi_2_r_tt (auto const& delta, auto const& tau) noexcept
     auto
 phi_2_r_ttt (auto const& delta, auto const& tau) noexcept
 {
+        using std::exp, std::pow;
     return sum (
         n_2 * pow (delta, d_2) * t_2 * (t_2 - 1) * (t_2 - 2)
       * pow (tau, t_2 - 3) * exp (-pow (delta, c_2))
@@ -536,6 +554,7 @@ phi_2_r_ttt (auto const& delta, auto const& tau) noexcept
     auto
 phi_2_r_dt (auto const& delta, auto const& tau) noexcept
 {
+        using std::exp, std::pow;
     return sum (
         n_2 * pow (delta, d_2 - 1) * t_2 * pow (tau, t_2 - 1) * (
             d_2 - c_2 * pow (delta, c_2)
@@ -545,6 +564,7 @@ phi_2_r_dt (auto const& delta, auto const& tau) noexcept
     auto
 phi_2_r_dtt (auto const& delta, auto const& tau) noexcept
 {
+        using std::exp, std::pow;
     return sum (
         n_2 * pow (delta, d_2 - 1) * t_2 * (t_2 - 1) * pow (tau, t_2 - 2) * (
             d_2 - c_2 * pow (delta, c_2)
@@ -554,6 +574,7 @@ phi_2_r_dtt (auto const& delta, auto const& tau) noexcept
     auto
 phi_2_r_ddt (auto const& delta, auto const& tau) noexcept
 {
+        using std::exp, std::pow;
     return sum (
         n_2 * pow (delta, d_2 - 2) * t_2 * pow (tau, t_2 - 1) * (
             d_2 * (d_2 - 1)
@@ -566,7 +587,7 @@ phi_2_r_ddt (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
+        using std::exp, std::pow;
     return sum (
         n_3 
         * pow (delta, d_3) * exp (-alpha * pow (delta - epsilon, 2.0)) 
@@ -577,7 +598,7 @@ phi_3_r (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_d (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
+        using std::exp, std::pow;
     return sum (
         n_3 
         * pow (delta, d_3 - 1) * exp (-alpha * pow (delta - epsilon, 2.0)) * (
@@ -589,7 +610,7 @@ phi_3_r_d (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_dd (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
+        using std::exp, std::pow;
     return sum (
         n_3 
         * pow (delta, d_3 - 2) * exp (-alpha * pow (delta - epsilon, 2.0)) * (
@@ -604,7 +625,7 @@ phi_3_r_dd (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_ddd (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
+        using std::exp, std::pow;
     return sum (
         n_3 
         * pow (delta, d_3 - 3) * exp (-alpha * pow (delta - epsilon, 2.0)) * (
@@ -625,7 +646,7 @@ phi_3_r_ddd (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_t (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
+        using std::exp, std::pow;
     return sum (
         n_3 
         * pow (delta, d_3) * exp (-alpha * pow (delta - epsilon, 2.0)) 
@@ -637,7 +658,7 @@ phi_3_r_t (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_tt (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
+        using std::exp, std::pow;
     return sum (
         n_3 
         * pow (delta, d_3) * exp (-alpha * pow (delta - epsilon, 2.0)) 
@@ -652,7 +673,7 @@ phi_3_r_tt (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_ttt (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
+        using std::exp, std::pow;
     return sum (
         n_3 
         * pow (delta, d_3) * exp (-alpha * pow (delta - epsilon, 2.0)) 
@@ -673,7 +694,7 @@ phi_3_r_ttt (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_dt (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
+        using std::exp, std::pow;
     return sum (
         n_3 
         * pow (delta, d_3 - 1) * exp (-alpha * pow (delta - epsilon, 2.0)) * (
@@ -687,7 +708,7 @@ phi_3_r_dt (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_dtt (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
+        using std::exp, std::pow;
     return sum (
         n_3 
         * pow (delta, d_3 - 1) * exp (-alpha * pow (delta - epsilon, 2.0)) * (
@@ -704,7 +725,7 @@ phi_3_r_dtt (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_ddt (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
+        using std::exp, std::pow;
     return sum (
         n_3 
         * pow (delta, d_3 - 2) * exp (-alpha * pow (delta - epsilon, 2.0)) * (
@@ -722,47 +743,47 @@ phi_3_r_ddt (auto const& delta, auto const& tau) noexcept
     auto
 Theta (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow, std::fabs;
     // This (as written in the IAPWS document)
     //   return (1. - tau) + A * pow (pow (delta - 1., 2.), 1. / (2. * beta_2));
     // is not equivalent to this
     //   return (1. - tau) + A * pow (delta - 1., 1. / beta_2);
     // The latter brings you into complex territory when delta < 1.
     // You need to do that:
-        using std::fabs;
     return (1. - tau) + A * pow (fabs (delta - 1.), 1. / beta_2);
 }
 /*
     auto
 Theta_d (auto const& delta, auto const&) noexcept
 {
-        using std::fabs;
+        using std::pow, std::fabs;
     return A / beta_2 * pow (fabs (delta - 1.), 1 / beta_2) / (delta - 1);
 }
     auto
 Theta_dd (auto const& delta, auto const&) noexcept
 {
-        using std::fabs;
+        using std::pow, std::fabs;
     return - A / beta_2 / beta_2 * (beta_2 - 1)
         * pow (fabs (delta - 1.), 1 / beta_2) / (delta - 1) / (delta - 1);
 }
     auto
 Theta_ddd (auto const& delta, auto const&) noexcept
 {
-        using std::fabs;
+        using std::pow, std::fabs;
     return A / pow (beta_2, 3) * (beta_2 - 1) * (2 * beta_2 - 1)
         * pow (fabs (delta - 1.), 1 / beta_2) / pow ((delta - 1), 3);
 }
     auto
 Theta_t (auto const& delta, auto const&) noexcept
 {
-        using std::fabs;
+        using std::pow, std::fabs;
     return A / beta_2 * pow (fabs (delta - 1.), 1 / beta_2) / (delta - 1);
 }
 */
     auto
 Delta (auto const& delta, auto const& tau) noexcept
 {
-        using std::fabs;
+        using std::pow, std::fabs;
     return
           pow (Theta (delta, tau), 2)
         + B * pow (fabs (delta - 1), 2 * a);
@@ -771,7 +792,7 @@ Delta (auto const& delta, auto const& tau) noexcept
     auto
 Delta_d (auto const& delta, auto const& tau) noexcept
 {
-        using std::fabs;
+        using std::pow, std::fabs;
     return (delta - 1 < 0 ? -1 : 1) * (
           2 * Theta (delta, tau) * A / beta_2
         * pow (fabs (delta - 1), 1 / beta_2 - 1)
@@ -781,7 +802,7 @@ Delta_d (auto const& delta, auto const& tau) noexcept
     auto
 Delta_dd (auto const& delta, auto const& tau) noexcept
 {
-        using std::fabs;
+        using std::pow, std::fabs;
     return 
           2 * pow (A, 2) * pow (1 / beta_2, 2)
         * pow (fabs (delta - 1), 2 / beta_2 - 2)
@@ -793,7 +814,7 @@ Delta_dd (auto const& delta, auto const& tau) noexcept
     auto
 Delta_ddd (auto const& delta, auto const& tau) noexcept
 {
-        using std::fabs;
+        using std::pow, std::fabs;
     return (delta - 1 < 0 ? -1 : 1) * (
           6 * pow (A, 2) * pow (1 / beta_2, 2) * (1 / beta_2 - 1)
         * pow (fabs (delta - 1), 2 / beta_2 - 3)
@@ -821,7 +842,7 @@ Delta_ttt (auto const&, auto const&) noexcept
     auto
 Delta_dt (auto const& delta, auto const& /*tau*/) noexcept
 {
-        using std::fabs;
+        using std::pow, std::fabs;
     return (delta - 1 < 0 ? -1 : 1) * (
         - 2 * A / beta_2 * pow (fabs (delta - 1), 1 / beta_2 - 1)
 );
@@ -830,7 +851,7 @@ Delta_dt (auto const& delta, auto const& /*tau*/) noexcept
     auto
 Delta_ddt (auto const& delta, auto const& /*tau*/) noexcept
 {
-        using std::fabs;
+        using std::pow, std::fabs;
     return -2 * A / beta_2 * (1 / beta_2 - 1)
         * pow (fabs (delta - 1), 1 / beta_2 - 2);
     // return - 2 * Theta_dd (delta, tau);
@@ -843,6 +864,7 @@ Delta_dtt (auto const&, auto const&) noexcept
     auto
 Psi (auto const& delta, auto const& tau) noexcept
 {
+        using std::exp, std::pow;
     return exp (-C * pow (delta - 1, 2) - D * pow (tau - 1, 2));
 }
     auto
@@ -864,6 +886,7 @@ Psi_tt (auto const& delta, auto const& tau) noexcept
     auto
 Psi_ttt (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return 4 * pow (D, 2) * (3 * (tau - 1) - 2 * D * pow (tau - 1, 3))
         * Psi (delta, tau);
 }
@@ -911,16 +934,19 @@ Psi_ddt (auto const& delta, auto const& tau) noexcept
     auto
 Delta_b (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return pow (Delta (delta, tau), b);
 }
     auto
 Delta_b_d (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return b * pow (Delta (delta, tau), b - 1) * Delta_d (delta, tau);
 }
     auto
 Delta_b_dd (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return 
           b * (b - 1) * pow (Delta (delta, tau), b - 2)
         * pow (Delta_d (delta, tau), 2)
@@ -930,6 +956,7 @@ Delta_b_dd (auto const& delta, auto const& tau) noexcept
     auto
 Delta_b_ddd (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return
           b * (b - 1) * (b - 2) * pow (Delta (delta, tau), b - 3)
         * pow (Delta_d (delta, tau), 3)
@@ -941,11 +968,13 @@ Delta_b_ddd (auto const& delta, auto const& tau) noexcept
     auto
 Delta_b_t (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return b * pow (Delta (delta, tau), b - 1) * Delta_t (delta, tau);
 }
     auto
 Delta_b_tt (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return 
           b * (b - 1) * pow (Delta (delta, tau), b - 2)
         * pow (Delta_t (delta, tau), 2)
@@ -955,6 +984,7 @@ Delta_b_tt (auto const& delta, auto const& tau) noexcept
     auto
 Delta_b_ttt (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return
           b * (b - 1) * (b - 2) * pow (Delta (delta, tau), b - 3)
         * pow (Delta_t (delta, tau), 3)
@@ -965,6 +995,7 @@ Delta_b_ttt (auto const& delta, auto const& tau) noexcept
     auto
 Delta_b_dt (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return 
           b * (b - 1) * pow (Delta (delta, tau), b - 2) * Delta_d (delta, tau)
         * Delta_t (delta, tau)
@@ -974,6 +1005,7 @@ Delta_b_dt (auto const& delta, auto const& tau) noexcept
     auto
 Delta_b_ddt (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return
           b * (b - 1) * (b - 2) * pow (Delta (delta, tau), b - 3)
         * pow (Delta_d (delta, tau), 2) * Delta_t (delta, tau)
@@ -987,6 +1019,7 @@ Delta_b_ddt (auto const& delta, auto const& tau) noexcept
     auto
 Delta_b_dtt (auto const& delta, auto const& tau) noexcept
 {
+        using std::pow;
     return
           b * (b - 1) * (b - 2) * pow (Delta (delta, tau), b - 3)
         * Delta_d (delta, tau) * pow (Delta_t (delta, tau), 2)
@@ -1286,6 +1319,7 @@ d_density_d_temperature_at_pressure_denominator (
       auto const& delta
     , auto const& tau
 ) noexcept {
+        using std::pow;
     return 
           1 
         + 2 * delta * phi_r_d (delta, tau) 
@@ -1309,6 +1343,7 @@ d_density_d_temperature_at_pressure_denominator_d_tau (
       auto const& delta
     , auto const& tau
 ) noexcept {
+        using std::pow;
     return
           2 * delta * phi_r_dt (delta, tau)
         + pow (delta, 2) * phi_r_ddt (delta, tau)
@@ -1331,6 +1366,7 @@ d_density_d_temperature_at_pressure_denominator_d_delta (
       auto const& delta
     , auto const& tau
 ) noexcept {
+        using std::pow;
     return
           2 * phi_r_d (delta, tau) 
         + 4 * delta * phi_r_dd (delta, tau) 
@@ -1777,6 +1813,7 @@ detail
         auto
     virial_b_non_analytical (auto const& tau) noexcept
     {
+            using std::exp, std::pow;
             auto const
         theta = A + 1. - tau;
         return sum (
@@ -1788,6 +1825,7 @@ detail
         auto
     virial_c_non_analytical (auto const& tau) noexcept
     {
+            using std::exp, std::pow;
             auto const
         theta = A + 1. - tau;
             auto const
@@ -1804,6 +1842,7 @@ detail
     auto
 second_virial_coefficient_t (auto const& temperature) noexcept
 {
+        using std::pow;
         using namespace detail;
         auto const
     tau = critical_temperature / temperature;
@@ -1823,6 +1862,7 @@ second_virial_coefficient_t (auto const& temperature) noexcept
     auto
 third_virial_coefficient_t (auto const& temperature) noexcept
 {
+        using std::pow;
         using namespace detail;
         auto const
     tau = critical_temperature / temperature;

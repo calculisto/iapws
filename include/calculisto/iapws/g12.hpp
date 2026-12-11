@@ -288,6 +288,7 @@ detail
         auto
     get_x (T const& tau, T const& pi) noexcept
     {
+            using std::log, std::exp, std::fmin;
             auto
         f = [&] (auto const x)
         {
@@ -306,7 +307,6 @@ detail
         low;
             T
         hig;
-            using std::log, std::exp, std::fmin;
             auto const
         a_ = (10. / 9.) * (log (19.) - L_);
             auto const
