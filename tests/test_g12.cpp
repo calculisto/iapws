@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
+#include "data_for_the_tests.hpp"
 #include <cmath>
 #include <limits>
 #include <type_traits>
@@ -92,49 +93,49 @@ TEST_CASE("g12.hpp")
             row_t const
         table_5[] {
               { 273.15, 0.101325e6
-                , { 999.84229, 5e-6 }
-                , { -0.683042, 5e-7 }
-                , { 5.088499e-4, 5e-11 }
-                , { 4218.3002, 5e-5 }
-                , { 1402.3886, 5e-5 }
-                , { 0.0966547155, 5e-11 }
-                , { 0.62120474, 5e-9 }
+                , { 999.84229, 8 }
+                , { -0.683042, 6 }
+                , { 5.088499e-4, 7 }
+                , { 4218.3002, 8 }
+                , { 1402.3886, 8 }
+                , { 0.0966547155, 9 }
+                , { 0.62120474, 8 }
               }
             , { 235.15, 0.101325e6
-                , { 968.09999, 5e-6 }
-                , { -29.633816, 5e-7 }
-                , { 11.580785e-4, 5e-11 }
-                , { 5997.5632, 5e-5 }
-                , { 1134.5855, 5e-5 }
-                , { 0.2551028587, 5e-11 }
-                , { 0.09176368, 5e-9 }
+                , { 968.09999, 8 }
+                , { -29.633816, 8 }
+                , { 11.580785e-4, 8 }
+                , { 5997.5632, 8 }
+                , { 1134.5855, 8 }
+                , { 0.2551028587, 10 }
+                , { 0.09176368, 7 }
               }
             , { 250., 200e6
-                , { 1090.45677, 5e-6 }
-                , { 3.267768, 5e-7 }
-                , { 3.361311e-4, 5e-11 }
-                , { 3708.3902, 5e-5 }
-                , { 1668.2020, 5e-5 }
-                , { 0.0304292667, 5e-11 }
-                , { 0.72377081, 5e-9 }
+                , { 1090.45677, 9 }
+                , { 3.267768, 7 }
+                , { 3.361311e-4, 7 }
+                , { 3708.3902, 8 }
+                , { 1668.2020, 8 }
+                , { 0.0304292667, 9 }
+                , { 0.72377081, 8 }
               }
             , { 200., 400e6
-                , { 1185.02800, 5e-6 }
-                , { 6.716009, 5e-7 }
-                , { 2.567237e-4, 5e-11 }
-                , { 3338.5250, 5e-5 }
-                , { 1899.3294, 5e-5 }
-                , { 0.0071700809, 5e-11 }
-                , { 1.1553965, 5e-8 }
+                , { 1185.02800, 9 }
+                , { 6.716009, 7 }
+                , { 2.567237e-4, 7 }
+                , { 3338.5250, 8 }
+                , { 1899.3294, 8 }
+                , { 0.0071700809, 8 }
+                , { 1.1553965, 8 }
               }
             , { 250., 400e6
-                , { 1151.71517, 5e-6 }
-                , { 4.929927, 5e-7 }
-                , { 2.277029e-4, 5e-11 }
-                , { 3757.2144, 5e-5 }
-                , { 2015.8782, 5e-5 }
-                , { 0.0053588366, 5e-11 }
-                , { 1.4345145, 5e-8 }
+                , { 1151.71517, 9 }
+                , { 4.929927, 7 }
+                , { 2.277029e-4, 7 }
+                , { 3757.2144, 8 }
+                , { 2015.8782, 8 }
+                , { 0.0053588366, 8 }
+                , { 1.4345145, 8 }
               }
         };
             auto const
@@ -154,25 +155,41 @@ TEST_CASE("g12.hpp")
                 pi = p / detail::rho_0 / detail::R / detail::T_LL;
                 INFO("T = ", row.temperature, ", p = ", row.pressure);
                 INFO("sizeof (T) = ", sizeof (T));
-                CHECK(d (density_tp (t, p)) == within_half_unit (row.density));
-                CHECK(
-                       d (isobaric_cubic_expansion_coefficient_tp (t, p) * 1e4)
-                    == within_half_unit (row.expansion_coefficient)
-                );
-                CHECK(
-                       d (isothermal_compressibility_tp (t, p) * 1e6)
-                    == within_half_unit (row.isothermal_compressibility)
-                );
-                CHECK(
-                       d (massic_isobaric_heat_capacity_tp (t, p))
-                    == within_half_unit (row.isobaric_heat_capacity)
-                );
-                CHECK(
-                       d (speed_of_sound_tp (t, p))
-                    == within_half_unit (row.speed_of_sound)
-                );
-                CHECK(d (detail::get_x (tau, pi)) == within_half_unit (row.x));
-                CHECK(d (detail::L (tau, pi)) == within_half_unit (row.L));
+                CHECK(within_half_unit (
+                      d (density_tp (t, p))
+                    , row.density.value
+                    , row.density.digits
+                ));
+                CHECK(within_half_unit (
+                      d (isobaric_cubic_expansion_coefficient_tp (t, p) * 1e4)
+                    , row.expansion_coefficient.value
+                    , row.expansion_coefficient.digits
+                ));
+                CHECK(within_half_unit (
+                      d (isothermal_compressibility_tp (t, p) * 1e6)
+                    , row.isothermal_compressibility.value
+                    , row.isothermal_compressibility.digits
+                ));
+                CHECK(within_half_unit (
+                      d (massic_isobaric_heat_capacity_tp (t, p))
+                    , row.isobaric_heat_capacity.value
+                    , row.isobaric_heat_capacity.digits
+                ));
+                CHECK(within_half_unit (
+                      d (speed_of_sound_tp (t, p))
+                    , row.speed_of_sound.value
+                    , row.speed_of_sound.digits
+                ));
+                CHECK(within_half_unit (
+                      d (detail::get_x (tau, pi))
+                    , row.x.value
+                    , row.x.digits
+                ));
+                CHECK(within_half_unit (
+                      d (detail::L (tau, pi))
+                    , row.L.value
+                    , row.L.digits
+                ));
             }
         };
         check (std::type_identity <double> {});
@@ -278,60 +295,62 @@ TEST_CASE("g12.hpp")
         })
         {
             INFO("T = ", t, ", p = ", p);
-            CHECK(
-                   -central_finite_difference <0, 1, 4> (
-                      gibbs_free_energy
-                    , 0.1
-                    , t
-                    , p
-                   )
-                == relative_approx (massic_entropy_tp (t, p), 2e-8)
-            );
-            CHECK(
-                   central_finite_difference <1, 1, 4> (
-                      gibbs_free_energy
-                    , 1e5
-                    , t
-                    , p
-                   )
-                == relative_approx (massic_volume_tp (t, p), 1e-11)
-            );
+            CHECK(within_relative (
+                  -central_finite_difference <0, 1, 4> (
+                     gibbs_free_energy
+                   , 0.1
+                   , t
+                   , p
+                  )
+                , massic_entropy_tp (t, p)
+                , 2e-8
+            ));
+            CHECK(within_relative (
+                  central_finite_difference <1, 1, 4> (
+                     gibbs_free_energy
+                   , 1e5
+                   , t
+                   , p
+                  )
+                , massic_volume_tp (t, p)
+                , 1e-11
+            ));
                 auto const
             heat_capacity = massic_isobaric_heat_capacity_tp (t, p);
-            CHECK(
-                   central_finite_difference <0, 1, 4> (enthalpy, 0.1, t, p)
-                == relative_approx (heat_capacity, 2e-8)
-            );
+            CHECK(within_relative (
+                  central_finite_difference <0, 1, 4> (enthalpy, 0.1, t, p)
+                , heat_capacity
+                , 2e-8
+            ));
                 auto const
             d_helmholtz_free_energy_d_pressure = p
                 * isothermal_compressibility_tp (t, p)
                 * massic_volume_tp (t, p);
-            CHECK(
-                   central_finite_difference <1, 1, 4> (
-                      helmholtz_free_energy
-                    , 1e5
-                    , t
-                    , p
-                   )
-                == relative_approx (d_helmholtz_free_energy_d_pressure, 1e-7)
-            );
+            CHECK(within_relative (
+                  central_finite_difference <1, 1, 4> (
+                     helmholtz_free_energy
+                   , 1e5
+                   , t
+                   , p
+                  )
+                , d_helmholtz_free_energy_d_pressure
+                , 1e-7
+            ));
                 auto const
             density = density_tp (t, p);
                 auto const
             speed = speed_of_sound_tp (t, p);
-            CHECK(
-                   isentropic_compressibility_tp (t, p)
-                == relative_approx (1. / (density * speed * speed), 4.4e-16)
-            );
-            CHECK(
-                   massic_internal_energy_tp (t, p)
-                 - massic_helmholtz_free_energy_tp (t, p)
-                == relative_approx (
-                      massic_enthalpy_tp (t, p)
-                    - massic_gibbs_free_energy_tp (t, p)
-                    , 4.4e-16
-                   )
-            );
+            CHECK(within_relative (
+                  isentropic_compressibility_tp (t, p)
+                , 1. / (density * speed * speed)
+                , 4.4e-16
+            ));
+            CHECK(within_relative (
+                  massic_internal_energy_tp (t, p)
+                - massic_helmholtz_free_energy_tp (t, p)
+                , massic_enthalpy_tp (t, p) - massic_gibbs_free_energy_tp (t, p)
+                , 4.4e-16
+            ));
         }
     }
     SUBCASE("No root in the intervals of Table 4")

@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
+#include "data_for_the_tests.hpp"
 #include <type_traits>
 #include <utility>
 #include <calculisto/iapws/r12.hpp>
@@ -55,17 +56,17 @@ TEST_CASE("r12.hpp")
         };
             row_t const
         table_4[] {
-              {  298.15,  998., {  889.735100, 5e-7 } }
-            , {  298.15, 1200., { 1437.649467, 5e-7 } }
-            , {  373.15, 1000., {  307.883622, 5e-7 } }
-            , {  433.15,    1., {   14.538324, 5e-7 } }
-            , {  433.15, 1000., {  217.685358, 5e-7 } }
-            , {  873.15,    1., {   32.619287, 5e-7 } }
-            , {  873.15,  100., {   35.802262, 5e-7 } }
-            , {  873.15,  600., {   77.430195, 5e-7 } }
-            , { 1173.15,    1., {   44.217245, 5e-7 } }
-            , { 1173.15,  100., {   47.640433, 5e-7 } }
-            , { 1173.15,  400., {   64.154608, 5e-7 } }
+              {  298.15,  998., {  889.735100, 9 } }
+            , {  298.15, 1200., { 1437.649467, 10 } }
+            , {  373.15, 1000., {  307.883622, 9 } }
+            , {  433.15,    1., {   14.538324, 8 } }
+            , {  433.15, 1000., {  217.685358, 9 } }
+            , {  873.15,    1., {   32.619287, 8 } }
+            , {  873.15,  100., {   35.802262, 8 } }
+            , {  873.15,  600., {   77.430195, 8 } }
+            , { 1173.15,    1., {   44.217245, 8 } }
+            , { 1173.15,  100., {   47.640433, 8 } }
+            , { 1173.15,  400., {   64.154608, 8 } }
         };
             auto const
         check_row = [] <class T> (std::type_identity <T>, row_t const& row)
@@ -78,14 +79,16 @@ TEST_CASE("r12.hpp")
             d = [] (T value) { return static_cast <double> (value); };
             INFO("T = ", row.temperature, ", rho = ", row.density);
             INFO("sizeof (T) = ", sizeof (T));
-            CHECK(
-                   d (viscosity_td (t, rho) * 1e6)
-                == within_half_unit (row.viscosity)
-            );
-            CHECK(
-                   d (industrial::viscosity_td (t, rho) * 1e6)
-                == within_half_unit (row.viscosity)
-            );
+            CHECK(within_half_unit (
+                  d (viscosity_td (t, rho) * 1e6)
+                , row.viscosity.value
+                , row.viscosity.digits
+            ));
+            CHECK(within_half_unit (
+                  d (industrial::viscosity_td (t, rho) * 1e6)
+                , row.viscosity.value
+                , row.viscosity.digits
+            ));
         };
         for (auto const& row: table_4)
         {
@@ -110,17 +113,17 @@ TEST_CASE("r12.hpp")
             row_t const
         table_5[] {
               { 647.35, 122.
-              , {  0.309247, 5e-7 }, { 1.00000289, 5e-9 }, { 25.520677, 5e-7 } }
+              , {  0.309247, 6 }, { 1.00000289, 9 }, { 25.520677, 8 } }
             , { 647.35, 222.
-              , {  1.571405, 5e-7 }, { 1.00375120, 5e-9 }, { 31.337589, 5e-7 } }
+              , {  1.571405, 7 }, { 1.00375120, 9 }, { 31.337589, 8 } }
             , { 647.35, 272.
-              , {  5.266522, 5e-7 }, { 1.03416789, 5e-9 }, { 36.228143, 5e-7 } }
+              , {  5.266522, 7 }, { 1.03416789, 9 }, { 36.228143, 8 } }
             , { 647.35, 322.
-              , { 16.590209, 5e-7 }, { 1.09190440, 5e-9 }, { 42.961579, 5e-7 } }
+              , { 16.590209, 8 }, { 1.09190440, 9 }, { 42.961579, 8 } }
             , { 647.35, 372.
-              , {  5.603768, 5e-7 }, { 1.03665871, 5e-9 }, { 45.688204, 5e-7 } }
+              , {  5.603768, 7 }, { 1.03665871, 9 }, { 45.688204, 8 } }
             , { 647.35, 422.
-              , {  1.876244, 5e-7 }, { 1.00596332, 5e-9 }, { 49.436256, 5e-7 } }
+              , {  1.876244, 7 }, { 1.00596332, 9 }, { 49.436256, 8 } }
         };
             auto const
         check_row = [] <class T> (std::type_identity <T>, row_t const& row)
@@ -133,18 +136,21 @@ TEST_CASE("r12.hpp")
             d = [] (T value) { return static_cast <double> (value); };
             INFO("T = ", row.temperature, ", rho = ", row.density);
             INFO("sizeof (T) = ", sizeof (T));
-            CHECK(
-                   d (detail::xi (t, rho) * 1e9)
-                == within_half_unit (row.correlation_length)
-            );
-            CHECK(
-                   d (detail::mu_2 (t, rho))
-                == within_half_unit (row.critical_enhancement)
-            );
-            CHECK(
-                   d (viscosity_td (t, rho) * 1e6)
-                == within_half_unit (row.viscosity)
-            );
+            CHECK(within_half_unit (
+                  d (detail::xi (t, rho) * 1e9)
+                , row.correlation_length.value
+                , row.correlation_length.digits
+            ));
+            CHECK(within_half_unit (
+                  d (detail::mu_2 (t, rho))
+                , row.critical_enhancement.value
+                , row.critical_enhancement.digits
+            ));
+            CHECK(within_half_unit (
+                  d (viscosity_td (t, rho) * 1e6)
+                , row.viscosity.value
+                , row.viscosity.digits
+            ));
         };
         for (auto const& row: table_5)
         {
@@ -181,10 +187,11 @@ TEST_CASE("r12.hpp")
             (detail::xi (temperature, middle) > threshold ? above : below)
                 = middle;
         }
-        CHECK(
-               detail::mu_2 (temperature, above)
-            == relative_approx (detail::mu_2 (temperature, below), 1e-12)
-        );
+        CHECK(within_relative (
+              detail::mu_2 (temperature, above)
+            , detail::mu_2 (temperature, below)
+            , 1e-12
+        ));
     }
     SUBCASE("Arguments in density and temperature")
     {
@@ -213,14 +220,12 @@ TEST_CASE("r12.hpp")
         temperature = 647.35;
             auto const
         density = 322.;
-        CHECK(
-               industrial::viscosity_td (temperature, density)
-            == relative_approx (
-                  viscosity_td (temperature, density)
-                / detail::mu_2 (temperature, density)
-                , 1e-15
-               )
-        );
+        CHECK(within_relative (
+              industrial::viscosity_td (temperature, density)
+            , viscosity_td (temperature, density)
+            / detail::mu_2 (temperature, density)
+            , 1e-15
+        ));
     }
     SUBCASE("Industrial use: arguments in pressure and temperature")
     {

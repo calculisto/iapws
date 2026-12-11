@@ -136,26 +136,30 @@ TEST_CASE("r10_inverse.hpp")
             tolerance = 5e-10
                 / (row.density * row.isothermal_compressibility)
                 / row.pressure;
-            CHECK(
-                   pressure_dt (row.density, row.temperature)
-                == relative_approx (row.pressure, tolerance)
-            );
-            CHECK(
-                   pressure_td (row.temperature, row.density)
-                == relative_approx (row.pressure, tolerance)
-            );
+            CHECK(within_relative (
+                  pressure_dt (row.density, row.temperature)
+                , row.pressure
+                , tolerance
+            ));
+            CHECK(within_relative (
+                  pressure_td (row.temperature, row.density)
+                , row.pressure
+                , tolerance
+            ));
                 auto const
             temperature_tolerance = 5e-10
                 / (row.density * row.isobaric_cubic_expansion_coefficient)
                 / row.temperature;
-            CHECK(
-                   temperature_pd (row.pressure, row.density)
-                == relative_approx (row.temperature, temperature_tolerance)
-            );
-            CHECK(
-                   temperature_dp (row.density, row.pressure)
-                == relative_approx (row.temperature, temperature_tolerance)
-            );
+            CHECK(within_relative (
+                  temperature_pd (row.pressure, row.density)
+                , row.temperature
+                , temperature_tolerance
+            ));
+            CHECK(within_relative (
+                  temperature_dp (row.density, row.pressure)
+                , row.temperature
+                , temperature_tolerance
+            ));
         }
     }
     SUBCASE("Round trip")

@@ -305,9 +305,9 @@ TEST_CASE("r6_inverse.hpp")
     // against r6: within 1e-11 relative (measured: 6.3e-13 for the density,
     // 3.7e-14 for the temperature, 2.8e-12 for the properties, at 647 K).
         auto const
-    close = [] (double const& expected)
+    close = [] (double value, double expected)
     {
-        return relative_approx (expected, 1e-11);
+        return within_relative (value, expected, 1e-11);
     };
     for (auto const& e: r6::detail::table_7)
     {
@@ -318,64 +318,64 @@ TEST_CASE("r6_inverse.hpp")
         guess = 1.01 * initial_density_pt (pressure, e.T);
 
         // Density, without and with an initial guess and info.
-        CHECK(density_pt (pressure, e.T) == close (e.D));
-        CHECK(density_tp (e.T, pressure) == close (e.D));
-        CHECK(density_pt (pressure, e.T, guess) == close (e.D));
-        CHECK(density_tp (e.T, pressure, guess) == close (e.D));
-        CHECK(
-               density_pt (pressure, e.T, guess, info::evaluations).first
-            == close (e.D)
-        );
-        CHECK(
-               density_tp (e.T, pressure, guess, info::evaluations).first
-            == close (e.D)
-        );
+        CHECK(close (density_pt (pressure, e.T), e.D));
+        CHECK(close (density_tp (e.T, pressure), e.D));
+        CHECK(close (density_pt (pressure, e.T, guess), e.D));
+        CHECK(close (density_tp (e.T, pressure, guess), e.D));
+        CHECK(close (
+              density_pt (pressure, e.T, guess, info::evaluations).first
+            , e.D
+        ));
+        CHECK(close (
+              density_tp (e.T, pressure, guess, info::evaluations).first
+            , e.D
+        ));
 
         // Temperature
-        CHECK(temperature_pd (pressure, e.D) == close (e.T));
-        CHECK(temperature_dp (e.D, pressure) == close (e.T));
+        CHECK(close (temperature_pd (pressure, e.D), e.T));
+        CHECK(close (temperature_dp (e.D, pressure), e.T));
 
         // Properties, in each form.
             auto const
         isochoric_heat_capacity
             = r6::massic_isochoric_heat_capacity_dt (e.D, e.T);
-        CHECK(
-               massic_isochoric_heat_capacity_pt (pressure, e.T)
-            == close (isochoric_heat_capacity)
-        );
-        CHECK(
-               massic_isochoric_heat_capacity_tp (e.T, pressure, guess)
-            == close (isochoric_heat_capacity)
-        );
-        CHECK(
-               massic_isochoric_heat_capacity_pt (
-                  pressure
-                , e.T
-                , guess
-                , info::evaluations
-               ).first
-            == close (isochoric_heat_capacity)
-        );
+        CHECK(close (
+              massic_isochoric_heat_capacity_pt (pressure, e.T)
+            , isochoric_heat_capacity
+        ));
+        CHECK(close (
+              massic_isochoric_heat_capacity_tp (e.T, pressure, guess)
+            , isochoric_heat_capacity
+        ));
+        CHECK(close (
+              massic_isochoric_heat_capacity_pt (
+                 pressure
+               , e.T
+               , guess
+               , info::evaluations
+              ).first
+            , isochoric_heat_capacity
+        ));
             auto const
         speed = r6::speed_of_sound_dt (e.D, e.T);
-        CHECK(speed_of_sound_tp (e.T, pressure) == close (speed));
-        CHECK(speed_of_sound_pt (pressure, e.T, guess) == close (speed));
-        CHECK(
-               speed_of_sound_tp (e.T, pressure, guess, info::evaluations).first
-            == close (speed)
-        );
+        CHECK(close (speed_of_sound_tp (e.T, pressure), speed));
+        CHECK(close (speed_of_sound_pt (pressure, e.T, guess), speed));
+        CHECK(close (
+              speed_of_sound_tp (e.T, pressure, guess, info::evaluations).first
+            , speed
+        ));
             auto const
         entropy = r6::massic_entropy_dt (e.D, e.T);
-        CHECK(massic_entropy_pt (pressure, e.T) == close (entropy));
-        CHECK(massic_entropy_tp (e.T, pressure, guess) == close (entropy));
-        CHECK(
-               massic_entropy_pt (pressure, e.T, guess, info::evaluations).first
-            == close (entropy)
-        );
-        CHECK(
-               massic_helmholtz_free_energy_pt (pressure, e.T)
-            == close (r6::massic_helmholtz_free_energy_dt (e.D, e.T))
-        );
+        CHECK(close (massic_entropy_pt (pressure, e.T), entropy));
+        CHECK(close (massic_entropy_tp (e.T, pressure, guess), entropy));
+        CHECK(close (
+              massic_entropy_pt (pressure, e.T, guess, info::evaluations).first
+            , entropy
+        ));
+        CHECK(close (
+              massic_helmholtz_free_energy_pt (pressure, e.T)
+            , r6::massic_helmholtz_free_energy_dt (e.D, e.T)
+        ));
     }
     {
             auto const
@@ -403,10 +403,10 @@ TEST_CASE("r6_inverse.hpp")
                 , auto const& pt_info
                 , auto const& tp_guess
             ){
-                CHECK(pt == relative_approx (expected, 1e-10));
-                CHECK(tp == relative_approx (expected, 1e-10));
-                CHECK(pt_info.first == relative_approx (expected, 1e-10));
-                CHECK(tp_guess == relative_approx (expected, 1e-10));
+                CHECK(within_relative (pt, expected, 1e-10));
+                CHECK(within_relative (tp, expected, 1e-10));
+                CHECK(within_relative (pt_info.first, expected, 1e-10));
+                CHECK(within_relative (tp_guess, expected, 1e-10));
             };
                 auto const
             guess = 1.001 * e.D;
@@ -466,10 +466,10 @@ TEST_CASE("r6_inverse.hpp")
                 , auto const& pd_info
                 , auto const& dp_guess
             ){
-                CHECK(pd == relative_approx (expected, 1e-9));
-                CHECK(dp == relative_approx (expected, 1e-9));
-                CHECK(pd_info.first == relative_approx (expected, 1e-9));
-                CHECK(dp_guess == relative_approx (expected, 1e-9));
+                CHECK(within_relative (pd, expected, 1e-9));
+                CHECK(within_relative (dp, expected, 1e-9));
+                CHECK(within_relative (pd_info.first, expected, 1e-9));
+                CHECK(within_relative (dp_guess, expected, 1e-9));
             };
                 auto const
             guess = 1.01 * e.T;
@@ -525,18 +525,17 @@ TEST_CASE("r6_inverse.hpp")
                 auto const
             [ pressure, density_liquid, density_gas ]
                 = saturation_pressure_t (temperature);
-            CHECK(
-                   pressure
-                == relative_approx (table_13_1_liquid[i].P * 1e6, 8e-4)
-            );
-            CHECK(
-                   density_liquid
-                == relative_approx (table_13_1_liquid[i].D, 1.5e-5)
-            );
-            CHECK(
-                   density_gas
-                == relative_approx (table_13_1_gas.at (i).D, 1e-3)
-            );
+            CHECK(within_relative (
+                  pressure
+                , table_13_1_liquid[i].P * 1e6
+                , 8e-4
+            ));
+            CHECK(within_relative (
+                  density_liquid
+                , table_13_1_liquid[i].D
+                , 1.5e-5
+            ));
+            CHECK(within_relative (density_gas, table_13_1_gas.at (i).D, 1e-3));
         }
     }
     SUBCASE("Triple point")
@@ -559,7 +558,7 @@ TEST_CASE("r6_inverse.hpp")
         enthalpy = r6::massic_enthalpy_dt (density_liquid, temperature);
         CHECK(fabs (internal_energy) <= 1e-7);
         CHECK(fabs (entropy) <= 1e-9);
-        CHECK(enthalpy == relative_approx (0.611782, 1e-6));
+        CHECK(within_relative (enthalpy, 0.611782, 1e-6));
     }
     SUBCASE("Saturation temperature")
     {
@@ -590,9 +589,9 @@ TEST_CASE("r6_inverse.hpp")
                 auto const
             [ temperature, density_liquid, density_gas ]
                 = saturation_temperature_p (e.pressure);
-            CHECK(temperature == relative_approx (e.temperature, 5e-9));
-            CHECK(density_liquid == relative_approx (e.density_liquid, 5e-9));
-            CHECK(density_gas == relative_approx (e.density_gas, 5e-9));
+            CHECK(within_relative (temperature, e.temperature, 5e-9));
+            CHECK(within_relative (density_liquid, e.density_liquid, 5e-9));
+            CHECK(within_relative (density_gas, e.density_gas, 5e-9));
         }
         // The inverse of saturation_pressure_t, up to near the critical
         // point (within 1.2e-14 relative, measured on 2000 temperatures over
@@ -607,7 +606,7 @@ TEST_CASE("r6_inverse.hpp")
             [ found, found_liquid, found_gas, info ]
                 = saturation_temperature_p (pressure, info::evaluations);
             CHECK(info.converged);
-            CHECK(found == relative_approx (temperature, 1e-13));
+            CHECK(within_relative (found, temperature, 1e-13));
         }
     }
     SUBCASE("Optional arguments")
@@ -957,30 +956,20 @@ TEST_CASE("r6_inverse.hpp")
                     , t
                 );
             };
-            CHECK(
-                   d_density_d_temperature_at_pressure_dt (e.D, e.T)
-                == relative_approx (
-                         central_finite_difference <0, 1, 4> (
-                              density
-                            , temperature_step
-                            , e.T
-                            , pressure
-                         )
-                       , tolerance
-                   )
-            );
-            CHECK(
-                   d2_density_d_temperature2_at_pressure_dt (e.D, e.T)
-                == relative_approx (
-                         central_finite_difference <0, 1, 4> (
-                              d_density_d_temperature
-                            , temperature_step
-                            , e.T
-                            , pressure
-                         )
-                       , tolerance
-                   )
-            );
+            CHECK(within_relative (
+                  d_density_d_temperature_at_pressure_dt (e.D, e.T)
+                , central_finite_difference <0
+                , 1
+                , 4> (density, temperature_step, e.T, pressure)
+                , tolerance
+            ));
+            CHECK(within_relative (
+                  d2_density_d_temperature2_at_pressure_dt (e.D, e.T)
+                , central_finite_difference <0
+                , 1
+                , 4> (d_density_d_temperature, temperature_step, e.T, pressure)
+                , tolerance
+            ));
         }
     }
     SUBCASE("initial density")

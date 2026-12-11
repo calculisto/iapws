@@ -1,5 +1,16 @@
 #pragma once
 #include <array>
+
+// A value printed in a table, and its number of significant digits.
+    struct
+printed_t
+{
+        double
+    value;
+        int
+    digits;
+};
+
     namespace
 calculisto::thermodynamics::h2o::iapws::r7
 {

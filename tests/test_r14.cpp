@@ -44,30 +44,36 @@ TEST_CASE("r14.hpp")
                 auto const
             d = [] (T value) { return static_cast <double> (value / 1e6); };
             INFO("sizeof (T) = ", sizeof (T));
-            CHECK(
-                   d (ice_ih::melting_pressure_t (T (260.)))
-                == within_half_unit ({ 138.268, 5e-4 })
-            );
-            CHECK(
-                   d (ice_iii::melting_pressure_t (T (254.)))
-                == within_half_unit ({ 268.685, 5e-4 })
-            );
-            CHECK(
-                   d (ice_v::melting_pressure_t (T (265.)))
-                == within_half_unit ({ 479.640, 5e-4 })
-            );
-            CHECK(
-                   d (ice_vi::melting_pressure_t (T (320.)))
-                == within_half_unit ({ 1356.76, 5e-3 })
-            );
-            CHECK(
-                   d (ice_vii::melting_pressure_t (T (550.)))
-                == within_half_unit ({ 6308.71, 5e-3 })
-            );
-            CHECK(
-                   d (ice_ih::sublimation_pressure_t (T (230.)))
-                == within_half_unit ({ 8.94735e-6, 5e-12 })
-            );
+            CHECK(within_half_unit (
+                  d (ice_ih::melting_pressure_t (T (260.)))
+                , 138.268
+                , 6
+            ));
+            CHECK(within_half_unit (
+                  d (ice_iii::melting_pressure_t (T (254.)))
+                , 268.685
+                , 6
+            ));
+            CHECK(within_half_unit (
+                  d (ice_v::melting_pressure_t (T (265.)))
+                , 479.640
+                , 6
+            ));
+            CHECK(within_half_unit (
+                  d (ice_vi::melting_pressure_t (T (320.)))
+                , 1356.76
+                , 6
+            ));
+            CHECK(within_half_unit (
+                  d (ice_vii::melting_pressure_t (T (550.)))
+                , 6308.71
+                , 6
+            ));
+            CHECK(within_half_unit (
+                  d (ice_ih::sublimation_pressure_t (T (230.)))
+                , 8.94735e-6
+                , 6
+            ));
             CHECK(
                    sublimation_pressure_t (T (230.))
                 == ice_ih::sublimation_pressure_t (T (230.))
@@ -91,14 +97,16 @@ TEST_CASE("r14.hpp")
                 auto const
             d = [] (T value) { return static_cast <double> (value); };
             INFO("sizeof (T) = ", sizeof (T));
-            CHECK(
-                   d (ice_ih::melting_pressure_t (T (273.16)))
-                == relative_approx (611.657, 1e-15)
-            );
-            CHECK(
-                   d (ice_ih::sublimation_pressure_t (T (273.16)))
-                == relative_approx (611.657, 1e-15)
-            );
+            CHECK(within_relative (
+                  d (ice_ih::melting_pressure_t (T (273.16)))
+                , 611.657
+                , 1e-15
+            ));
+            CHECK(within_relative (
+                  d (ice_ih::sublimation_pressure_t (T (273.16)))
+                , 611.657
+                , 1e-15
+            ));
         };
         check (std::type_identity <double> {});
         check (std::type_identity <long double> {});

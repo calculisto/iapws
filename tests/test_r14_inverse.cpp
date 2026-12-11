@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
+#include "data_for_the_tests.hpp"
 #include <cmath>
 #include <limits>
 #include <utility>
@@ -179,13 +180,14 @@ TEST_CASE("r14_inverse.hpp")
             , printed_t pressure
         ){
                 auto const
-            tolerance = pressure.half_unit
+            tolerance = half_unit (pressure.value, pressure.digits)
                 / d_pressure_d_temperature (temperature) / temperature;
             INFO("T = ", temperature);
-            CHECK(
-                   temperature_p (pressure.value)
-                == relative_approx (temperature, tolerance)
-            );
+            CHECK(within_relative (
+                  temperature_p (pressure.value)
+                , temperature
+                , tolerance
+            ));
         };
         check_row (
               [] (double p) { return ice_ih::melting_temperature_p (p); }
@@ -198,7 +200,7 @@ TEST_CASE("r14_inverse.hpp")
                 );
               }
             , 260.
-            , { 138.268e6, 5e2 }
+            , { 138.268e6, 6 }
         );
         check_row (
               [] (double p) { return sublimation_temperature_p (p); }
@@ -211,7 +213,7 @@ TEST_CASE("r14_inverse.hpp")
                         );
               }
             , 230.
-            , { 8.94735e-6 * 1e6, 5e-12 * 1e6 }
+            , { 8.94735e-6 * 1e6, 6 }
         );
         check_row (
               [] (double p) { return ice_vii::melting_temperature_p (p); }
@@ -222,29 +224,33 @@ TEST_CASE("r14_inverse.hpp")
                         ::d_log_reduced_melting_pressure_d_temperature_t (t);
               }
             , 550.
-            , { 6308.71e6, 5e3 }
+            , { 6308.71e6, 6 }
         );
     }
     SUBCASE("Initial guesses")
     {
         // Each guess is exact at the ends of its curve that it interpolates
         // from, the triple points, within 1e-15 (measured: exact).
-        CHECK(
-               ice_ih::initial_melting_temperature_p (611.657)
-            == relative_approx (273.16, 1e-15)
-        );
-        CHECK(
-               ice_ih::initial_melting_temperature_p (208.566e6)
-            == relative_approx (251.165, 1e-15)
-        );
-        CHECK(
-               ice_ih::initial_sublimation_temperature_p (611.657)
-            == relative_approx (273.16, 1e-15)
-        );
-        CHECK(
-               ice_vii::initial_melting_temperature_p (2216e6)
-            == relative_approx (355., 1e-15)
-        );
+        CHECK(within_relative (
+              ice_ih::initial_melting_temperature_p (611.657)
+            , 273.16
+            , 1e-15
+        ));
+        CHECK(within_relative (
+              ice_ih::initial_melting_temperature_p (208.566e6)
+            , 251.165
+            , 1e-15
+        ));
+        CHECK(within_relative (
+              ice_ih::initial_sublimation_temperature_p (611.657)
+            , 273.16
+            , 1e-15
+        ));
+        CHECK(within_relative (
+              ice_vii::initial_melting_temperature_p (2216e6)
+            , 355.
+            , 1e-15
+        ));
     }
     SUBCASE("Sublimation temperature")
     {

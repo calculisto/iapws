@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
+#include "data_for_the_tests.hpp"
 #include <type_traits>
 #include <utility>
 #include <calculisto/iapws/r12_inverse.hpp>
@@ -77,37 +78,39 @@ TEST_CASE("r12_inverse.hpp")
         };
             row_t const
         tables_4_and_5[] {
-              {  298.15,  998., {  889.735100, 5e-7 } }
-            , {  298.15, 1200., { 1437.649467, 5e-7 } }
-            , {  373.15, 1000., {  307.883622, 5e-7 } }
-            , {  433.15,    1., {   14.538324, 5e-7 } }
-            , {  433.15, 1000., {  217.685358, 5e-7 } }
-            , {  873.15,    1., {   32.619287, 5e-7 } }
-            , {  873.15,  100., {   35.802262, 5e-7 } }
-            , {  873.15,  600., {   77.430195, 5e-7 } }
-            , { 1173.15,    1., {   44.217245, 5e-7 } }
-            , { 1173.15,  100., {   47.640433, 5e-7 } }
-            , { 1173.15,  400., {   64.154608, 5e-7 } }
-            , {  647.35,  122., {   25.520677, 5e-7 } }
-            , {  647.35,  222., {   31.337589, 5e-7 } }
-            , {  647.35,  272., {   36.228143, 5e-7 } }
-            , {  647.35,  322., {   42.961579, 5e-7 } }
-            , {  647.35,  372., {   45.688204, 5e-7 } }
-            , {  647.35,  422., {   49.436256, 5e-7 } }
+              {  298.15,  998., {  889.735100, 9 } }
+            , {  298.15, 1200., { 1437.649467, 10 } }
+            , {  373.15, 1000., {  307.883622, 9 } }
+            , {  433.15,    1., {   14.538324, 8 } }
+            , {  433.15, 1000., {  217.685358, 9 } }
+            , {  873.15,    1., {   32.619287, 8 } }
+            , {  873.15,  100., {   35.802262, 8 } }
+            , {  873.15,  600., {   77.430195, 8 } }
+            , { 1173.15,    1., {   44.217245, 8 } }
+            , { 1173.15,  100., {   47.640433, 8 } }
+            , { 1173.15,  400., {   64.154608, 8 } }
+            , {  647.35,  122., {   25.520677, 8 } }
+            , {  647.35,  222., {   31.337589, 8 } }
+            , {  647.35,  272., {   36.228143, 8 } }
+            , {  647.35,  322., {   42.961579, 8 } }
+            , {  647.35,  372., {   45.688204, 8 } }
+            , {  647.35,  422., {   49.436256, 8 } }
         };
         for (auto const& row: tables_4_and_5)
         {
                 auto const
             pressure = r6::pressure_td (row.temperature, row.density);
             INFO("T = ", row.temperature, ", rho = ", row.density);
-            CHECK(
-                   viscosity_pt (pressure, row.temperature) * 1e6
-                == within_half_unit (row.viscosity)
-            );
-            CHECK(
-                   viscosity_tp (row.temperature, pressure) * 1e6
-                == within_half_unit (row.viscosity)
-            );
+            CHECK(within_half_unit (
+                  viscosity_pt (pressure, row.temperature) * 1e6
+                , row.viscosity.value
+                , row.viscosity.digits
+            ));
+            CHECK(within_half_unit (
+                  viscosity_tp (row.temperature, pressure) * 1e6
+                , row.viscosity.value
+                , row.viscosity.digits
+            ));
         }
     }
     SUBCASE("At the density of R6")

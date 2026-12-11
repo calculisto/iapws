@@ -21,6 +21,7 @@ FetchContent_MakeAvailable (doctest calculisto_finite_difference)
 add_executable (tests
     tests.cpp
     test_iapws.cpp
+    test_test_tools.cpp
     test_g12.cpp
     test_g12_inverse.cpp
     test_r6.cpp

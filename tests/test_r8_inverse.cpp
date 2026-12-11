@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
+#include "data_for_the_tests.hpp"
 #include <type_traits>
 #include <calculisto/iapws/r8_inverse.hpp>
     using namespace calculisto::thermodynamics::h2o::iapws;
@@ -88,28 +89,30 @@ TEST_CASE("r8_inverse.hpp")
         };
             row_t const
         table_4[] {
-              { 0.101325e6, 240., { 104.34982, 5e-6 } }
-            , { 0.101325e6, 300., {  77.74735, 5e-6 } }
-            , {   10e6    , 300., {  78.11269, 5e-6 } }
-            , { 1000e6    , 300., { 103.69632, 5e-6 } }
-            , {   10e6    , 650., {   1.26715, 5e-6 } }
-            , {  100e6    , 650., {  17.71733, 5e-6 } }
-            , {  500e6    , 650., {  26.62132, 5e-6 } }
-            , {   10e6    , 870., {   1.12721, 5e-6 } }
-            , {  100e6    , 870., {   4.98281, 5e-6 } }
-            , {  500e6    , 870., {  15.09746, 5e-6 } }
+              { 0.101325e6, 240., { 104.34982, 8 } }
+            , { 0.101325e6, 300., {  77.74735, 7 } }
+            , {   10e6    , 300., {  78.11269, 7 } }
+            , { 1000e6    , 300., { 103.69632, 8 } }
+            , {   10e6    , 650., {   1.26715, 6 } }
+            , {  100e6    , 650., {  17.71733, 7 } }
+            , {  500e6    , 650., {  26.62132, 7 } }
+            , {   10e6    , 870., {   1.12721, 6 } }
+            , {  100e6    , 870., {   4.98281, 6 } }
+            , {  500e6    , 870., {  15.09746, 7 } }
         };
         for (auto const& row: table_4)
         {
             INFO("p = ", row.pressure, ", T = ", row.temperature);
-            CHECK(
-                   relative_permittivity_pt (row.pressure, row.temperature)
-                == within_half_unit (row.relative_permittivity)
-            );
-            CHECK(
-                   relative_permittivity_tp (row.temperature, row.pressure)
-                == within_half_unit (row.relative_permittivity)
-            );
+            CHECK(within_half_unit (
+                  relative_permittivity_pt (row.pressure, row.temperature)
+                , row.relative_permittivity.value
+                , row.relative_permittivity.digits
+            ));
+            CHECK(within_half_unit (
+                  relative_permittivity_tp (row.temperature, row.pressure)
+                , row.relative_permittivity.value
+                , row.relative_permittivity.digits
+            ));
         }
     }
     SUBCASE("Every function")

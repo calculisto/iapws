@@ -195,17 +195,15 @@ TEST_CASE("g12_inverse.hpp: homogeneous ice nucleation temperature")
         // (measured: 0.7).
             auto const
         temperature = homogeneous_ice_nucleation_temperature_p (intersection);
-        CHECK(temperature == within_half_unit ({ 181.4, 0.05 }));
-        CHECK(intersection / 1e6 == within_half_unit ({ 198.9, 0.05 }));
-        CHECK(
-               homogeneous_ice_nucleation_temperature_p (
-                   std::nextafter (intersection, 2 * intersection)
-               )
-            == relative_approx (
-                  temperature
-                , 2 * std::numeric_limits <double>::epsilon ()
-               )
-        );
+        CHECK(within_half_unit (temperature, 181.4, 4));
+        CHECK(within_half_unit (intersection / 1e6, 198.9, 4));
+        CHECK(within_relative (
+              homogeneous_ice_nucleation_temperature_p (
+                  std::nextafter (intersection, 2 * intersection)
+              )
+            , temperature
+            , 2 * std::numeric_limits <double>::epsilon ()
+        ));
     }
     SUBCASE("Optional arguments")
     {
@@ -316,14 +314,16 @@ TEST_CASE("g12_inverse.hpp: pressure")
             tolerance = 5e-6
                 / (row.density * row.isothermal_compressibility)
                 / row.pressure;
-            CHECK(
-                   pressure_dt (row.density, row.temperature)
-                == relative_approx (row.pressure, tolerance)
-            );
-            CHECK(
-                   pressure_td (row.temperature, row.density)
-                == relative_approx (row.pressure, tolerance)
-            );
+            CHECK(within_relative (
+                  pressure_dt (row.density, row.temperature)
+                , row.pressure
+                , tolerance
+            ));
+            CHECK(within_relative (
+                  pressure_td (row.temperature, row.density)
+                , row.pressure
+                , tolerance
+            ));
         }
     }
     SUBCASE("Round trip")
