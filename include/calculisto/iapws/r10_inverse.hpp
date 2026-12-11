@@ -25,8 +25,7 @@ r10_06_2009
 initial_pressure_vt (
       auto const& massic_volume
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         using
     value_t = r10::detail::value_t <
           decltype (massic_volume)
@@ -48,11 +47,11 @@ detail
         , info_t <InfoTag> info
     ){
         return iapws::detail::newton (
-              [=](auto pressure)
+              [=] (auto pressure)
               {
                 return r10::detail::g_p (pressure, temperature) - massic_volume;
               }
-            , [=](auto pressure)
+            , [=] (auto pressure)
               {
                 return r10::detail::g_pp (pressure, temperature);
               }
@@ -73,7 +72,7 @@ pressure_vt (
     , Optional const&... optional
 ){
     return iapws::detail::with_newton_arguments (
-          [&](auto const&... arguments)
+          [&] (auto const&... arguments)
           {
             return detail::pressure_vt (
                   massic_volume
@@ -202,8 +201,7 @@ CALCULISTO_IAPWS_R10_INVERSE_GEN(isentropic_compressibility)
 initial_temperature_pv (
       auto const& pressure
     , auto const& massic_volume
-) noexcept
-{
+) noexcept {
         using
     value_t = r10::detail::value_t <
           decltype (pressure)
@@ -225,11 +223,11 @@ detail
         , info_t <InfoTag> info
     ){
         return iapws::detail::newton (
-              [=](auto temperature)
+              [=] (auto temperature)
               {
                 return r10::detail::g_p (pressure, temperature) - massic_volume;
               }
-            , [=](auto temperature)
+            , [=] (auto temperature)
               {
                 return r10::detail::g_tp (pressure, temperature);
               }
@@ -249,7 +247,7 @@ temperature_pv (
     , Optional const&... optional
 ){
     return iapws::detail::with_newton_arguments (
-          [&](auto const&... arguments)
+          [&] (auto const&... arguments)
           {
             return detail::temperature_pv (
                   pressure

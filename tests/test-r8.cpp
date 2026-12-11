@@ -43,12 +43,12 @@ TEST_CASE("r8.hpp")
         {
                 auto const
             density = r6_inverse::density_pt (row.pressure, row.temperature);
-            INFO ("p = ", row.pressure, ", T = ", row.temperature);
-            CHECK (
+            INFO("p = ", row.pressure, ", T = ", row.temperature);
+            CHECK(
                    density / molar_mass / 1e3
                 == within_half_unit (row.molar_density)
             );
-            CHECK (
+            CHECK(
                    relative_permittivity_dt (density, row.temperature)
                 == within_half_unit (row.relative_permittivity)
             );
@@ -166,16 +166,16 @@ TEST_CASE("r8.hpp")
             temperature = row.temperature;
                 auto const
             density = r6_inverse::density_pt (pressure, temperature);
-            INFO ("T = ", temperature, ", p = ", pressure);
-            CHECK (
+            INFO("T = ", temperature, ", p = ", pressure);
+            CHECK(
                    density / molar_mass / 1e3
                 == within_half_unit (row.molar_density)
             );
-            CHECK (
+            CHECK(
                    relative_permittivity_dt (density, temperature)
                 == within_half_unit (row.relative_permittivity)
             );
-            CHECK (
+            CHECK(
                    d_relative_permittivity_d_pressure_at_temperature_dt (
                          density
                        , temperature
@@ -184,7 +184,7 @@ TEST_CASE("r8.hpp")
                        row.d_relative_permittivity_d_pressure_at_temperature
                    )
             );
-            CHECK (
+            CHECK(
                    d_relative_permittivity_d_temperature_at_pressure_dt (
                          density
                        , temperature
@@ -193,7 +193,7 @@ TEST_CASE("r8.hpp")
                        row.d_relative_permittivity_d_temperature_at_pressure
                    )
             );
-            CHECK (
+            CHECK(
                    d2_relative_permittivity_d_temperature2_at_pressure_dt (
                          density
                        , temperature
@@ -260,8 +260,8 @@ TEST_CASE("r8.hpp")
                       double
                     , double
                   >;
-            INFO ("p = ", pressure, ", T = ", temperature);
-            CHECK (
+            INFO("p = ", pressure, ", T = ", temperature);
+            CHECK(
                    d_relative_permittivity_d_density_at_temperature_dt (
                          density
                        , temperature
@@ -271,7 +271,7 @@ TEST_CASE("r8.hpp")
                        , 1e-7
                    )
             );
-            CHECK (
+            CHECK(
                    d_relative_permittivity_d_temperature_at_density_dt (
                          density
                        , temperature
@@ -281,7 +281,7 @@ TEST_CASE("r8.hpp")
                        , 1e-7
                    )
             );
-            CHECK (
+            CHECK(
                    d2_relative_permittivity_d_density2_at_temperature_dt (
                          density
                        , temperature
@@ -291,7 +291,7 @@ TEST_CASE("r8.hpp")
                        , 1e-7
                    )
             );
-            CHECK (
+            CHECK(
                    d2_relative_permittivity_d_temperature2_at_density_dt (
                          density
                        , temperature
@@ -301,7 +301,7 @@ TEST_CASE("r8.hpp")
                        , 1e-7
                    )
             );
-            CHECK (
+            CHECK(
                    d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_dt (
                          density
                        , temperature
@@ -330,11 +330,11 @@ TEST_CASE("r8.hpp")
         d_density_d_temperature_at_pressure_d_temperature_at_density = -3e-3;
             auto const
         d_density_d_temperature_at_pressure_d_density_at_temperature = 4e-3;
-        CHECK (
+        CHECK(
                relative_permittivity_td (temperature, density)
             == relative_permittivity_dt (density, temperature)
         );
-        CHECK (
+        CHECK(
                d_relative_permittivity_d_density_at_temperature_td (
                      temperature
                    , density
@@ -344,7 +344,7 @@ TEST_CASE("r8.hpp")
                    , temperature
                )
         );
-        CHECK (
+        CHECK(
                d2_relative_permittivity_d_density2_at_temperature_td (
                      temperature
                    , density
@@ -354,7 +354,7 @@ TEST_CASE("r8.hpp")
                    , temperature
                )
         );
-        CHECK (
+        CHECK(
                d_relative_permittivity_d_temperature_at_density_td (
                      temperature
                    , density
@@ -364,7 +364,7 @@ TEST_CASE("r8.hpp")
                    , temperature
                )
         );
-        CHECK (
+        CHECK(
                d2_relative_permittivity_d_temperature2_at_density_td (
                      temperature
                    , density
@@ -374,7 +374,7 @@ TEST_CASE("r8.hpp")
                    , temperature
                )
         );
-        CHECK (
+        CHECK(
                d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_td (
                      temperature
                    , density
@@ -384,7 +384,7 @@ TEST_CASE("r8.hpp")
                    , temperature
                )
         );
-        CHECK (
+        CHECK(
                d_relative_permittivity_d_pressure_at_temperature_td (
                      temperature
                    , density
@@ -396,7 +396,7 @@ TEST_CASE("r8.hpp")
                    , d_density_d_pressure_at_temperature
                )
         );
-        CHECK (
+        CHECK(
                d_relative_permittivity_d_temperature_at_pressure_td (
                      temperature
                    , density
@@ -408,7 +408,7 @@ TEST_CASE("r8.hpp")
                    , d_density_d_temperature_at_pressure
                )
         );
-        CHECK (
+        CHECK(
                d2_relative_permittivity_d_temperature2_at_pressure_td (
                      temperature
                    , density
@@ -424,7 +424,7 @@ TEST_CASE("r8.hpp")
                    , d_density_d_temperature_at_pressure_d_density_at_temperature
                )
         );
-        CHECK (
+        CHECK(
                d_relative_permittivity_d_pressure_at_temperature_td (
                      temperature
                    , density
@@ -434,7 +434,7 @@ TEST_CASE("r8.hpp")
                    , temperature
                )
         );
-        CHECK (
+        CHECK(
                d_relative_permittivity_d_temperature_at_pressure_td (
                      temperature
                    , density
@@ -444,7 +444,7 @@ TEST_CASE("r8.hpp")
                    , temperature
                )
         );
-        CHECK (
+        CHECK(
                d2_relative_permittivity_d_temperature2_at_pressure_td (
                      temperature
                    , density

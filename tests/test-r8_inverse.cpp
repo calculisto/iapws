@@ -101,12 +101,12 @@ TEST_CASE("r8_inverse.hpp")
         };
         for (auto const& row: table_4)
         {
-            INFO ("p = ", row.pressure, ", T = ", row.temperature);
-            CHECK (
+            INFO("p = ", row.pressure, ", T = ", row.temperature);
+            CHECK(
                    relative_permittivity_pt (row.pressure, row.temperature)
                 == within_half_unit (row.relative_permittivity)
             );
-            CHECK (
+            CHECK(
                    relative_permittivity_tp (row.temperature, row.pressure)
                 == within_half_unit (row.relative_permittivity)
             );
@@ -125,13 +125,13 @@ TEST_CASE("r8_inverse.hpp")
         {
                 auto const
             density = r6_inverse::density_pt (pressure, temperature);
-            INFO ("p = ", pressure, ", T = ", temperature);
+            INFO("p = ", pressure, ", T = ", temperature);
 #define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
-            CHECK (                                                          \
+            CHECK(                                                           \
                    NAME##_pt (pressure, temperature)                         \
                 == r8::NAME##_dt (density, temperature)                      \
             );                                                               \
-            CHECK (                                                          \
+            CHECK(                                                           \
                    NAME##_tp (temperature, pressure)                         \
                 == r8::NAME##_dt (density, temperature)                      \
             );
@@ -180,11 +180,11 @@ TEST_CASE("r8_inverse.hpp")
         options = r8_optional_arguments_test::options_t {
             .converged = [] (auto const&...) { return true; }
         };
-        REQUIRE (
+        REQUIRE(
                r6_inverse::density_pt (pressure, temperature, guess)
             != r6_inverse::density_pt (pressure, temperature)
         );
-        REQUIRE (
+        REQUIRE(
                r6_inverse::density_pt (pressure, temperature, options)
             != r6_inverse::density_pt (pressure, temperature)
         );
@@ -205,21 +205,21 @@ TEST_CASE("r8_inverse.hpp")
             {
                     auto const
                 expected = r8::relative_permittivity_dt (density, temperature);
-                CHECK (pt == expected);
-                CHECK (tp == expected);
+                CHECK(pt == expected);
+                CHECK(tp == expected);
             }
             else
             {
                     auto const
                 expected
                     = r8::relative_permittivity_dt (density.first, temperature);
-                CHECK (pt.first == expected);
-                CHECK (tp.first == expected);
-                CHECK (
+                CHECK(pt.first == expected);
+                CHECK(tp.first == expected);
+                CHECK(
                        pt.second.evaluation_count
                     == density.second.evaluation_count
                 );
-                CHECK (
+                CHECK(
                        tp.second.evaluation_count
                     == density.second.evaluation_count
                 );

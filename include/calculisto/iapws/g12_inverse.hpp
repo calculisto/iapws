@@ -38,8 +38,7 @@ g12_15
 initial_pressure_vt (
       auto const& massic_volume
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         using
     value_t = decltype (massic_volume * temperature * 1.);
         auto const
@@ -60,12 +59,12 @@ detail
         , info_t <InfoTag> info
     ){
         return iapws::detail::newton (
-              [=](auto pressure)
+              [=] (auto pressure)
               {
                 return g12::massic_volume_tp (temperature, pressure)
                     - massic_volume;
               }
-            , [=](auto pressure)
+            , [=] (auto pressure)
               {
                     auto const
                 state = g12::detail::state_tp (temperature, pressure);
@@ -88,13 +87,13 @@ detail
         , info_t <InfoTag> info
     ){
         return iapws::detail::newton (
-              [=](auto temperature)
+              [=] (auto temperature)
               {
                 return g12::detail::homogeneous_ice_nucleation_pressure_t (
                     temperature
                 ) - pressure;
               }
-            , [=](auto temperature)
+            , [=] (auto temperature)
               {
                 return g12::detail
                     ::d_homogeneous_ice_nucleation_pressure_d_temperature_t (
@@ -117,7 +116,7 @@ pressure_vt (
     , Optional const&... optional
 ){
     return iapws::detail::with_newton_arguments (
-          [&](auto const&... arguments)
+          [&] (auto const&... arguments)
           {
             return detail::pressure_vt (
                   massic_volume
@@ -244,8 +243,7 @@ CALCULISTO_IAPWS_G12_INVERSE_GEN(speed_of_sound)
     auto
 initial_homogeneous_ice_nucleation_temperature_p (
     auto const& pressure
-) noexcept
-{
+) noexcept {
         using std::pow;
         using
     value_t = decltype (pressure * 1.);
@@ -277,7 +275,7 @@ homogeneous_ice_nucleation_temperature_p (
     below_intersection = [&]
     {
         return iapws::detail::with_newton_arguments (
-              [&](auto const&... arguments)
+              [&] (auto const&... arguments)
               {
                 return detail::homogeneous_ice_nucleation_temperature_p (
                       pressure

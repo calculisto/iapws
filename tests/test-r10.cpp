@@ -136,75 +136,75 @@ TEST_CASE("r10.hpp")
             t = T (row.temperature);
                 auto const
             d = [] (T value) { return static_cast <double> (value); };
-            INFO ("p = ", row.pressure, ", T = ", row.temperature);
-            INFO ("sizeof (T) = ", sizeof (T));
-            CHECK (d (detail::g (p, t)) == within_half_unit (row.gibbs_energy));
-            CHECK (
+            INFO("p = ", row.pressure, ", T = ", row.temperature);
+            INFO("sizeof (T) = ", sizeof (T));
+            CHECK(d (detail::g (p, t)) == within_half_unit (row.gibbs_energy));
+            CHECK(
                    d (detail::g_p (p, t))
                 == within_half_unit (row.d_gibbs_energy_d_pressure)
             );
-            CHECK (
+            CHECK(
                    d (detail::g_t (p, t))
                 == within_half_unit (row.d_gibbs_energy_d_temperature)
             );
-            CHECK (
+            CHECK(
                    d (detail::g_pp (p, t))
                 == within_half_unit (row.d2_gibbs_energy_d_pressure2)
             );
-            CHECK (
+            CHECK(
                    d (detail::g_tp (p, t))
                 == within_half_unit (
                     row.d2_gibbs_energy_d_temperature_d_pressure
                    )
             );
-            CHECK (
+            CHECK(
                    d (detail::g_tt (p, t))
                 == within_half_unit (row.d2_gibbs_energy_d_temperature2)
             );
-            CHECK (
+            CHECK(
                    d (massic_gibbs_free_energy_pt (p, t))
                 == within_half_unit (row.gibbs_energy)
             );
-            CHECK (
+            CHECK(
                    d (massic_volume_pt (p, t))
                 == within_half_unit (row.d_gibbs_energy_d_pressure)
             );
-            CHECK (
+            CHECK(
                    d (massic_enthalpy_pt (p, t))
                 == within_half_unit (row.enthalpy)
             );
-            CHECK (
+            CHECK(
                    d (massic_helmholtz_free_energy_pt (p, t))
                 == within_half_unit (row.helmholtz_free_energy)
             );
-            CHECK (
+            CHECK(
                    d (massic_internal_energy_pt (p, t))
                 == within_half_unit (row.internal_energy)
             );
-            CHECK (
+            CHECK(
                    d (massic_entropy_pt (p, t))
                 == within_half_unit (row.entropy)
             );
-            CHECK (
+            CHECK(
                    d (massic_isobaric_heat_capacity_pt (p, t))
                 == within_half_unit (row.isobaric_heat_capacity)
             );
-            CHECK (d (density_pt (p, t)) == within_half_unit (row.density));
-            CHECK (
+            CHECK(d (density_pt (p, t)) == within_half_unit (row.density));
+            CHECK(
                    d (isobaric_cubic_expansion_coefficient_pt (p, t))
                 == within_half_unit (
                     row.isobaric_cubic_expansion_coefficient
                    )
             );
-            CHECK (
+            CHECK(
                    d (pressure_coefficient_pt (p, t))
                 == within_half_unit (row.pressure_coefficient)
             );
-            CHECK (
+            CHECK(
                    d (isothermal_compressibility_pt (p, t))
                 == within_half_unit (row.isothermal_compressibility)
             );
-            CHECK (
+            CHECK(
                    d (isentropic_compressibility_pt (p, t))
                 == within_half_unit (row.isentropic_compressibility)
             );
@@ -226,9 +226,9 @@ TEST_CASE("r10.hpp")
             , std::pair { 210e6, 20. }
         })
         {
-            INFO ("p = ", pressure, ", T = ", temperature);
+            INFO("p = ", pressure, ", T = ", temperature);
 #define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
-            CHECK (                                                          \
+            CHECK(                                                           \
                    NAME##_tp (temperature, pressure)                         \
                 == NAME##_pt (pressure, temperature)                         \
             );

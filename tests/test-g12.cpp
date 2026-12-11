@@ -152,27 +152,27 @@ TEST_CASE("g12.hpp")
                 tau = t / detail::T_LL - 1.;
                     auto const
                 pi = p / detail::rho_0 / detail::R / detail::T_LL;
-                INFO ("T = ", row.temperature, ", p = ", row.pressure);
-                INFO ("sizeof (T) = ", sizeof (T));
-                CHECK (d (density_tp (t, p)) == within_half_unit (row.density));
-                CHECK (
+                INFO("T = ", row.temperature, ", p = ", row.pressure);
+                INFO("sizeof (T) = ", sizeof (T));
+                CHECK(d (density_tp (t, p)) == within_half_unit (row.density));
+                CHECK(
                        d (isobaric_cubic_expansion_coefficient_tp (t, p) * 1e4)
                     == within_half_unit (row.expansion_coefficient)
                 );
-                CHECK (
+                CHECK(
                        d (isothermal_compressibility_tp (t, p) * 1e6)
                     == within_half_unit (row.isothermal_compressibility)
                 );
-                CHECK (
+                CHECK(
                        d (massic_isobaric_heat_capacity_tp (t, p))
                     == within_half_unit (row.isobaric_heat_capacity)
                 );
-                CHECK (
+                CHECK(
                        d (speed_of_sound_tp (t, p))
                     == within_half_unit (row.speed_of_sound)
                 );
-                CHECK (d (detail::get_x (tau, pi)) == within_half_unit (row.x));
-                CHECK (d (detail::L (tau, pi)) == within_half_unit (row.L));
+                CHECK(d (detail::get_x (tau, pi)) == within_half_unit (row.x));
+                CHECK(d (detail::L (tau, pi)) == within_half_unit (row.L));
             }
         };
         check (std::type_identity <double> {});
@@ -188,9 +188,9 @@ TEST_CASE("g12.hpp")
             , std::pair { 200., 400e6 }
         })
         {
-            INFO ("T = ", temperature, ", p = ", pressure);
+            INFO("T = ", temperature, ", p = ", pressure);
 #define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
-            CHECK (                                                          \
+            CHECK(                                                           \
                    NAME##_pt (pressure, temperature)                         \
                 == NAME##_tp (temperature, pressure)                         \
             );
@@ -224,7 +224,7 @@ TEST_CASE("g12.hpp")
         temperature = 273.16;
             auto const
         pressure = 611.654771007894;
-        CHECK (std::abs (massic_entropy_tp (temperature, pressure)) <= 2.3e-11);
+        CHECK(std::abs (massic_entropy_tp (temperature, pressure)) <= 2.3e-11);
             auto const
         liquid_density = iapws::r6_inverse::density_pt (
               pressure
@@ -236,7 +236,7 @@ TEST_CASE("g12.hpp")
               liquid_density
             , temperature
         );
-        CHECK (
+        CHECK(
                std::abs (
                   massic_gibbs_free_energy_tp (temperature, pressure)
                 - r6_gibbs_free_energy
@@ -277,8 +277,8 @@ TEST_CASE("g12.hpp")
             , std::pair { 250., 400e6 }
         })
         {
-            INFO ("T = ", t, ", p = ", p);
-            CHECK (
+            INFO("T = ", t, ", p = ", p);
+            CHECK(
                    -central_finite_difference <0, 1, 4> (
                       gibbs_free_energy
                     , 0.1
@@ -287,7 +287,7 @@ TEST_CASE("g12.hpp")
                    )
                 == relative_approx (massic_entropy_tp (t, p), 2e-8)
             );
-            CHECK (
+            CHECK(
                    central_finite_difference <1, 1, 4> (
                       gibbs_free_energy
                     , 1e5
@@ -298,7 +298,7 @@ TEST_CASE("g12.hpp")
             );
                 auto const
             heat_capacity = massic_isobaric_heat_capacity_tp (t, p);
-            CHECK (
+            CHECK(
                    central_finite_difference <0, 1, 4> (enthalpy, 0.1, t, p)
                 == relative_approx (heat_capacity, 2e-8)
             );
@@ -306,7 +306,7 @@ TEST_CASE("g12.hpp")
             d_helmholtz_free_energy_d_pressure = p
                 * isothermal_compressibility_tp (t, p)
                 * massic_volume_tp (t, p);
-            CHECK (
+            CHECK(
                    central_finite_difference <1, 1, 4> (
                       helmholtz_free_energy
                     , 1e5
@@ -319,11 +319,11 @@ TEST_CASE("g12.hpp")
             density = density_tp (t, p);
                 auto const
             speed = speed_of_sound_tp (t, p);
-            CHECK (
+            CHECK(
                    isentropic_compressibility_tp (t, p)
                 == relative_approx (1. / (density * speed * speed), 4.4e-16)
             );
-            CHECK (
+            CHECK(
                    massic_internal_energy_tp (t, p)
                  - massic_helmholtz_free_energy_tp (t, p)
                 == relative_approx (
@@ -351,9 +351,9 @@ TEST_CASE("g12.hpp")
             , std::pair { 250., -infinity }
         })
         {
-            INFO ("T = ", temperature, ", p = ", pressure);
+            INFO("T = ", temperature, ", p = ", pressure);
 #define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
-            CHECK (std::isnan (NAME##_tp (temperature, pressure)));
+            CHECK(std::isnan (NAME##_tp (temperature, pressure)));
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_volume)
             CALCULISTO_IAPWS_TEST_FUNCTION(density)
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_entropy)

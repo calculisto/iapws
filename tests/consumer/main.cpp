@@ -15,8 +15,9 @@ main ()
     r6_density = iapws::r6_inverse::density_pt (0.0992418352e6, 300.);
         auto const
     g12_density = iapws::g12::density_tp (273.15, 0.101325e6);
-    return std::fabs (r6_density - 996.556) <= 5e-4
-        && std::fabs (g12_density - 999.84229) <= 5e-6
+    return
+            std::fabs (r6_density - 996.556) <= 5e-4
+        and std::fabs (g12_density - 999.84229) <= 5e-6
         ? 0
         : 1;
 }

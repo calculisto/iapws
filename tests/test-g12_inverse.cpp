@@ -150,10 +150,10 @@ TEST_CASE("g12_inverse.hpp: homogeneous ice nucleation temperature")
                     using std::abs;
                     auto const
                 error = abs (found - t) / t;
-                INFO ("T = ", temperature, ", sizeof (T) = ", sizeof (T));
-                INFO ("error = ", static_cast <double> (error));
-                CHECK (error <= 2 * std::numeric_limits <T>::epsilon ());
-                CHECK (found_info.evaluation_count <= 6);
+                INFO("T = ", temperature, ", sizeof (T) = ", sizeof (T));
+                INFO("error = ", static_cast <double> (error));
+                CHECK(error <= 2 * std::numeric_limits <T>::epsilon ());
+                CHECK(found_info.evaluation_count <= 6);
             }
         };
         check (std::type_identity <double> {});
@@ -169,12 +169,12 @@ TEST_CASE("g12_inverse.hpp: homogeneous ice nucleation temperature")
             , 1500e6
         })
         {
-            INFO ("p = ", pressure);
+            INFO("p = ", pressure);
                 auto const
             expected = g12::detail::homogeneous_ice_nucleation_temperature_p (
                 pressure
             );
-            CHECK (
+            CHECK(
                    homogeneous_ice_nucleation_temperature_p (pressure)
                 == expected
             );
@@ -183,9 +183,9 @@ TEST_CASE("g12_inverse.hpp: homogeneous ice nucleation temperature")
                   pressure
                 , iapws::info::evaluations
             );
-            CHECK (found == expected);
-            CHECK (found_info.converged);
-            CHECK (found_info.evaluation_count == 0);
+            CHECK(found == expected);
+            CHECK(found_info.converged);
+            CHECK(found_info.evaluation_count == 0);
         }
     }
     SUBCASE("Intersection")
@@ -195,9 +195,9 @@ TEST_CASE("g12_inverse.hpp: homogeneous ice nucleation temperature")
         // (measured: 0.7).
             auto const
         temperature = homogeneous_ice_nucleation_temperature_p (intersection);
-        CHECK (temperature == within_half_unit ({ 181.4, 0.05 }));
-        CHECK (intersection / 1e6 == within_half_unit ({ 198.9, 0.05 }));
-        CHECK (
+        CHECK(temperature == within_half_unit ({ 181.4, 0.05 }));
+        CHECK(intersection / 1e6 == within_half_unit ({ 198.9, 0.05 }));
+        CHECK(
                homogeneous_ice_nucleation_temperature_p (
                    std::nextafter (intersection, 2 * intersection)
                )
@@ -231,15 +231,15 @@ TEST_CASE("g12_inverse.hpp: homogeneous ice nucleation temperature")
         );
             auto const
         guess = found;
-        CHECK (homogeneous_ice_nucleation_temperature_p (pressure) == found);
-        CHECK (
+        CHECK(homogeneous_ice_nucleation_temperature_p (pressure) == found);
+        CHECK(
                homogeneous_ice_nucleation_temperature_p (
                     pressure
                   , default_guess
                )
             == found
         );
-        CHECK (
+        CHECK(
                homogeneous_ice_nucleation_temperature_p (
                     pressure
                   , guess
@@ -247,14 +247,14 @@ TEST_CASE("g12_inverse.hpp: homogeneous ice nucleation temperature")
                ).second.evaluation_count
             < found_info.evaluation_count
         );
-        CHECK (
+        CHECK(
                homogeneous_ice_nucleation_temperature_p (pressure, options)
             != found
         );
             auto const
         check_form = [&] (auto const&... optional)
         {
-            CHECK (
+            CHECK(
                    homogeneous_ice_nucleation_temperature_p (
                       pressure
                     , optional...
@@ -277,8 +277,8 @@ TEST_CASE("g12_inverse.hpp: homogeneous ice nucleation temperature")
             , options
             , iapws::info::evaluations
         );
-        CHECK (above == homogeneous_ice_nucleation_temperature_p (300e6));
-        CHECK (above_info.evaluation_count == 0);
+        CHECK(above == homogeneous_ice_nucleation_temperature_p (300e6));
+        CHECK(above_info.evaluation_count == 0);
     }
 }
 
@@ -311,16 +311,16 @@ TEST_CASE("g12_inverse.hpp: pressure")
         };
         for (auto const& row: table_5)
         {
-            INFO ("rho = ", row.density, ", T = ", row.temperature);
+            INFO("rho = ", row.density, ", T = ", row.temperature);
                 auto const
             tolerance = 5e-6
                 / (row.density * row.isothermal_compressibility)
                 / row.pressure;
-            CHECK (
+            CHECK(
                    pressure_dt (row.density, row.temperature)
                 == relative_approx (row.pressure, tolerance)
             );
-            CHECK (
+            CHECK(
                    pressure_td (row.temperature, row.density)
                 == relative_approx (row.pressure, tolerance)
             );
@@ -347,8 +347,8 @@ TEST_CASE("g12_inverse.hpp: pressure")
                 , std::pair <T, T> { 300., 400e6 }
             })
             {
-                INFO ("T = ", temperature, ", p = ", pressure);
-                INFO ("sizeof (T) = ", sizeof (T));
+                INFO("T = ", temperature, ", p = ", pressure);
+                INFO("sizeof (T) = ", sizeof (T));
                     auto const
                 massic_volume = g12::massic_volume_tp (temperature, pressure);
                     auto const
@@ -358,7 +358,7 @@ TEST_CASE("g12_inverse.hpp: pressure")
                     , iapws::info::evaluations
                 );
                     using std::abs;
-                CHECK (
+                CHECK(
                        abs (
                             g12::massic_volume_tp (temperature, found)
                           / massic_volume
@@ -366,7 +366,7 @@ TEST_CASE("g12_inverse.hpp: pressure")
                        )
                     <= 6 * std::numeric_limits <T>::epsilon ()
                 );
-                CHECK (found_info.evaluation_count <= 10);
+                CHECK(found_info.evaluation_count <= 10);
             }
         };
         check_round_trip (std::type_identity <double> {});
@@ -390,8 +390,8 @@ TEST_CASE("g12_inverse.hpp: pressure")
             {
                     auto const
                 temperature = T (236) + (T (300) - T (236)) * T (i) / 100;
-                INFO ("T = ", temperature, ", p = ", pressure);
-                INFO ("sizeof (T) = ", sizeof (T));
+                INFO("T = ", temperature, ", p = ", pressure);
+                INFO("sizeof (T) = ", sizeof (T));
                     auto const
                 massic_volume = g12::massic_volume_tp (temperature, pressure);
                     auto const
@@ -400,9 +400,9 @@ TEST_CASE("g12_inverse.hpp: pressure")
                     , temperature
                     , iapws::info::evaluations
                 );
-                REQUIRE (found_info.converged);
+                REQUIRE(found_info.converged);
                     using std::abs;
-                CHECK (
+                CHECK(
                        abs (
                             g12::massic_volume_tp (temperature, found)
                           / massic_volume
@@ -428,7 +428,7 @@ TEST_CASE("g12_inverse.hpp: pressure")
             , std::pair { 300., 400e6 }
          })
         {
-            INFO ("T = ", temperature, ", p = ", pressure);
+            INFO("T = ", temperature, ", p = ", pressure);
                 auto const
             massic_volume = g12::massic_volume_tp (temperature, pressure);
                 auto const
@@ -444,8 +444,8 @@ TEST_CASE("g12_inverse.hpp: pressure")
                 , g12_optional_arguments_test::options_t {}
                 , iapws::info::evaluations
             );
-            CHECK (found == expected);
-            CHECK (
+            CHECK(found == expected);
+            CHECK(
                    found_info.evaluation_count
                 == expected_info.evaluation_count
             );
@@ -466,24 +466,24 @@ TEST_CASE("g12_inverse.hpp: pressure")
             density = 1. / massic_volume;
                 auto const
             found = pressure_vt (massic_volume, temperature);
-            INFO ("v = ", massic_volume, ", T = ", temperature);
-            CHECK (pressure_tv (temperature, massic_volume) == found);
-            CHECK (pressure_dt (density, temperature) == found);
-            CHECK (pressure_td (temperature, density) == found);
+            INFO("v = ", massic_volume, ", T = ", temperature);
+            CHECK(pressure_tv (temperature, massic_volume) == found);
+            CHECK(pressure_dt (density, temperature) == found);
+            CHECK(pressure_td (temperature, density) == found);
 #define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
-            CHECK (                                                          \
+            CHECK(                                                           \
                    NAME##_vt (massic_volume, temperature)                    \
                 == g12::NAME##_pt (found, temperature)                       \
             );                                                               \
-            CHECK (                                                          \
+            CHECK(                                                           \
                    NAME##_tv (temperature, massic_volume)                    \
                 == g12::NAME##_pt (found, temperature)                       \
             );                                                               \
-            CHECK (                                                          \
+            CHECK(                                                           \
                    NAME##_dt (density, temperature)                          \
                 == g12::NAME##_pt (found, temperature)                       \
             );                                                               \
-            CHECK (                                                          \
+            CHECK(                                                           \
                    NAME##_td (temperature, density)                          \
                 == g12::NAME##_pt (found, temperature)                       \
             );
@@ -523,11 +523,11 @@ TEST_CASE("g12_inverse.hpp: pressure")
         options = g12_optional_arguments_test::options_t {
             .converged = [] (auto const&...) { return true; }
         };
-        REQUIRE (
+        REQUIRE(
                pressure_vt (massic_volume, temperature, guess)
             != pressure_vt (massic_volume, temperature)
         );
-        REQUIRE (
+        REQUIRE(
                pressure_vt (massic_volume, temperature, options)
             != pressure_vt (massic_volume, temperature)
         );
@@ -558,15 +558,15 @@ TEST_CASE("g12_inverse.hpp: pressure")
                          == b.second.evaluation_count;
                 }
             };
-            CHECK (same (
+            CHECK(same (
                   pressure_tv (temperature, massic_volume, optional...)
                 , pressure
             ));
-            CHECK (same (
+            CHECK(same (
                   pressure_dt (density, temperature, optional...)
                 , pressure_from_density
             ));
-            CHECK (same (
+            CHECK(same (
                   pressure_td (temperature, density, optional...)
                 , pressure_from_density
             ));
@@ -578,21 +578,21 @@ TEST_CASE("g12_inverse.hpp: pressure")
             {
                     auto const
                 expected = g12::massic_entropy_pt (pressure, temperature);
-                CHECK (vt == expected);
-                CHECK (td == expected);
+                CHECK(vt == expected);
+                CHECK(td == expected);
             }
             else
             {
                     auto const
                 expected
                     = g12::massic_entropy_pt (pressure.first, temperature);
-                CHECK (vt.first == expected);
-                CHECK (td.first == expected);
-                CHECK (
+                CHECK(vt.first == expected);
+                CHECK(td.first == expected);
+                CHECK(
                        vt.second.evaluation_count
                     == pressure.second.evaluation_count
                 );
-                CHECK (
+                CHECK(
                        td.second.evaluation_count
                     == pressure.second.evaluation_count
                 );
@@ -620,12 +620,12 @@ TEST_CASE("g12_inverse.hpp: pressure")
             , std::pair { g12::massic_volume_tp (170., 192e6), 170. }
         })
         {
-            INFO ("v = ", massic_volume, ", T = ", temperature);
-            CHECK_THROWS_AS (
+            INFO("v = ", massic_volume, ", T = ", temperature);
+            CHECK_THROWS_AS(
                   pressure_vt (massic_volume, temperature)
                 , calculisto::root_finding::newton_no_convergence_e <double>
             );
-            CHECK_FALSE (
+            CHECK_FALSE(
                 pressure_vt (
                       massic_volume
                     , temperature

@@ -26,7 +26,7 @@ r1
 detail
 {
     constexpr array_t
-I //{{{
+I
 {
       0.0  // 1
     , 0.0  // 2
@@ -62,10 +62,10 @@ I //{{{
     , 30.0 // 32
     , 31.0 // 33
     , 32.0 // 34
-};//}}}
+};
 
     constexpr array_t
-J //{{{
+J
 {
       -2.0   // 1
     , -1.0   // 2
@@ -101,10 +101,10 @@ J //{{{
     , -39.0  // 32
     , -40.0  // 33
     , -41.0  // 34
-}; //}}}
+};
 
     constexpr array_t
-n //{{{
+n
 {
        0.14632971213167      // 1
     , -0.84548187169114      // 2
@@ -140,9 +140,9 @@ n //{{{
     , -0.11947622640071e-22  // 32
     ,  0.18228094581404e-23  // 33
     , -0.93537087292458e-25  // 34
-}; //}}}
+};
 
-// low-level dimensionless {{{
+// low-level dimensionless
     auto
 gamma (auto const& pi, auto const& tau) noexcept
 {
@@ -205,7 +205,6 @@ gamma_pt (auto const& pi, auto const& tau) noexcept
     );
 }
 } // namespace detail
-// }}}
 
     auto
 massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
@@ -231,8 +230,7 @@ massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
 massic_internal_energy_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / (16.53 * 1e6);
         auto const
@@ -255,8 +253,7 @@ massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
 massic_isobaric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / (16.53 * 1e6);
         auto const
@@ -267,8 +264,7 @@ massic_isobaric_heat_capacity_pt (
 massic_isochoric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / (16.53 * 1e6);
         auto const
@@ -312,8 +308,7 @@ density_pt (auto const& pressure, auto const& temperature) noexcept
 isobaric_cubic_expansion_coefficient_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / (16.53 * 1e6);
         auto const
@@ -326,8 +321,7 @@ isobaric_cubic_expansion_coefficient_pt (
 isothermal_compressibility_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / (16.53 * 1e6);
         auto const
@@ -340,8 +334,7 @@ isothermal_compressibility_pt (
 relative_pressure_coefficient_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return isobaric_cubic_expansion_coefficient_pt (pressure, temperature)
         / pressure / isothermal_compressibility_pt (pressure, temperature);
 }
@@ -349,8 +342,7 @@ relative_pressure_coefficient_pt (
 isothermal_stress_coefficient_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return 1. / pressure / massic_volume_pt (pressure, temperature)
         / isothermal_compressibility_pt (pressure, temperature);
 }
@@ -358,8 +350,7 @@ isothermal_stress_coefficient_pt (
 massic_gibbs_free_energy_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / (16.53 * 1e6);
         auto const
@@ -370,16 +361,15 @@ massic_gibbs_free_energy_pt (
 massic_helmholtz_free_energy_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return massic_internal_energy_pt (pressure, temperature)
-        - temperature * massic_entropy_pt(pressure, temperature);
+        - temperature * massic_entropy_pt (pressure, temperature);
 }
     auto
 temperature_ph (auto const& pressure, auto const& enthalpy) noexcept
 {
         constexpr auto
-    I_ = array_t //{{{
+    I_ = array_t
     {
           0. // 1
         , 0. // 2
@@ -401,9 +391,9 @@ temperature_ph (auto const& pressure, auto const& enthalpy) noexcept
         , 4. // 18
         , 5. // 19
         , 6. // 20
-    }; //}}}
+    };
         constexpr auto
-    J_ = array_t //{{{
+    J_ = array_t
     {
           0.  // 1
         , 1.  // 2
@@ -425,9 +415,9 @@ temperature_ph (auto const& pressure, auto const& enthalpy) noexcept
         , 32. // 18
         , 32. // 19
         , 32. // 20
-    }; //}}}
+    };
         constexpr auto
-    n_ = array_t  //{{{
+    n_ = array_t
     {
           -0.23872489924521e3   // 1
         ,  0.40421188637945e3   // 2
@@ -449,7 +439,7 @@ temperature_ph (auto const& pressure, auto const& enthalpy) noexcept
         , -0.93477771213947e-12 // 18
         ,  0.58265442020601e-14 // 19
         , -0.15020185953503e-16 // 20
-    }; //}}}
+    };
         auto const
     pi = pressure / 1e6;
         auto const
@@ -460,7 +450,7 @@ temperature_ph (auto const& pressure, auto const& enthalpy) noexcept
 temperature_ps (auto const& pressure, auto const& entropy) noexcept
 {
         constexpr auto
-    I_ = array_t //{{{
+    I_ = array_t
     {
         0. // 1
         , 0. // 2
@@ -482,9 +472,9 @@ temperature_ps (auto const& pressure, auto const& entropy) noexcept
         , 3. // 18
         , 3. // 19
         , 4. // 20
-    }; //}}}
+    };
         constexpr auto
-    J_ = array_t //{{{
+    J_ = array_t
     {
         0. // 1
         ,  1. // 2
@@ -506,9 +496,9 @@ temperature_ps (auto const& pressure, auto const& entropy) noexcept
         , 10. // 18
         , 32. // 19
         , 32. // 20
-    };  //}}}
+    };
         constexpr auto
-    n_ = array_t //{{{
+    n_ = array_t
     {
         0.17478268058307e3    // 1
         ,  0.34806930892873e2    // 2
@@ -530,7 +520,7 @@ temperature_ps (auto const& pressure, auto const& entropy) noexcept
         ,  0.26400441360689e-12  // 18
         ,  0.78124600459723e-28  // 19
         , -0.30732199903668e-30  // 20
-    }; //}}}
+    };
         auto const
     pi = pressure / 1e6;
         auto const
@@ -541,7 +531,7 @@ temperature_ps (auto const& pressure, auto const& entropy) noexcept
 pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
         constexpr auto
-    I_ = array_t //{{{
+    I_ = array_t
     {
           0.
         , 0.
@@ -562,9 +552,9 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
         , 4.
         , 4.
         , 5.
-    }; //}}}
+    };
         constexpr auto
-    J_ = array_t //{{{
+    J_ = array_t
     {
            0.
         ,  1.
@@ -585,9 +575,9 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
         ,  1.
         ,  4.
         ,  0.
-    }; //}}}
+    };
         constexpr auto
-    n_ = array_t //{{{
+    n_ = array_t
     {
           -0.691997014660582
         , -0.183612548787560e2
@@ -608,7 +598,7 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
         ,  0.730000345529245e3
         ,  0.114284032569021e4
         , -0.436407041874559e3
-    }; //}}}
+    };
         using std::pow;
         auto const
     eta = massic_enthalpy / (3400e3);
@@ -620,8 +610,7 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 temperature_hs (
       auto const& massic_enthalpy
     , auto const& massic_entropy
-) noexcept
-{
+) noexcept {
     return temperature_ph (
           pressure_hs (massic_enthalpy, massic_entropy)
         , massic_enthalpy
@@ -636,7 +625,7 @@ r2
 detail
 {
     constexpr array_t
-J_0 // {{{
+J_0
 {
        0.0 // 1
     ,  1.0 // 2
@@ -647,9 +636,9 @@ J_0 // {{{
     , -1.0 // 7
     ,  2.0 // 8
     ,  3.0 // 9
-}; //}}}
+};
     constexpr array_t
-n_0 //{{{
+n_0
 {
       -0.96927686500217e1   // 1
     ,  0.10086655968018e2   // 2
@@ -660,9 +649,9 @@ n_0 //{{{
     , -0.43839511319450e1   // 7
     , -0.28408632460772     // 8
     ,  0.21268463753307e-1  // 9
-}; //}}}
+};
     constexpr array_t
-I_r //{{{
+I_r
 {
        1.0 // 1
     ,  1.0 // 2
@@ -707,9 +696,9 @@ I_r //{{{
     , 24.0 // 41
     , 24.0 // 42
     , 24.0 // 43
-}; //}}}
+};
     constexpr array_t
-J_r //{{{
+J_r
 {
         0.0  // 1
      ,  1.0  // 2
@@ -754,9 +743,9 @@ J_r //{{{
      , 26.0  // 41
      , 40.0  // 42
      , 58.0  // 43
-}; //}}}
+};
     constexpr array_t
-n_r //{{{
+n_r
 {
       -0.17731742473213e-2     // 1
     , -0.17834862292358e-1     // 2
@@ -801,10 +790,10 @@ n_r //{{{
     ,  0.73087610595061e-28    // 41
     ,  0.55414715350778e-16    // 42
     , -0.94369707241210e-6     // 43
-}; //}}}
+};
 
 
-// low-level dimensionless {{{
+// low-level dimensionless
     auto
 gamma_0 (auto const& pi, auto const& tau) noexcept
 {
@@ -946,7 +935,6 @@ gamma_pt (auto const& pi, auto const& tau) noexcept
     return /*gamma_0_pt (pi, tau) +*/ gamma_r_pt (pi, tau);
 }
 } // namespace detail
-// }}}
     auto
 massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
 {
@@ -971,8 +959,7 @@ massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
 massic_internal_energy_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / 1e6;
         auto const
@@ -995,8 +982,7 @@ massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
 massic_isobaric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / 1e6;
         auto const
@@ -1007,8 +993,7 @@ massic_isobaric_heat_capacity_pt (
 massic_isochoric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / 1e6;
         auto const
@@ -1053,8 +1038,7 @@ density_pt (auto const& pressure, auto const& temperature) noexcept
 isobaric_cubic_expansion_coefficient_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / 1e6;
         auto const
@@ -1067,8 +1051,7 @@ isobaric_cubic_expansion_coefficient_pt (
 isothermal_compressibility_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / 1e6;
         auto const
@@ -1081,8 +1064,7 @@ isothermal_compressibility_pt (
 relative_pressure_coefficient_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return isobaric_cubic_expansion_coefficient_pt (pressure, temperature)
         / pressure / isothermal_compressibility_pt (pressure, temperature);
 }
@@ -1090,8 +1072,7 @@ relative_pressure_coefficient_pt (
 isothermal_stress_coefficient_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return 1. / pressure / massic_volume_pt (pressure, temperature)
         / isothermal_compressibility_pt (pressure, temperature);
 }
@@ -1099,8 +1080,7 @@ isothermal_stress_coefficient_pt (
 massic_gibbs_free_energy_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / 1e6;
         auto const
@@ -1111,10 +1091,9 @@ massic_gibbs_free_energy_pt (
 massic_helmholtz_free_energy_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return massic_internal_energy_pt (pressure, temperature)
-        - temperature * massic_entropy_pt(pressure, temperature);
+        - temperature * massic_entropy_pt (pressure, temperature);
 }
     namespace
 detail
@@ -1162,7 +1141,7 @@ t_ph
 a
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       0.
     , 0.
@@ -1198,9 +1177,9 @@ I = array_t //{{{
     , 6.
     , 6.
     , 7.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        0.
     ,  1.
@@ -1236,9 +1215,9 @@ J = array_t //{{{
     , 34.
     , 44.
     , 28.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.10898952318288e4
     ,  0.84951654495535e3
@@ -1274,13 +1253,13 @@ n = array_t //{{{
     ,  0.19127729239660e5
     , -0.41535164835634e6
     , -0.62459855192507e2
-}; //}}}
+};
 } // namespace a
     namespace
 b
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       0.
     , 0.
@@ -1320,9 +1299,9 @@ I = array_t //{{{
     , 7.
     , 9.
     , 9.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        0.
     ,  1.
@@ -1362,9 +1341,9 @@ J = array_t //{{{
     , 28.
     ,  1.
     , 40.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.14895041079516e4
     ,  0.74307798314034e3
@@ -1404,13 +1383,13 @@ n = array_t //{{{
     , -0.25180545682962e-10
     , -0.17565233969407e-17
     ,  0.86934156344163e-14
-}; //}}}
+};
 } // namespace b
     namespace
 c
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -7.
     , -7.
@@ -1435,9 +1414,9 @@ I = array_t //{{{
     ,  6.
     ,  6.
     ,  6.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        0.
     ,  4.
@@ -1462,9 +1441,9 @@ J = array_t //{{{
     , 16.
     , 20.
     , 22.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
       -0.32368398555242e13
     ,  0.73263350902181e13
@@ -1489,7 +1468,7 @@ n = array_t //{{{
     ,  0.27846367088554e-4
     , -0.59270038474176e-3
     ,  0.12918582991878e-2
-}; //}}}
+};
 } // namespace cc
 } // namespace h
     namespace
@@ -1499,7 +1478,7 @@ t_ps
 a
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -1.5
     , -1.5
@@ -1547,9 +1526,9 @@ I = array_t //{{{
     ,  1.25
     ,  1.5
     ,  1.5
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
       -24.
     , -23.
@@ -1597,9 +1576,9 @@ J = array_t //{{{
     ,  15.
     ,   5.
     ,  18.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
       -0.39235983861984e6
     ,  0.51526573827270e6
@@ -1647,13 +1626,13 @@ n = array_t //{{{
     ,  0.25681239729999e-3
     , -0.12799002933781e-1
     , -0.82198102652018e-5
-}; //}}}
+};
 } // namespace a
     namespace
 b
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -6.
     , -6.
@@ -1699,9 +1678,9 @@ I = array_t //{{{
     ,  5.
     ,  5.
     ,  5.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
         0.
     ,  11.
@@ -1747,9 +1726,9 @@ J = array_t //{{{
     ,   0.
     ,   1.
     ,   2.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
         0.31687665083497e6
     ,   0.20864175881858e2
@@ -1795,13 +1774,13 @@ n = array_t //{{{
     ,   0.41286150074605e-7
     ,  -0.20684671118824e-7
     ,   0.16409393674725e-8
-}; //}}}
+};
 } // namespace b
     namespace
 c
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -2.
     , -2.
@@ -1833,9 +1812,9 @@ I = array_t //{{{
     ,  7.
     ,  7.
     ,  7.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
       0.
     , 1.
@@ -1867,9 +1846,9 @@ J = array_t //{{{
     , 3.
     , 4.
     , 5.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.90968501005365e3
     ,  0.24045667088420e4
@@ -1901,7 +1880,7 @@ n = array_t //{{{
     , -0.20874278181886e-10
     ,  0.10162166825089e-9
     , -0.16429828281347e-9
-}; //}}}
+};
 } // namespace cc
 } // namespace s
 } // namespace detail
@@ -1982,7 +1961,7 @@ p_hs
 a
 {
     constexpr auto
-I = array_t ///{{{
+I = array_t
 {
       0.
     , 0.
@@ -2013,10 +1992,10 @@ I = array_t ///{{{
     , 5.
     , 6.
     , 7.
-}; //}}}
+};
 
     constexpr auto
-J = array_t ///{{{
+J = array_t
 {
        1.
     ,  3.
@@ -2047,10 +2026,10 @@ J = array_t ///{{{
     , 16.
     ,  3.
     ,  1.
-}; //}}}
+};
 
     constexpr auto
-n = array_t ///{{{
+n = array_t
 {
       -0.182575361923032e-1
     , -0.125229548799536
@@ -2081,13 +2060,13 @@ n = array_t ///{{{
     , -0.633207286824489e4
     , -0.558919224465760e1
     ,  0.400645798472063e-1
-}; //}}}
+};
 } // namespace a
     namespace
 b
 {
     constexpr auto
-I = array_t ///{{{
+I = array_t
 {
        0.
     ,  0.
@@ -2122,10 +2101,10 @@ I = array_t ///{{{
     ,  8.
     , 12.
     , 14.
-}; //}}}
+};
 
     constexpr auto
-J = array_t ///{{{
+J = array_t
 {
        0.
     ,  1.
@@ -2160,10 +2139,10 @@ J = array_t ///{{{
     , 18.
     , 10.
     , 16.
-}; //}}}
+};
 
     constexpr auto
-n = array_t ///{{{
+n = array_t
 {
        0.801496989929495e-1
     , -0.543862807146111
@@ -2198,13 +2177,13 @@ n = array_t ///{{{
     , -0.247964654258893e14
     ,  0.188801906865134e10
     , -0.123651009018773e15
-}; //}}}
+};
 } // namespace b
     namespace
 c
 {
     constexpr auto
-I = array_t ///{{{
+I = array_t
 {
        0.
     ,  0.
@@ -2237,10 +2216,10 @@ I = array_t ///{{{
     , 10.
     , 12.
     , 16.
-}; //}}}
+};
 
     constexpr auto
-J = array_t ///{{{
+J = array_t
 {
        0.
     ,  1.
@@ -2273,10 +2252,10 @@ J = array_t ///{{{
     ,  7.
     ,  7.
     , 10.
-}; //}}}
+};
 
     constexpr auto
-n = array_t ///{{{
+n = array_t
 {
        0.112225607199012
     , -0.339005953606712e1
@@ -2309,7 +2288,7 @@ n = array_t ///{{{
     , -0.107890854108088e10
     , -0.296492620980124e11
     , -0.111754907323424e16
-}; //}}}
+};
 } // namespace c
 } // namespace p_hs
 // The pressure of subregion 2c, which region_hs compares with the B23
@@ -2373,8 +2352,7 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 temperature_hs (
       auto const& massic_enthalpy
     , auto const& massic_entropy
-) noexcept
-{
+) noexcept {
     return temperature_ph (
           pressure_hs (massic_enthalpy, massic_entropy)
         , massic_enthalpy
@@ -2389,7 +2367,7 @@ r2_metastable_vapor
 detail
 {
     constexpr array_t
-n_0 //{{{
+n_0
 {
       -0.96937268393049e1   // 1
     ,  0.10087275970006e2   // 2
@@ -2400,9 +2378,9 @@ n_0 //{{{
     , -0.43839511319450e1   // 7
     , -0.28408632460772     // 8
     ,  0.21268463753307e-1  // 9
-}; //}}}
+};
     constexpr array_t
-I_r //{{{
+I_r
 {
       1.
     , 1.
@@ -2417,9 +2395,9 @@ I_r //{{{
     , 4.
     , 5.
     , 5.
-}; //}}}
+};
     constexpr array_t
-J_r //{{{
+J_r
 {
        0.
     ,  2.
@@ -2434,9 +2412,9 @@ J_r //{{{
     , 10.
     ,  9.
     , 10.
-}; //}}}
+};
     constexpr array_t
-n_r //{{{
+n_r
 {
       -0.73362260186506e-2
     , -0.88223831943146e-1
@@ -2451,8 +2429,8 @@ n_r //{{{
     , -0.79238375446139e-2
     , -0.22888160778447e-3
     , -0.26456501482810e-2
-}; //}}}
-// low-level dimensionless {{{
+};
+// low-level dimensionless
 
     using r2::detail::J_0;
     auto
@@ -2596,7 +2574,6 @@ gamma_pt (auto const& pi, auto const& tau) noexcept
     return /*gamma_0_pt (pi, tau) +*/ gamma_r_pt (pi, tau);
 }
 } // namespace detail
-// }}}
     auto
 massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
 {
@@ -2621,8 +2598,7 @@ massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
 massic_internal_energy_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / 1e6;
         auto const
@@ -2646,8 +2622,7 @@ massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
 massic_isobaric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / 1e6;
         auto const
@@ -2658,8 +2633,7 @@ massic_isobaric_heat_capacity_pt (
 massic_isochoric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / 1e6;
         auto const
@@ -2704,8 +2678,7 @@ density_pt (auto const& pressure, auto const& temperature) noexcept
 isobaric_cubic_expansion_coefficient_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / 1e6;
         auto const
@@ -2718,8 +2691,7 @@ isobaric_cubic_expansion_coefficient_pt (
 isothermal_compressibility_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / 1e6;
         auto const
@@ -2732,8 +2704,7 @@ isothermal_compressibility_pt (
 relative_pressure_coefficient_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return isobaric_cubic_expansion_coefficient_pt (pressure, temperature)
         / pressure / isothermal_compressibility_pt (pressure, temperature);
 }
@@ -2741,8 +2712,7 @@ relative_pressure_coefficient_pt (
 isothermal_stress_coefficient_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return 1. / pressure / massic_volume_pt (pressure, temperature)
         / isothermal_compressibility_pt (pressure, temperature);
 }
@@ -2750,8 +2720,7 @@ isothermal_stress_coefficient_pt (
 massic_gibbs_free_energy_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / 1e6;
         auto const
@@ -2762,8 +2731,7 @@ massic_gibbs_free_energy_pt (
 massic_helmholtz_free_energy_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return massic_internal_energy_pt (pressure, temperature)
         - temperature * massic_entropy_pt (pressure, temperature);
 }
@@ -2777,7 +2745,7 @@ detail
 pt_sat
 {
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.11670521452767e4
     , -0.72421316703206e6
@@ -2789,7 +2757,7 @@ n = array_t //{{{
     ,  0.40511340542057e6
     , -0.23855557567849
     ,  0.65017534844798e3
-}; //}}}
+};
 } // namespace pt_sat
 } // namespace detail
     auto
@@ -2836,7 +2804,7 @@ detail
 t_sat_hs
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
         0.
     ,   0.
@@ -2874,10 +2842,10 @@ I = array_t //{{{
     ,  18.
     ,  20.
     ,  28.
-}; //}}}
+};
 
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        0.
     ,  3.
@@ -2915,10 +2883,10 @@ J = array_t //{{{
     , 36.
     , 24.
     , 36.
-}; //}}}
+};
 
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.179882673606601
     , -0.267507455199603
@@ -2956,15 +2924,14 @@ n = array_t //{{{
     ,  0.586062760258436e12
     , -0.129887635078195e8
     ,  0.317247449371057e11
-}; //}}}
+};
 } // namespace t_sat_hs
 } // namespace detail
     auto
 saturation_temperature_hs (
       auto const& massic_enthalpy
     , auto const& massic_entropy
-) noexcept
-{
+) noexcept {
         using namespace detail::t_sat_hs;
         auto const
     eta = massic_enthalpy / (2800e3);
@@ -2979,7 +2946,7 @@ detail
 p_sat_h
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
        0.
     ,  1.
@@ -2995,9 +2962,9 @@ I = array_t //{{{
     , 24.
     , 28.
     , 36.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        0.
     ,  1.
@@ -3013,9 +2980,9 @@ J = array_t //{{{
     , 18.
     ,  8.
     , 24.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.600073641753024
     , -0.936203654849857e1
@@ -3031,7 +2998,7 @@ n = array_t //{{{
     , -0.148547544720641e27
     ,  0.330611514838798e19
     ,  0.813641294467829e38
-}; //}}}
+};
 } // namespace p_sat_h
 } // namespace detail
     auto
@@ -3049,7 +3016,7 @@ detail
 p_sat_s
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
        0.
     ,  1.
@@ -3061,9 +3028,9 @@ I = array_t //{{{
     , 24.
     , 28.
     , 32.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        0.
     ,  1.
@@ -3075,9 +3042,9 @@ J = array_t //{{{
     , 10.
     ,  0.
     , 18.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.639767553612785
     , -0.129727445396014e2
@@ -3089,7 +3056,7 @@ n = array_t //{{{
     ,  0.187269814676188e24
     ,  0.119254746466473e12
     ,  0.110649277244882e37
-}; //}}}
+};
 } //namespace p_sat_s
 } // namespace detail
     auto
@@ -3113,7 +3080,7 @@ direct
 {
     constexpr array_t
 I
-{ //{{{
+{
        0.0 //  2 XXX WARNING starts at 2 XXX
     ,  0.0 //  3
     ,  0.0 //  4
@@ -3153,9 +3120,9 @@ I
     , 10.0 // 38
     , 10.0 // 39
     , 11.0 // 40
-}; //}}}
+};
     constexpr array_t
-J //{{{
+J
 {
        0.0  //  2 XXX WARNING XXX
     ,  1.0  //  3
@@ -3196,13 +3163,13 @@ J //{{{
     ,  0.0  // 38
     ,  1.0  // 39
     , 26.0  // 40
-}; //}}}
+};
 
     constexpr double
 n1 = 0.10658070028513e1; //  1 XXX WARNING XXX
 
     constexpr array_t
-n //{{{
+n
 {
       -0.15732845290239e2   //  2 XXX WARNING XXX -0.15732845290239e2
     ,  0.20944396974307e2   //  3                  0.20944396974307e2
@@ -3243,9 +3210,9 @@ n //{{{
     ,  0.80964802996215e-4  // 38                  0.80964802996215e-4
     , -0.16557679795037e-3  // 39                 -0.16557679795037e-3
     , -0.44923899061815e-4  // 40                 -0.44923899061815e-4
-}; //}}}
+};
 } // namespace direct
-// low-level dimensionless {{{
+// low-level dimensionless
     auto
 phi (auto const& delta, auto const& tau) noexcept
 {
@@ -3341,7 +3308,6 @@ phi_dt (auto const& delta, auto const& tau) noexcept
     ;
 }
 } // namespace detail
-// }}}
     auto
 pressure_dt (auto const& density, auto const& temperature) noexcept
 {
@@ -3357,8 +3323,7 @@ pressure_dt (auto const& density, auto const& temperature) noexcept
 massic_internal_energy_dt (
       auto const& density
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     delta = density / critical_density;
         auto const
@@ -3394,8 +3359,7 @@ massic_enthalpy_dt (auto const& density, auto const& temperature) noexcept
 massic_isochoric_heat_capacity_dt (
       auto const& density
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     delta = density / critical_density;
         auto const
@@ -3406,8 +3370,7 @@ massic_isochoric_heat_capacity_dt (
 massic_isobaric_heat_capacity_dt (
       auto const& density
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         using std::pow;
         auto const
     delta = density / critical_density;
@@ -3451,8 +3414,7 @@ speed_of_sound_dt (auto const& density, auto const& temperature) noexcept
 isobaric_cubic_expansion_coefficient_dt (
       auto const& density
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     delta = density / critical_density;
         auto const
@@ -3469,8 +3431,7 @@ isobaric_cubic_expansion_coefficient_dt (
 isothermal_compressibility_dt (
       auto const& density
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     delta = density / critical_density;
         auto const
@@ -3487,8 +3448,7 @@ isothermal_compressibility_dt (
 relative_pressure_coefficient_dt (
       auto const& density
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     delta = density / critical_density;
         auto const
@@ -3501,8 +3461,7 @@ relative_pressure_coefficient_dt (
 isothermal_stress_coefficient_dt (
       auto const& density
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     delta = density / critical_density;
         auto const
@@ -3516,8 +3475,7 @@ isothermal_stress_coefficient_dt (
 massic_helmholtz_free_energy_dt (
       auto const& density
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     delta = density / critical_density;
         auto const
@@ -3528,10 +3486,9 @@ massic_helmholtz_free_energy_dt (
 massic_gibbs_free_energy_dt (
       auto const& density
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return massic_helmholtz_free_energy_dt (density, temperature)
-        - temperature * massic_entropy_dt(density, temperature);
+        - temperature * massic_entropy_dt (density, temperature);
 }
     namespace
 detail
@@ -3555,7 +3512,7 @@ t_ph
 a
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -3588,9 +3545,9 @@ I = array_t //{{{
     ,   4.
     ,  10.
     ,  12.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        0.
     ,  1.
@@ -3623,9 +3580,9 @@ J = array_t //{{{
     ,  3.
     ,  4.
     ,  5.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
       -0.133645667811215e-6
     ,  0.455912656802978e-5
@@ -3658,13 +3615,13 @@ n = array_t //{{{
     , -0.764885133368119e-2
     ,  0.136176427574291e-1
     , -0.133027883575669e-1
-}; //}}}
+};
 } // namespace a
     namespace
 b
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -3699,9 +3656,9 @@ I = array_t //{{{
     ,   5.
     ,   6.
     ,   8.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        0.
     ,  1.
@@ -3736,9 +3693,9 @@ J = array_t //{{{
     ,  1.
     ,  1.
     ,  1.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.323254573644920e-4
     , -0.127575556587181e-3
@@ -3773,7 +3730,7 @@ n = array_t //{{{
     ,  0.286596714529479
     , -0.131778331276228
     ,  0.676682064330275e-2
-}; //}}}
+};
 } // namespace b
 } // namespace t_ph
 } // namespace detail
@@ -3806,7 +3763,7 @@ v_ph
 a
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -3840,9 +3797,9 @@ I = array_t //{{{
     ,   4.
     ,   5.
     ,   8.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        6.
     ,  8.
@@ -3876,9 +3833,9 @@ J = array_t //{{{
     ,  2.
     ,  2.
     ,  2.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.529944062966028e-2
     , -0.170099690234461
@@ -3912,13 +3869,13 @@ n = array_t //{{{
     , -0.224503486668184e1
     ,  0.110533464706142e1
     , -0.408757344495612e-1
-}; //}}}
+};
 } //namespace a
     namespace
 b
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -3950,9 +3907,9 @@ I = array_t //{{{
     ,   1.
     ,   2.
     ,   2.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        0.
     ,  1.
@@ -3984,9 +3941,9 @@ J = array_t //{{{
     ,  1.
     ,  2.
     ,  6.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
       -0.225196934336318e-8
     ,  0.140674363313486e-7
@@ -4018,7 +3975,7 @@ n = array_t //{{{
     ,  0.371810116332674e-1
     , -0.536288335065096e-1
     ,  0.160697101092520e1
-}; //}}}
+};
 } // namespace b
 } //namespace v_ph
 } // namespace detail
@@ -4052,7 +4009,7 @@ t_ps
 a
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -4087,9 +4044,9 @@ I = array_t //{{{
     ,   8.
     ,   8.
     ,  10.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
       28.
     , 32.
@@ -4124,9 +4081,9 @@ J = array_t //{{{
     ,  0.
     ,  1.
     ,  2.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.150042008263875e10
     , -0.159397258480424e12
@@ -4161,13 +4118,13 @@ n = array_t //{{{
     ,  0.141064266818704e-3
     , -0.257418501496337e-2
     ,  0.123220024851555e-2
-}; //}}}
+};
 } // namespace a
     namespace
 b
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -4197,9 +4154,9 @@ I = array_t //{{{
     ,   8.
     ,  12.
     ,  14.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        1.
     ,  3.
@@ -4229,9 +4186,9 @@ J = array_t //{{{
     ,  3.
     ,  1.
     ,  2.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.527111701601660
     , -0.401317830052742e2
@@ -4261,7 +4218,7 @@ n = array_t //{{{
     ,  0.119845803210767e-1
     ,  0.193848122022095e-4
     , -0.215095749182309e-4
-}; //}}}
+};
 } // namespace b
 } // namespace t_ps
 } // namespace detail
@@ -4295,7 +4252,7 @@ v_ps
 a
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -4325,9 +4282,9 @@ I = array_t //{{{
     ,   4.
     ,   5.
     ,   6.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
       10.
     , 12.
@@ -4357,9 +4314,9 @@ J = array_t //{{{
     ,  2.
     ,  2.
     ,  0.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.795544074093975e2
     , -0.238261242984590e4
@@ -4389,13 +4346,13 @@ n = array_t //{{{
     , -0.680468275301065e-1
     ,  0.257988576101640e-1
     , -0.145749861944416e-3
-}; //}}}
+};
 } // namespace a
     namespace
 b
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -4428,9 +4385,9 @@ I = array_t //{{{
     ,   1.
     ,   1.
     ,   2.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        0.
     ,  1.
@@ -4463,9 +4420,9 @@ J = array_t //{{{
     ,  0.
     ,  2.
     ,  2.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.591599780322238e-4
     , -0.185465997137856e-2
@@ -4498,7 +4455,7 @@ n = array_t //{{{
     , -0.150448002905284e-1
     ,  0.146407900162154e2
     , -0.327477787188230e1
-}; //}}}
+};
 } // namespace b
 } // namespace v_ps
 } // namespace detail
@@ -4532,7 +4489,7 @@ p_hs
 a
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
         0.
     ,   0.
@@ -4567,9 +4524,9 @@ I = array_t //{{{
     ,  28.
     ,  32.
     ,  32.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        0.
     ,  1.
@@ -4604,10 +4561,10 @@ J = array_t //{{{
     , 36.
     , 10.
     , 28.
-}; //}}}
+};
 
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.770889828326934e1
     , -0.260835009128688e2
@@ -4642,13 +4599,13 @@ n = array_t //{{{
     ,  0.730872705175151e44
     ,  0.159145847398870e25
     ,  0.377121605943324e41
-}; //}}}
+};
 } // namespace a
     namespace
 b
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -4685,10 +4642,10 @@ I = array_t //{{{
     ,  10.
     ,  14.
     ,  14.
-}; //}}}
+};
 
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        2.
     , 10.
@@ -4725,10 +4682,10 @@ J = array_t //{{{
     ,  1.
     ,  3.
     ,  7.
-}; //}}}
+};
 
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.125244360717979e-12
     , -0.126599322553713e-1
@@ -4765,7 +4722,7 @@ n = array_t //{{{
     ,  0.890746343932567e5
     , -0.239234565822486e8
     ,  0.568795808129714e10
-}; //}}}
+};
 } // namespace b
 } // namespace p_hs
 } // namespace detail
@@ -4795,8 +4752,7 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 temperature_hs (
       auto const& massic_enthalpy
     , auto const& massic_entropy
-) noexcept
-{
+) noexcept {
     return temperature_ph (
           pressure_hs (massic_enthalpy, massic_entropy)
         , massic_enthalpy
@@ -4806,8 +4762,7 @@ temperature_hs (
 massic_volume_hs (
       auto const& massic_enthalpy
     , auto const& massic_entropy
-) noexcept
-{
+) noexcept {
     return massic_volume_ps (
           pressure_hs (massic_enthalpy, massic_entropy)
         , massic_entropy
@@ -4840,44 +4795,44 @@ t_3##X##_p (auto const& pressure) noexcept    \
 t_3ab
 {
         constexpr auto
-    I = array_t //{{{
+    I = array_t
     {
            0.
         ,  1.
         ,  2.
         , -1.
         , -2.
-    }; //}}}
+    };
         constexpr auto
-    n = array_t //{{{
+    n = array_t
     {
            0.154793642129415e4
         , -0.187661219490113e3
         ,  0.213144632222113e2
         , -0.191887498864292e4
         ,  0.918419702359447e3
-    }; //}}}
+    };
 } // namespace t_3ab
 CALCULISTO_IAPWS_R7_GEN_T3_2(ab);
     namespace
 t_3cd
 {
         constexpr auto
-    I = array_t //{{{
+    I = array_t
     {
            0.
         ,  1.
         ,  2.
         ,  3.
-    }; //}}}
+    };
         constexpr auto
-    n = array_t //{{{
+    n = array_t
     {
            0.585276966696349e3
         ,  0.278233532206915e1
         , -0.127283549295878e-1
         ,  0.159090746562729e-3
-    }; //}}}
+    };
 } // namespace t_3cd
 CALCULISTO_IAPWS_R7_GEN_T3_1(cd);
     constexpr auto
@@ -4891,199 +4846,199 @@ t_3ef_p (auto const& pressure) noexcept
 t_3gh
 {
         constexpr auto
-    I = array_t //{{{
+    I = array_t
     {
            0.
         ,  1.
         ,  2.
         ,  3.
         ,  4.
-    }; //}}}
+    };
         constexpr auto
-    n = array_t //{{{
+    n = array_t
     {
           -0.249284240900418e5
         ,  0.428143584791546e4
         , -0.269029173140130e3
         ,  0.751608051114157e1
         , -0.787105249910383e-1
-    }; //}}}
+    };
 } // namespace t_3gh
 CALCULISTO_IAPWS_R7_GEN_T3_1(gh);
     namespace
 t_3ij
 {
         constexpr auto
-    I = array_t //{{{
+    I = array_t
     {
            0.
         ,  1.
         ,  2.
         ,  3.
         ,  4.
-    }; //}}}
+    };
         constexpr auto
-    n = array_t //{{{
+    n = array_t
     {
            0.584814781649163e3
         , -0.616179320924617
         ,  0.260763050899562
         , -0.587071076864459e-2
         ,  0.515308185433082e-4
-    }; //}}}
+    };
 } // namespace t_3ij
 CALCULISTO_IAPWS_R7_GEN_T3_1(ij);
     namespace
 t_3jk
 {
         constexpr auto
-    I = array_t //{{{
+    I = array_t
     {
            0.
         ,  1.
         ,  2.
         ,  3.
         ,  4.
-    }; //}}}
+    };
         constexpr auto
-    n = array_t //{{{
+    n = array_t
     {
            0.617229772068439e3
         , -0.770600270141675e1
         ,  0.697072596851896
         , -0.157391839848015e-1
         ,  0.137897492684194e-3
-    }; //}}}
+    };
 } // namespace t_3jk
 CALCULISTO_IAPWS_R7_GEN_T3_1(jk);
     namespace
 t_3mn
 {
         constexpr auto
-    I = array_t //{{{
+    I = array_t
     {
            0.
         ,  1.
         ,  2.
         ,  3.
-    }; //}}}
+    };
         constexpr auto
-    n = array_t //{{{
+    n = array_t
     {
            0.535339483742384e3
         ,  0.761978122720128e1
         , -0.158365725441648
         ,  0.192871054508108e-2
-    }; //}}}
+    };
 } // namespace t_3mn
 CALCULISTO_IAPWS_R7_GEN_T3_1(mn);
     namespace
 t_3op
 {
         constexpr auto
-    I = array_t //{{{
+    I = array_t
     {
            0.
         ,  1.
         ,  2.
         , -1.
         , -2.
-    }; //}}}
+    };
         constexpr auto
-    n = array_t //{{{
+    n = array_t
     {
            0.969461372400213e3
         , -0.332500170441278e3
         ,  0.642859598466067e2
         ,  0.773845935768222e3
         , -0.152313732937084e4
-    }; //}}}
+    };
 } // namespace t_3op
 CALCULISTO_IAPWS_R7_GEN_T3_2(op);
     namespace
 t_3qu
 {
         constexpr auto
-    I = array_t //{{{
+    I = array_t
     {
            0.
         ,  1.
         ,  2.
         ,  3.
-    }; //}}}
+    };
         constexpr auto
-    n = array_t //{{{
+    n = array_t
     {
            0.565603648239126e3
         ,  0.529062258221222e1
         , -0.102020639611016
         ,  0.122240301070145e-2
-    }; //}}}
+    };
 } // namespace t_3qu
 CALCULISTO_IAPWS_R7_GEN_T3_1(qu);
     namespace
 t_3rx
 {
         constexpr auto
-    I = array_t //{{{
+    I = array_t
     {
            0.
         ,  1.
         ,  2.
         ,  3.
-    }; //}}}
+    };
         constexpr auto
-    n = array_t //{{{
+    n = array_t
     {
            0.584561202520006e3
         , -0.102961025163669e1
         ,  0.243293362700452
         , -0.294905044740799e-2
-    }; //}}}
+    };
 } // namespace t_3rx
 CALCULISTO_IAPWS_R7_GEN_T3_1(rx);
     namespace
 t_3uv
 {
         constexpr auto
-    I = array_t //{{{
+    I = array_t
     {
           0.
         , 1.
         , 2.
         , 3.
-    }; //}}}
+    };
         constexpr auto
-    n = array_t //{{{
+    n = array_t
     {
            0.528199646263062e3
         ,  0.890579602135307e1
         , -0.222814134903755
         ,  0.286791682263697e-2
-    }; //}}}
+    };
 } // namespace t_3uv
 CALCULISTO_IAPWS_R7_GEN_T3_1(uv);
     namespace
 t_3wx
 {
         constexpr auto
-    I = array_t //{{{
+    I = array_t
     {
            0.
         ,  1.
         ,  2.
         , -1.
         , -2.
-    }; //}}}
+    };
         constexpr auto
-    n = array_t //{{{
+    n = array_t
     {
           0.728052609145380e1
         , 0.973505869861952e2
         , 0.147370491183191e2
         , 0.329196213998375e3
         , 0.873371668682417e3
-    }; //}}}
+    };
 } // namespace t_3wx
 CALCULISTO_IAPWS_R7_GEN_T3_2(wx);
 #undef CALCULISTO_IAPWS_R7_GEN_T3_1
@@ -5093,7 +5048,7 @@ CALCULISTO_IAPWS_R7_GEN_T3_2(wx);
 v_3a
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -5125,9 +5080,9 @@ I = array_t //{{{
     ,  1.
     ,  2.
     ,  2.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        5.
     ,  10.
@@ -5159,9 +5114,9 @@ J = array_t //{{{
     ,  2.
     ,  0.
     ,  2.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.110879558823853e-2
     ,  0.572616740810616e3
@@ -5193,7 +5148,7 @@ n = array_t //{{{
     , -0.369645308193377
     ,  0.633828037528420e-2
     ,  0.797441793901017e-1
-}; //}}}
+};
     constexpr auto v_s = 0.0024;
     constexpr auto p_s = 100e6 ;
     constexpr auto t_s = 760.  ;
@@ -5208,7 +5163,7 @@ n = array_t //{{{
 v_3b
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -5242,9 +5197,9 @@ I = array_t //{{{
     ,  3.
     ,  4.
     ,  4.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        10.
     ,  12.
@@ -5278,9 +5233,9 @@ J = array_t //{{{
     ,  2.
     ,  0.
     ,  1.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
       -0.827670470003621e-1
     ,  0.416887126010565e2
@@ -5314,7 +5269,7 @@ n = array_t //{{{
     , -0.240462535078530
     , -0.269798180310075e-1
     ,  0.128369435967012
-}; //}}}
+};
     constexpr auto v_s = 0.0041;
     constexpr auto p_s = 100e6 ;
     constexpr auto t_s = 860.  ;
@@ -5329,7 +5284,7 @@ n = array_t //{{{
 v_3c
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -5366,9 +5321,9 @@ I = array_t //{{{
     ,  3.
     ,  3.
     ,  8.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        6.
     ,  8.
@@ -5405,9 +5360,9 @@ J = array_t //{{{
     ,  0.
     ,  7.
     ,  1.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.311967788763030e1
     ,  0.276713458847564e5
@@ -5444,7 +5399,7 @@ n = array_t //{{{
     , -0.240650039730845e-1
     , -0.107077716660869e7
     ,  0.438319858566475e-1
-}; //}}}
+};
     constexpr auto v_s = 0.0022;
     constexpr auto p_s = 40e6  ;
     constexpr auto t_s = 690.  ;
@@ -5459,7 +5414,7 @@ n = array_t //{{{
 v_3d
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -5499,9 +5454,9 @@ I = array_t //{{{
     ,  1.
     ,  1.
     ,  3.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        4.
     ,  6.
@@ -5541,9 +5496,9 @@ J = array_t //{{{
     ,  0.
     ,  6.
     ,  0.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
       -0.452484847171645e-9
     ,  0.315210389538801e-4
@@ -5583,7 +5538,7 @@ n = array_t //{{{
     , -0.326650121426383e-1
     ,  0.498044171727877e4
     ,  0.551478022765087e-2
-}; //}}}
+};
     constexpr auto v_s = 0.0029;
     constexpr auto p_s = 40e6  ;
     constexpr auto t_s = 690.  ;
@@ -5598,7 +5553,7 @@ n = array_t //{{{
 v_3e
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -5629,9 +5584,9 @@ I = array_t //{{{
     ,  1.
     ,  2.
     ,  2.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        14.
     ,  16.
@@ -5662,9 +5617,9 @@ J = array_t //{{{
     ,  6.
     ,  0.
     ,  2.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.715815808404721e9
     , -0.114328360753449e12
@@ -5695,7 +5650,7 @@ n = array_t //{{{
     , -0.228342359328752e5
     ,  0.413197481515899
     , -0.341931835910405e2
-}; //}}}
+};
     constexpr auto v_s = 0.0032;
     constexpr auto p_s = 40e6  ;
     constexpr auto t_s = 710.  ;
@@ -5710,7 +5665,7 @@ n = array_t //{{{
 v_3f
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
        0.
     ,  0.
@@ -5754,9 +5709,9 @@ I = array_t //{{{
     ,  24.
     ,  28.
     ,  32.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
       -3.
     , -2.
@@ -5800,9 +5755,9 @@ J = array_t //{{{
     , -4.
     , -12.
     , -12.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
       -0.251756547792325e-7
     ,  0.601307193668763e-5
@@ -5846,7 +5801,7 @@ n = array_t //{{{
     , -0.405735532730322e-3
     ,  0.189424143498011e-9
     , -0.486632965074563e-9
-}; //}}}
+};
     constexpr auto v_s = 0.0064;
     constexpr auto p_s = 40e6  ;
     constexpr auto t_s = 730.  ;
@@ -5861,7 +5816,7 @@ n = array_t //{{{
 v_3g
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -5901,9 +5856,9 @@ I = array_t //{{{
     ,  8.
     ,  10.
     ,  10.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        7.
     ,  12.
@@ -5943,9 +5898,9 @@ J = array_t //{{{
     ,  3.
     ,  0.
     ,  6.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.412209020652996e-4
     , -0.114987238280587e7
@@ -5985,7 +5940,7 @@ n = array_t //{{{
     ,  0.940781944835829e9
     , -0.367279669545448e5
     , -0.837513931798655e16
-}; //}}}
+};
     constexpr auto v_s = 0.0027;
     constexpr auto p_s = 25e6  ;
     constexpr auto t_s = 660.  ;
@@ -6000,7 +5955,7 @@ n = array_t //{{{
 v_3h
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -6031,9 +5986,9 @@ I = array_t //{{{
     ,  0.
     ,  1.
     ,  1.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        8.
     ,  12.
@@ -6064,9 +6019,9 @@ J = array_t //{{{
     ,  0.
     ,  0.
     ,  2.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.561379678887577e-1
     ,  0.774135421587083e10
@@ -6097,7 +6052,7 @@ n = array_t //{{{
     ,  0.899345518944240
     , -0.211346402240858
     ,  0.249971752957491e2
-}; //}}}
+};
     constexpr auto v_s = 0.0032;
     constexpr auto p_s = 25e6  ;
     constexpr auto t_s = 660.  ;
@@ -6112,7 +6067,7 @@ n = array_t //{{{
 v_3i
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
        0.
     ,  0.
@@ -6156,9 +6111,9 @@ I = array_t //{{{
     ,  32.
     ,  36.
     ,  36.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        0.
     ,  1.
@@ -6202,9 +6157,9 @@ J = array_t //{{{
     , -5.
     , -10.
     , -8.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.106905684359136e1
     , -0.148620857922333e1
@@ -6248,7 +6203,7 @@ n = array_t //{{{
     , -0.931976897511086e5
     , -0.247690616026922e-1
     ,  0.658110546759474e2
-}; //}}}
+};
     constexpr auto v_s = 0.0041;
     constexpr auto p_s = 25e6  ;
     constexpr auto t_s = 660.  ;
@@ -6263,7 +6218,7 @@ n = array_t //{{{
 v_3j
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
        0.
     ,  0.
@@ -6294,9 +6249,9 @@ I = array_t //{{{
     ,  24.
     ,  28.
     ,  28.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
       -1.
     ,  0.
@@ -6327,9 +6282,9 @@ J = array_t //{{{
     , -6.
     , -12.
     , -5.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
       -0.111371317395540e-3
     ,  0.100342892423685e1
@@ -6360,7 +6315,7 @@ n = array_t //{{{
     , -0.422271787482497e-2
     ,  0.283911742354706e-10
     ,  0.270929002720228e1
-}; //}}}
+};
     constexpr auto v_s = 0.0054;
     constexpr auto p_s = 25e6  ;
     constexpr auto t_s = 670.  ;
@@ -6375,7 +6330,7 @@ n = array_t //{{{
 v_3k
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -2.
     , -2.
@@ -6411,9 +6366,9 @@ I = array_t //{{{
     ,  8.
     ,  10.
     ,  12.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        10.
     ,  12.
@@ -6449,9 +6404,9 @@ J = array_t //{{{
     , -12.
     , -12.
     , -10.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
       -0.401215699576099e9
     ,  0.484501478318406e11
@@ -6487,7 +6442,7 @@ n = array_t //{{{
     , -0.649565446702457e-14
     , -0.149095328506000e-11
     ,  0.541449377329581e-8
-}; //}}}
+};
     constexpr auto v_s = 0.0077;
     constexpr auto p_s = 25e6  ;
     constexpr auto t_s = 680.  ;
@@ -6502,7 +6457,7 @@ n = array_t //{{{
 v_3l
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -6547,9 +6502,9 @@ I = array_t //{{{
     ,  10.
     ,  10.
     ,  14.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        14.
     ,  16.
@@ -6594,9 +6549,9 @@ J = array_t //{{{
     ,  4.
     ,  12.
     ,  10.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.260702058647537e10
     , -0.188277213604704e15
@@ -6641,7 +6596,7 @@ n = array_t //{{{
     , -0.315874976271533e16
     , -0.445703369196945e33
     ,  0.642794932373694e33
-}; //}}}
+};
     constexpr auto v_s = 0.0026;
     constexpr auto p_s = 24e6  ;
     constexpr auto t_s = 650.  ;
@@ -6656,7 +6611,7 @@ n = array_t //{{{
 v_3m
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
        0.
     ,  3.
@@ -6698,9 +6653,9 @@ I = array_t //{{{
     ,  8.
     ,  14.
     ,  24.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        0.
     ,  0.
@@ -6742,9 +6697,9 @@ J = array_t //{{{
     ,  36.
     ,  36.
     ,  36.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.811384363481847
     , -0.568199310990094e4
@@ -6786,7 +6741,7 @@ n = array_t //{{{
     , -0.211961148774260e38
     , -0.128617899887675e49
     ,  0.479817895699239e65
-}; //}}}
+};
     constexpr auto v_s = 0.0028;
     constexpr auto p_s = 23e6  ;
     constexpr auto t_s = 650.  ;
@@ -6801,7 +6756,7 @@ n = array_t //{{{
 v_3n
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
        0.
     ,  3.
@@ -6842,9 +6797,9 @@ I = array_t //{{{
     ,  1.
     ,  0.
     ,  1.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
       -12.
     , -12.
@@ -6885,9 +6840,9 @@ J = array_t //{{{
     ,  4.
     ,  5.
     ,  6.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.280967799943151e-38
     ,  0.614869006573609e-30
@@ -6928,7 +6883,7 @@ n = array_t //{{{
     , -0.869871364662769e11
     ,  0.354542769185671e12
     ,  0.400849240129329e15
-}; //}}}
+};
     constexpr auto v_s = 0.0031;
     constexpr auto p_s = 23e6  ;
     constexpr auto t_s = 650.  ;
@@ -6940,7 +6895,7 @@ n = array_t //{{{
 v_3o
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
        0.
     ,  0.
@@ -6966,9 +6921,9 @@ I = array_t //{{{
     ,  20.
     ,  20.
     ,  24.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
       -12.
     , -4.
@@ -6994,9 +6949,9 @@ J = array_t //{{{
     , -12.
     , -10.
     , -12.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.128746023979718e-34
     , -0.735234770382342e-11
@@ -7022,7 +6977,7 @@ n = array_t //{{{
     , -0.174093247766213e-12
     ,  0.377682649089149e-8
     , -0.516720236575302e-10
-}; //}}}
+};
     constexpr auto v_s = 0.0034;
     constexpr auto p_s = 23e6  ;
     constexpr auto t_s = 650.  ;
@@ -7037,7 +6992,7 @@ n = array_t //{{{
 v_3p
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
        0.
     ,  0.
@@ -7066,9 +7021,9 @@ I = array_t //{{{
     ,  24.
     ,  24.
     ,  36.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
       -1.
     ,  0.
@@ -7097,9 +7052,9 @@ J = array_t //{{{
     , -12.
     , -8.
     , -12.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
       -0.982825342010366e-4
     ,  0.105145700850612e1
@@ -7128,7 +7083,7 @@ n = array_t //{{{
     , -0.382323011855257e-10
     ,  0.179946628317437e-2
     , -0.345042834640005e-3
-}; //}}}
+};
     constexpr auto v_s = 0.0041;
     constexpr auto p_s = 23e6  ;
     constexpr auto t_s = 650.  ;
@@ -7143,7 +7098,7 @@ n = array_t //{{{
 v_3q
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -7169,9 +7124,9 @@ I = array_t //{{{
     ,  1.
     ,  1.
     ,  1.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        10.
     ,  12.
@@ -7197,9 +7152,9 @@ J = array_t //{{{
     ,  0.
     ,  1.
     ,  3.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
       -0.820433843259950e5
     ,  0.473271518461586e11
@@ -7225,7 +7180,7 @@ n = array_t //{{{
     , -0.838165632204598e-1
     ,  0.247795908411492e1
     , -0.319114969006533e4
-}; //}}}
+};
     constexpr auto v_s = 0.0022;
     constexpr auto p_s = 23e6  ;
     constexpr auto t_s = 650.  ;
@@ -7240,7 +7195,7 @@ n = array_t //{{{
 v_3r
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -8.
     , -8.
@@ -7269,9 +7224,9 @@ I = array_t //{{{
     ,  10.
     ,  12.
     ,  14.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        6.
     ,  14.
@@ -7300,9 +7255,9 @@ J = array_t //{{{
     , -2.
     , -12.
     , -12.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.144165955660863e-2
     , -0.701438599628258e13
@@ -7331,7 +7286,7 @@ n = array_t //{{{
     ,  0.150764974125511e6
     , -0.337209709340105e-9
     ,  0.377501980025469e-8
-}; //}}}
+};
     constexpr auto v_s = 0.0054;
     constexpr auto p_s = 23e6  ;
     constexpr auto t_s = 650.  ;
@@ -7346,7 +7301,7 @@ n = array_t //{{{
 v_3s
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -7377,9 +7332,9 @@ I = array_t //{{{
     ,  4.
     ,  5.
     ,  14.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        20.
     ,  24.
@@ -7410,9 +7365,9 @@ J = array_t //{{{
     ,  24.
     ,  4.
     ,  24.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
       -0.532466612140254e23
     ,  0.100415480000824e32
@@ -7443,7 +7398,7 @@ n = array_t //{{{
     , -0.616552611135792e46
     ,  0.193568768917797e10
     ,  0.950898170425042e54
-}; //}}}
+};
     constexpr auto v_s = 0.0022;
     constexpr auto p_s = 21e6  ;
     constexpr auto t_s = 640.  ;
@@ -7458,7 +7413,7 @@ n = array_t //{{{
 v_3t
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
        0.
     ,  0.
@@ -7493,9 +7448,9 @@ I = array_t //{{{
     ,  32.
     ,  32.
     ,  36.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        0.
     ,  1.
@@ -7530,9 +7485,9 @@ J = array_t //{{{
     ,  32.
     ,  36.
     ,  36.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.155287249586268e1
     ,  0.664235115009031e1
@@ -7567,7 +7522,7 @@ n = array_t //{{{
     ,  0.428432338620678e69
     , -0.444227367758304e72
     , -0.281396013562745e77
-}; //}}}
+};
     constexpr auto v_s = 0.0088;
     constexpr auto p_s = 20e6  ;
     constexpr auto t_s = 650.  ;
@@ -7582,7 +7537,7 @@ n = array_t //{{{
 v_3u
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -10.
@@ -7622,9 +7577,9 @@ I = array_t //{{{
     ,  14.
     ,  14.
     ,  14.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        14.
     ,  10.
@@ -7664,9 +7619,9 @@ J = array_t //{{{
     , -10.
     , -6.
     ,  6.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.122088349258355e18
     ,  0.104216468608488e10
@@ -7706,7 +7661,7 @@ n = array_t //{{{
     ,  0.151001548880670e-4
     , -0.227700464643920e5
     , -0.781754507698846e28
-}; //}}}
+};
     constexpr auto v_s = 0.0026;
     constexpr auto p_s = 23e6  ;
     constexpr auto t_s = 650.  ;
@@ -7721,7 +7676,7 @@ n = array_t //{{{
 v_3v
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -10.
     , -8.
@@ -7762,9 +7717,9 @@ I = array_t //{{{
     ,  10.
     ,  12.
     ,  14.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
       -8.
     , -12.
@@ -7805,9 +7760,9 @@ J = array_t //{{{
     , -2.
     , -3.
     ,  1.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
       -0.415652812061591e-54
     ,  0.177441742924043e-60
@@ -7848,7 +7803,7 @@ n = array_t //{{{
     ,  0.312545677756104e14
     , -0.100375333864186e15
     ,  0.247761392329058e27
-}; //}}}
+};
     constexpr auto v_s = 0.0031;
     constexpr auto p_s = 23e6  ;
     constexpr auto t_s = 650.  ;
@@ -7863,7 +7818,7 @@ n = array_t //{{{
 v_3w
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -12.
@@ -7900,9 +7855,9 @@ I = array_t //{{{
     ,  8.
     ,  10.
     ,  10.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        8.
     ,  14.
@@ -7939,9 +7894,9 @@ J = array_t //{{{
     , -10.
     , -12.
     , -8.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
       -0.586219133817016e-7
     , -0.894460355005526e11
@@ -7978,7 +7933,7 @@ n = array_t //{{{
     , -0.856711586510214e-12
     ,  0.266170454405981e-13
     ,  0.858133791857099e-5
-}; //}}}
+};
     constexpr auto v_s = 0.0039;
     constexpr auto p_s = 23e6  ;
     constexpr auto t_s = 650.  ;
@@ -7993,7 +7948,7 @@ n = array_t //{{{
 v_3x
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -8.
     , -6.
@@ -8031,9 +7986,9 @@ I = array_t //{{{
     ,  14.
     ,  14.
     ,  14.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        14.
     ,  10.
@@ -8071,9 +8026,9 @@ J = array_t //{{{
     , -10.
     , -8.
     , -6.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.377373741298151e19
     , -0.507100883722913e13
@@ -8111,7 +8066,7 @@ n = array_t //{{{
     ,  0.181339603516302
     , -0.119228759669889e4
     ,  0.430867658061468e7
-}; //}}}
+};
     constexpr auto v_s = 0.0049;
     constexpr auto p_s = 23e6  ;
     constexpr auto t_s = 650.  ;
@@ -8126,7 +8081,7 @@ n = array_t //{{{
 v_3y
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
        0.
     ,  0.
@@ -8148,9 +8103,9 @@ I = array_t //{{{
     ,  8.
     ,  10.
     ,  12.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
       -3.
     ,  1.
@@ -8172,9 +8127,9 @@ J = array_t //{{{
     , -2.
     , -5.
     , -8.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
       -0.525597995024633e-9
     ,  0.583441305228407e4
@@ -8196,7 +8151,7 @@ n = array_t //{{{
     , -0.937808169550193e14
     ,  0.514411468376383e10
     , -0.828198594040141e5
-}; //}}}
+};
     constexpr auto v_s = 0.0031;
     constexpr auto p_s = 22e6  ;
     constexpr auto t_s = 650.  ;
@@ -8211,7 +8166,7 @@ n = array_t //{{{
 v_3z
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -8.
     , -6.
@@ -8236,9 +8191,9 @@ I = array_t //{{{
     ,  6.
     ,  8.
     ,  8.
-}; //}}}
+};
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        3.
     ,  6.
@@ -8263,9 +8218,9 @@ J = array_t //{{{
     , -1.
     , -8.
     , -4.
-}; //}}}
+};
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.244007892290650e-10
     , -0.463057430331242e7
@@ -8290,7 +8245,7 @@ n = array_t //{{{
     , -0.682859011374572e11
     , -0.248488015614543e-3
     ,  0.394536049497068e7
-}; //}}}
+};
     constexpr auto v_s = 0.0038;
     constexpr auto p_s = 22e6  ;
     constexpr auto t_s = 650.  ;
@@ -8524,8 +8479,7 @@ density_pt (auto const& pressure, auto const& temperature) noexcept
 massic_internal_energy_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return massic_internal_energy_dt (
           density_pt (pressure, temperature)
         , temperature
@@ -8545,8 +8499,7 @@ massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
 massic_isochoric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return massic_isochoric_heat_capacity_dt (
           density_pt (pressure, temperature)
         , temperature
@@ -8556,8 +8509,7 @@ massic_isochoric_heat_capacity_pt (
 massic_isobaric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return massic_isobaric_heat_capacity_dt (
           density_pt (pressure, temperature)
         , temperature
@@ -8572,8 +8524,7 @@ speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
 isobaric_cubic_expansion_coefficient_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return isobaric_cubic_expansion_coefficient_dt (
           density_pt (pressure, temperature)
         , temperature
@@ -8583,8 +8534,7 @@ isobaric_cubic_expansion_coefficient_pt (
 isothermal_compressibility_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return isothermal_compressibility_dt (
           density_pt (pressure, temperature)
         , temperature
@@ -8594,8 +8544,7 @@ isothermal_compressibility_pt (
 relative_pressure_coefficient_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return relative_pressure_coefficient_dt (
           density_pt (pressure, temperature)
         , temperature
@@ -8605,8 +8554,7 @@ relative_pressure_coefficient_pt (
 isothermal_stress_coefficient_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return isothermal_stress_coefficient_dt (
           density_pt (pressure, temperature)
         , temperature
@@ -8616,8 +8564,7 @@ isothermal_stress_coefficient_pt (
 massic_helmholtz_free_energy_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return massic_helmholtz_free_energy_dt (
           density_pt (pressure, temperature)
         , temperature
@@ -8627,8 +8574,7 @@ massic_helmholtz_free_energy_pt (
 massic_gibbs_free_energy_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return massic_gibbs_free_energy_dt (
           density_pt (pressure, temperature)
         , temperature
@@ -8642,7 +8588,7 @@ r5
 detail
 {
     constexpr auto
-J_0 = array_t //{{{
+J_0 = array_t
 {
        0.
     ,  1.
@@ -8650,9 +8596,9 @@ J_0 = array_t //{{{
     , -2.
     , -1.
     ,  2.
-}; //}}}
+};
     constexpr auto
-n_0 = array_t //{{{
+n_0 = array_t
 {
       -0.13179983674201e2
     ,  0.68540841634434e1
@@ -8660,9 +8606,9 @@ n_0 = array_t //{{{
     ,  0.36901534980333
     , -0.31161318213925e1
     , -0.32961626538917
-}; //}}}
+};
     constexpr auto
-I_r = array_t //{{{
+I_r = array_t
 {
       1.
     , 1.
@@ -8670,9 +8616,9 @@ I_r = array_t //{{{
     , 2.
     , 2.
     , 3.
-}; //}}}
+};
     constexpr auto
-J_r = array_t //{{{
+J_r = array_t
 {
       1.
     , 2.
@@ -8680,9 +8626,9 @@ J_r = array_t //{{{
     , 3.
     , 9.
     , 7.
-}; //}}}
+};
     constexpr auto
-n_r = array_t //{{{
+n_r = array_t
 {
        0.15736404855259e-2
     ,  0.90153761673944e-3
@@ -8690,9 +8636,9 @@ n_r = array_t //{{{
     ,  0.22440037409485e-5
     , -0.41163275453471e-5
     ,  0.37919454822955e-7
-}; //}}}
+};
 
-// low-level dimensionless {{{
+// low-level dimensionless
     auto
 gamma_0 (auto const& pi, auto const& tau) noexcept
 {
@@ -8779,7 +8725,6 @@ gamma_pt (auto const& pi, auto const& tau) noexcept
 {
     return /*gamma_0_pt (pi, tau) +*/ gamma_r_pt (pi, tau);
 }
-// }}}
 } // namespace detail
 
 
@@ -8807,8 +8752,7 @@ massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
 massic_internal_energy_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / 1e6;
         auto const
@@ -8832,8 +8776,7 @@ massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
 massic_isobaric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / 1e6;
         auto const
@@ -8844,8 +8787,7 @@ massic_isobaric_heat_capacity_pt (
 massic_isochoric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / 1e6;
         auto const
@@ -8890,8 +8832,7 @@ density_pt (auto const& pressure, auto const& temperature) noexcept
 isobaric_cubic_expansion_coefficient_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / 1e6;
         auto const
@@ -8908,8 +8849,7 @@ isobaric_cubic_expansion_coefficient_pt (
 isothermal_compressibility_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / (16.53 * 1e6);
         auto const
@@ -8923,8 +8863,7 @@ isothermal_compressibility_pt (
 relative_pressure_coefficient_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return isobaric_cubic_expansion_coefficient_pt (
           pressure
         , temperature) / pressure / isothermal_compressibility_pt (pressure
@@ -8935,8 +8874,7 @@ relative_pressure_coefficient_pt (
 isothermal_stress_coefficient_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return
           1. / pressure / massic_volume_pt (pressure, temperature)
         / isothermal_compressibility_pt (pressure, temperature);
@@ -8945,8 +8883,7 @@ isothermal_stress_coefficient_pt (
 massic_gibbs_free_energy_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
         auto const
     pi = pressure / (16.53 * 1e6);
         auto const
@@ -8957,10 +8894,9 @@ massic_gibbs_free_energy_pt (
 massic_helmholtz_free_energy_pt (
       auto const& pressure
     , auto const& temperature
-) noexcept
-{
+) noexcept {
     return massic_internal_energy_pt (pressure, temperature)
-        - temperature * massic_entropy_pt(pressure, temperature);
+        - temperature * massic_entropy_pt (pressure, temperature);
 }
 } // namespace r5
 
@@ -9023,7 +8959,7 @@ detail
 h_p_1
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
         0.
     ,   0.
@@ -9052,10 +8988,10 @@ I = array_t //{{{
     ,  28.
     ,  32.
     ,  32.
-}; //}}}
+};
 
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
       14.
     , 36.
@@ -9084,10 +9020,10 @@ J = array_t //{{{
     ,  0.
     ,  6.
     ,  8.
-}; //}}}
+};
 
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.332171191705237
     ,  0.611217706323496e-3
@@ -9116,7 +9052,7 @@ n = array_t //{{{
     ,  0.834596332878346e-6
     ,  0.503611916682674e1
     ,  0.655444787064505e2
-}; //}}}
+};
 } // namespace h_p_1
     auto
 h_p_1_s (auto const& massic_entropy) noexcept
@@ -9132,7 +9068,7 @@ h_p_1_s (auto const& massic_entropy) noexcept
 h_p_3a
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
         0.
     ,   0.
@@ -9153,10 +9089,10 @@ I = array_t //{{{
     ,  10.
     ,  32.
     ,  32.
-}; //}}}
+};
 
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        1.
     ,  4.
@@ -9177,10 +9113,10 @@ J = array_t //{{{
     , 36.
     ,  0.
     ,  6.
-}; //}}}
+};
 
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.822673364673336
     ,  0.181977213534479
@@ -9201,7 +9137,7 @@ n = array_t //{{{
     , -0.945890406632871e5
     , -0.139273847088690e-5
     ,  0.631052532240980
-}; //}}}
+};
 } // namespace h_p_3a
     auto
 h_p_3a_s (auto const& massic_entropy) noexcept
@@ -9217,7 +9153,7 @@ h_p_3a_s (auto const& massic_entropy) noexcept
 h_pp_2ab
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
         1.
     ,   1.
@@ -9249,10 +9185,10 @@ I = array_t //{{{
     ,  36.
     ,  36.
     ,  36.
-}; //}}}
+};
 
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        8.
     , 24.
@@ -9284,10 +9220,10 @@ J = array_t //{{{
     , 20.
     , 22.
     , 28.
-}; //}}}
+};
 
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
       -0.524581170928788e3
     , -0.926947218142218e7
@@ -9319,7 +9255,7 @@ n = array_t //{{{
     , -0.175407764869978e33
     ,  0.347581490626396e35
     , -0.710971318427851e39
-}; //}}}
+};
 } // namespace h_pp_2ab
     auto
 h_pp_2ab_s (auto const& massic_entropy) noexcept
@@ -9342,7 +9278,7 @@ h_pp_2c3b
 {
 
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
         0.
     ,   0.
@@ -9360,10 +9296,10 @@ I = array_t //{{{
     ,  22.
     ,  24.
     ,  36.
-}; //}}}
+};
 
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        0.
     ,  3.
@@ -9381,10 +9317,10 @@ J = array_t //{{{
     , 32.
     ,  7.
     , 20.
-}; //}}}
+};
 
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.104351280732769e1
     , -0.227807912708513e1
@@ -9402,7 +9338,7 @@ n = array_t //{{{
     , -0.414716268484468e41
     ,  0.359080103867382e19
     , -0.116994334851995e41
-}; //}}}
+};
 } // namespace h_pp_2c3b
     auto
 h_pp_2c3b_s (auto const& massic_entropy) noexcept
@@ -9419,7 +9355,7 @@ h_pp_2c3b_s (auto const& massic_entropy) noexcept
 h_b13
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
         0.
     ,   1.
@@ -9427,10 +9363,10 @@ I = array_t //{{{
     ,   3.
     ,   5.
     ,   6.
-}; //}}}
+};
 
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
         0.
     ,  -2.
@@ -9438,10 +9374,10 @@ J = array_t //{{{
     , -12.
     ,  -4.
     ,  -3.
-}; //}}}
+};
 
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.913965547600543
     , -0.430944856041991e-4
@@ -9449,7 +9385,7 @@ n = array_t //{{{
     ,  0.117518273082168e-17
     ,  0.220000904781292
     , -0.690815545851641e2
-}; //}}}
+};
 } // namespace h_b13
     auto
 h_b13_s (auto const& massic_entropy) noexcept
@@ -9463,7 +9399,7 @@ h_b13_s (auto const& massic_entropy) noexcept
 t_b23
 {
     constexpr auto
-I = array_t //{{{
+I = array_t
 {
       -12.
     , -10.
@@ -9490,10 +9426,10 @@ I = array_t //{{{
     ,  12.
     ,  14.
     ,  14.
-}; //}}}
+};
 
     constexpr auto
-J = array_t //{{{
+J = array_t
 {
        10.
     ,   8.
@@ -9520,10 +9456,10 @@ J = array_t //{{{
     ,  -1.
     , -12.
     ,   1.
-}; //}}}
+};
 
     constexpr auto
-n = array_t //{{{
+n = array_t
 {
        0.629096260829810e-3
     , -0.823453502583165e-3
@@ -9550,7 +9486,7 @@ n = array_t //{{{
     , -0.291626417025961e5
     ,  0.140660774926165e-4
     ,  0.783237062349385e7
-}; //}}}
+};
 } // namespace t_b23
     auto
 t_b23_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
@@ -9590,13 +9526,13 @@ region_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
         if (massic_enthalpy <= detail::h_pp_2c3b_s (massic_entropy)) return 4;
         if (
                massic_entropy  <= (5.048096828e3)
-            || massic_enthalpy <= (2.563592004e6)
+            or massic_enthalpy <= (2.563592004e6)
         ){
             return 3;
         }
         if (
                massic_entropy  >= (5.260578707e3)
-            || massic_enthalpy >= (2.812942061e6)
+            or massic_enthalpy >= (2.812942061e6)
         ){
             return 2;
         }
@@ -9823,8 +9759,7 @@ CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
     vapour_fraction_h (
           auto const& saturation
         , auto const& massic_enthalpy
-    ) noexcept
-    {
+    ) noexcept {
             auto const
         liquid = saturated_massic_enthalpy (saturation, false);
         return
@@ -9835,8 +9770,7 @@ CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
     vapour_fraction_s (
           auto const& saturation
         , auto const& massic_entropy
-    ) noexcept
-    {
+    ) noexcept {
             auto const
         liquid = saturated_massic_entropy (saturation, false);
         return

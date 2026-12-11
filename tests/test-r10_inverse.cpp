@@ -131,16 +131,16 @@ TEST_CASE("r10_inverse.hpp")
         };
         for (auto const& row: table_6)
         {
-            INFO ("rho = ", row.density, ", T = ", row.temperature);
+            INFO("rho = ", row.density, ", T = ", row.temperature);
                 auto const
             tolerance = 5e-10
                 / (row.density * row.isothermal_compressibility)
                 / row.pressure;
-            CHECK (
+            CHECK(
                    pressure_dt (row.density, row.temperature)
                 == relative_approx (row.pressure, tolerance)
             );
-            CHECK (
+            CHECK(
                    pressure_td (row.temperature, row.density)
                 == relative_approx (row.pressure, tolerance)
             );
@@ -148,11 +148,11 @@ TEST_CASE("r10_inverse.hpp")
             temperature_tolerance = 5e-10
                 / (row.density * row.isobaric_cubic_expansion_coefficient)
                 / row.temperature;
-            CHECK (
+            CHECK(
                    temperature_pd (row.pressure, row.density)
                 == relative_approx (row.temperature, temperature_tolerance)
             );
-            CHECK (
+            CHECK(
                    temperature_dp (row.density, row.pressure)
                 == relative_approx (row.temperature, temperature_tolerance)
             );
@@ -176,8 +176,8 @@ TEST_CASE("r10_inverse.hpp")
                 , std::pair <T, T> { 273.152519, 101325. }
             })
             {
-                INFO ("T = ", temperature, ", p = ", pressure);
-                INFO ("sizeof (T) = ", sizeof (T));
+                INFO("T = ", temperature, ", p = ", pressure);
+                INFO("sizeof (T) = ", sizeof (T));
                     auto const
                 massic_volume = r10::massic_volume_pt (pressure, temperature);
                     auto const
@@ -187,7 +187,7 @@ TEST_CASE("r10_inverse.hpp")
                     , info::evaluations
                 );
                     using std::abs;
-                CHECK (
+                CHECK(
                        abs (
                             r10::massic_volume_pt (found, temperature)
                           / massic_volume
@@ -195,7 +195,7 @@ TEST_CASE("r10_inverse.hpp")
                        )
                     <= 4 * std::numeric_limits <T>::epsilon ()
                 );
-                CHECK (found_info.evaluation_count <= 7);
+                CHECK(found_info.evaluation_count <= 7);
             }
         };
         check_round_trip (std::type_identity <double> {});
@@ -220,8 +220,8 @@ TEST_CASE("r10_inverse.hpp")
                 , std::pair <T, T> { 273.152519, 101325. }
             })
             {
-                INFO ("T = ", temperature, ", p = ", pressure);
-                INFO ("sizeof (T) = ", sizeof (T));
+                INFO("T = ", temperature, ", p = ", pressure);
+                INFO("sizeof (T) = ", sizeof (T));
                     auto const
                 massic_volume = r10::massic_volume_pt (pressure, temperature);
                     auto const
@@ -231,7 +231,7 @@ TEST_CASE("r10_inverse.hpp")
                     , info::evaluations
                 );
                     using std::abs;
-                CHECK (
+                CHECK(
                        abs (
                             r10::massic_volume_pt (pressure, found)
                           / massic_volume
@@ -239,7 +239,7 @@ TEST_CASE("r10_inverse.hpp")
                        )
                     <= 2 * std::numeric_limits <T>::epsilon ()
                 );
-                CHECK (found_info.evaluation_count <= 25);
+                CHECK(found_info.evaluation_count <= 25);
             }
         };
         check_round_trip (std::type_identity <double> {});
@@ -263,8 +263,8 @@ TEST_CASE("r10_inverse.hpp")
             {
                     auto const
                 temperature = T (1) + (T (273.16) - T (1)) * T (i) / 100;
-                INFO ("T = ", temperature, ", p = ", pressure);
-                INFO ("sizeof (T) = ", sizeof (T));
+                INFO("T = ", temperature, ", p = ", pressure);
+                INFO("sizeof (T) = ", sizeof (T));
                     auto const
                 massic_volume = r10::massic_volume_pt (pressure, temperature);
                     auto const
@@ -273,9 +273,9 @@ TEST_CASE("r10_inverse.hpp")
                     , temperature
                     , info::evaluations
                 );
-                REQUIRE (found_info.converged);
+                REQUIRE(found_info.converged);
                     using std::abs;
-                CHECK (
+                CHECK(
                        abs (
                             r10::massic_volume_pt (found, temperature)
                           / massic_volume
@@ -301,7 +301,7 @@ TEST_CASE("r10_inverse.hpp")
             , std::pair { 100., 200e6 }
          })
         {
-            INFO ("T = ", temperature, ", p = ", pressure);
+            INFO("T = ", temperature, ", p = ", pressure);
                 auto const
             massic_volume = r10::massic_volume_pt (pressure, temperature);
                 auto const
@@ -317,8 +317,8 @@ TEST_CASE("r10_inverse.hpp")
                 , r10_optional_arguments_test::options_t {}
                 , info::evaluations
             );
-            CHECK (found == expected);
-            CHECK (
+            CHECK(found == expected);
+            CHECK(
                    found_info.evaluation_count
                 == expected_info.evaluation_count
             );
@@ -339,24 +339,24 @@ TEST_CASE("r10_inverse.hpp")
             density = 1. / massic_volume;
                 auto const
             pressure = pressure_vt (massic_volume, temperature);
-            INFO ("v = ", massic_volume, ", T = ", temperature);
-            CHECK (pressure_tv (temperature, massic_volume) == pressure);
-            CHECK (pressure_dt (density, temperature) == pressure);
-            CHECK (pressure_td (temperature, density) == pressure);
+            INFO("v = ", massic_volume, ", T = ", temperature);
+            CHECK(pressure_tv (temperature, massic_volume) == pressure);
+            CHECK(pressure_dt (density, temperature) == pressure);
+            CHECK(pressure_td (temperature, density) == pressure);
 #define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
-            CHECK (                                                          \
+            CHECK(                                                           \
                    NAME##_vt (massic_volume, temperature)                    \
                 == r10::NAME##_pt (pressure, temperature)                    \
             );                                                               \
-            CHECK (                                                          \
+            CHECK(                                                           \
                    NAME##_tv (temperature, massic_volume)                    \
                 == r10::NAME##_pt (pressure, temperature)                    \
             );                                                               \
-            CHECK (                                                          \
+            CHECK(                                                           \
                    NAME##_dt (density, temperature)                          \
                 == r10::NAME##_pt (pressure, temperature)                    \
             );                                                               \
-            CHECK (                                                          \
+            CHECK(                                                           \
                    NAME##_td (temperature, density)                          \
                 == r10::NAME##_pt (pressure, temperature)                    \
             );
@@ -391,24 +391,24 @@ TEST_CASE("r10_inverse.hpp")
             density = 1. / massic_volume;
                 auto const
             temperature = temperature_pv (pressure, massic_volume);
-            INFO ("p = ", pressure, ", v = ", massic_volume);
-            CHECK (temperature_vp (massic_volume, pressure) == temperature);
-            CHECK (temperature_pd (pressure, density) == temperature);
-            CHECK (temperature_dp (density, pressure) == temperature);
+            INFO("p = ", pressure, ", v = ", massic_volume);
+            CHECK(temperature_vp (massic_volume, pressure) == temperature);
+            CHECK(temperature_pd (pressure, density) == temperature);
+            CHECK(temperature_dp (density, pressure) == temperature);
 #define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
-            CHECK (                                                          \
+            CHECK(                                                           \
                    NAME##_pv (pressure, massic_volume)                       \
                 == r10::NAME##_pt (pressure, temperature)                    \
             );                                                               \
-            CHECK (                                                          \
+            CHECK(                                                           \
                    NAME##_vp (massic_volume, pressure)                       \
                 == r10::NAME##_pt (pressure, temperature)                    \
             );                                                               \
-            CHECK (                                                          \
+            CHECK(                                                           \
                    NAME##_pd (pressure, density)                             \
                 == r10::NAME##_pt (pressure, temperature)                    \
             );                                                               \
-            CHECK (                                                          \
+            CHECK(                                                           \
                    NAME##_dp (density, pressure)                             \
                 == r10::NAME##_pt (pressure, temperature)                    \
             );
@@ -446,11 +446,11 @@ TEST_CASE("r10_inverse.hpp")
         options = r10_optional_arguments_test::options_t {
             .converged = [] (auto const&...) { return true; }
         };
-        REQUIRE (
+        REQUIRE(
                pressure_vt (massic_volume, temperature, guess)
             != pressure_vt (massic_volume, temperature)
         );
-        REQUIRE (
+        REQUIRE(
                pressure_vt (massic_volume, temperature, options)
             != pressure_vt (massic_volume, temperature)
         );
@@ -467,21 +467,21 @@ TEST_CASE("r10_inverse.hpp")
             {
                     auto const
                 expected = r10::massic_entropy_pt (pressure, temperature);
-                CHECK (vt == expected);
-                CHECK (td == expected);
+                CHECK(vt == expected);
+                CHECK(td == expected);
             }
             else
             {
                     auto const
                 expected
                     = r10::massic_entropy_pt (pressure.first, temperature);
-                CHECK (vt.first == expected);
-                CHECK (td.first == expected);
-                CHECK (
+                CHECK(vt.first == expected);
+                CHECK(td.first == expected);
+                CHECK(
                        vt.second.evaluation_count
                     == pressure.second.evaluation_count
                 );
-                CHECK (
+                CHECK(
                        td.second.evaluation_count
                     == pressure.second.evaluation_count
                 );
@@ -511,11 +511,11 @@ TEST_CASE("r10_inverse.hpp")
         options = r10_optional_arguments_test::options_t {
             .converged = [] (auto const&...) { return true; }
         };
-        REQUIRE (
+        REQUIRE(
                temperature_pv (pressure, massic_volume, guess)
             != temperature_pv (pressure, massic_volume)
         );
-        REQUIRE (
+        REQUIRE(
                temperature_pv (pressure, massic_volume, options)
             != temperature_pv (pressure, massic_volume)
         );
@@ -536,21 +536,21 @@ TEST_CASE("r10_inverse.hpp")
             {
                     auto const
                 expected = r10::massic_entropy_pt (pressure, temperature);
-                CHECK (pv == expected);
-                CHECK (dp == expected);
+                CHECK(pv == expected);
+                CHECK(dp == expected);
             }
             else
             {
                     auto const
                 expected
                     = r10::massic_entropy_pt (pressure, temperature.first);
-                CHECK (pv.first == expected);
-                CHECK (dp.first == expected);
-                CHECK (
+                CHECK(pv.first == expected);
+                CHECK(dp.first == expected);
+                CHECK(
                        pv.second.evaluation_count
                     == temperature.second.evaluation_count
                 );
-                CHECK (
+                CHECK(
                        dp.second.evaluation_count
                     == temperature.second.evaluation_count
                 );

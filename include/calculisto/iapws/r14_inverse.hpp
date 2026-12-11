@@ -84,13 +84,13 @@ detail
             auto const
         pi = pressure / r14::detail::triple_point_pressure;
         return iapws::detail::newton (
-              [=](auto temperature)
+              [=] (auto temperature)
               {
                 return r14::ice_ih::detail::reduced_melting_pressure_t (
                     temperature
                 ) - pi;
               }
-            , [=](auto temperature)
+            , [=] (auto temperature)
               {
                 return r14::ice_ih::detail
                     ::d_reduced_melting_pressure_d_temperature_t (temperature);
@@ -113,13 +113,13 @@ detail
             auto const
         log_pi = log (pressure / r14::detail::triple_point_pressure);
         return iapws::detail::newton (
-              [=](auto temperature)
+              [=] (auto temperature)
               {
                 return r14::ice_ih::detail::log_reduced_sublimation_pressure_t (
                     temperature
                 ) - log_pi;
               }
-            , [=](auto temperature)
+            , [=] (auto temperature)
               {
                 return r14::ice_ih::detail
                     ::d_log_reduced_sublimation_pressure_d_temperature_t (
@@ -142,7 +142,7 @@ melting_temperature_p (
     , Optional const&... optional
 ){
     return iapws::detail::with_newton_arguments (
-          [&](auto const&... arguments)
+          [&] (auto const&... arguments)
           {
             return detail::melting_temperature_p (pressure, arguments...);
           }
@@ -164,7 +164,7 @@ sublimation_temperature_p (
     , Optional const&... optional
 ){
     return iapws::detail::with_newton_arguments (
-          [&](auto const&... arguments)
+          [&] (auto const&... arguments)
           {
             return detail::sublimation_temperature_p (pressure, arguments...);
           }
@@ -229,13 +229,13 @@ detail
             pressure / r14::ice_vi_ice_vii_liquid_triple_point_pressure
         );
         return iapws::detail::newton (
-              [=](auto temperature)
+              [=] (auto temperature)
               {
                 return r14::ice_vii::detail::log_reduced_melting_pressure_t (
                     temperature
                 ) - log_pi;
               }
-            , [=](auto temperature)
+            , [=] (auto temperature)
               {
                 return r14::ice_vii::detail
                     ::d_log_reduced_melting_pressure_d_temperature_t (
@@ -259,7 +259,7 @@ melting_temperature_p (
     , Optional const&... optional
 ){
     return iapws::detail::with_newton_arguments (
-          [&](auto const&... arguments)
+          [&] (auto const&... arguments)
           {
             return detail::melting_temperature_p (pressure, arguments...);
           }

@@ -96,8 +96,7 @@ reduced_melting_pressure_t (auto const& temperature) noexcept
     auto
 d_reduced_melting_pressure_d_temperature_t (
     auto const& temperature
-) noexcept
-{
+) noexcept {
         using std::pow;
         auto const
     theta = temperature / r14::detail::triple_point_temperature;
@@ -125,8 +124,7 @@ log_reduced_sublimation_pressure_t (auto const& temperature) noexcept
     auto
 d_log_reduced_sublimation_pressure_d_temperature_t (
     auto const& temperature
-) noexcept
-{
+) noexcept {
         using std::pow;
         auto const
     theta = temperature / r14::detail::triple_point_temperature;
@@ -313,8 +311,7 @@ log_reduced_melting_pressure_t (auto const& temperature) noexcept
     auto
 d_log_reduced_melting_pressure_d_temperature_t (
     auto const& temperature
-) noexcept
-{
+) noexcept {
         using std::pow;
         auto const
     theta = temperature / ice_vi_ice_vii_liquid_triple_point_temperature;

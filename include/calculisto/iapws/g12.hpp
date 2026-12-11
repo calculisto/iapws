@@ -289,7 +289,7 @@ detail
     get_x (T const& tau, T const& pi) noexcept
     {
             auto
-        f = [&](auto const x)
+        f = [&] (auto const x)
         {
                 using std::log;
             return
@@ -316,7 +316,7 @@ detail
             low = 0.049;
             hig = 0.5;
         }
-        else if (a_ <= omega_ && omega_ < b_)
+        else if (a_ <= omega_ and omega_ < b_)
         {
             low = 0.0099;
             hig = 0.051;
@@ -361,8 +361,7 @@ detail
         auto
     d_homogeneous_ice_nucleation_pressure_d_temperature_t (
         auto const& temperature
-    ) noexcept
-    {
+    ) noexcept {
             using std::pow;
             auto const
         theta = temperature / 235.15;
@@ -608,16 +607,14 @@ detail
 NAME##_tp (                                                                  \
       auto const& temperature                                                \
     , auto const& pressure                                                   \
-) noexcept                                                                   \
-{                                                                            \
+) noexcept {                                                                 \
     return detail::NAME (detail::state_tp (temperature, pressure));          \
 }                                                                            \
     auto                                                                     \
 NAME##_pt (                                                                  \
       auto const& pressure                                                   \
     , auto const& temperature                                                \
-) noexcept                                                                   \
-{                                                                            \
+) noexcept {                                                                 \
     return NAME##_tp (temperature, pressure);                                \
 }
 CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(massic_volume)

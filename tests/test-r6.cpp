@@ -117,39 +117,39 @@ SUBCASE("base functions")
     // 1995, which the release of 2018 improved: their phi^o differs by less
     // than 1e-9 (at 500 K, 0.204 797 734 x 10 in 2002, 0.204 797 733 x 10 in
     // 2018).
-    CHECK (phi_0    (838.025 / 322., 647.096 / 500.) == table (0.204797733e1));
-    CHECK (phi_r    (838.025 / 322., 647.096 / 500.) == table (-0.342693206e1));
-    CHECK (phi_0_d  (838.025 / 322., 647.096 / 500.) == table (0.384236747));
-    CHECK (phi_r_d  (838.025 / 322., 647.096 / 500.) == table (-0.364366650));
-    CHECK (phi_0_dd (838.025 / 322., 647.096 / 500.) == table (-0.147637878));
-    CHECK (phi_r_dd (838.025 / 322., 647.096 / 500.) == table (0.856063701));
-    CHECK (phi_0_t  (838.025 / 322., 647.096 / 500.) == table (0.904611106e1));
-    CHECK (phi_r_t  (838.025 / 322., 647.096 / 500.) == table (-0.581403435e1));
-    CHECK (phi_0_tt (838.025 / 322., 647.096 / 500.) == table (-0.193249185e1));
-    CHECK (phi_r_tt (838.025 / 322., 647.096 / 500.) == table (-0.223440737e1));
-    CHECK (phi_r_dt (838.025 / 322., 647.096 / 500.) == table (-0.112176915e1));
-    CHECK (phi_0    (358.000 / 322., 647.096 / 647.) == table (-0.156319605e1));
-    CHECK (phi_r    (358.000 / 322., 647.096 / 647.) == table (-0.121202657e1));
-    CHECK (phi_0_d  (358.000 / 322., 647.096 / 647.) == table (0.899441341));
-    CHECK (phi_r_d  (358.000 / 322., 647.096 / 647.) == table (-0.714012024));
-    CHECK (phi_0_dd (358.000 / 322., 647.096 / 647.) == table (-0.808994726));
-    CHECK (phi_r_dd (358.000 / 322., 647.096 / 647.) == table (0.475730696));
-    CHECK (phi_0_t  (358.000 / 322., 647.096 / 647.) == table (0.980343918e1));
-    CHECK (phi_r_t  (358.000 / 322., 647.096 / 647.) == table (-0.321722501e1));
-    CHECK (phi_0_tt (358.000 / 322., 647.096 / 647.) == table (-0.343316334e1));
-    CHECK (phi_r_tt (358.000 / 322., 647.096 / 647.) == table (-0.996029507e1));
-    CHECK (phi_r_dt (358.000 / 322., 647.096 / 647.) == table (-0.133214720e1));
+    CHECK(phi_0    (838.025 / 322., 647.096 / 500.) == table (0.204797733e1));
+    CHECK(phi_r    (838.025 / 322., 647.096 / 500.) == table (-0.342693206e1));
+    CHECK(phi_0_d  (838.025 / 322., 647.096 / 500.) == table (0.384236747));
+    CHECK(phi_r_d  (838.025 / 322., 647.096 / 500.) == table (-0.364366650));
+    CHECK(phi_0_dd (838.025 / 322., 647.096 / 500.) == table (-0.147637878));
+    CHECK(phi_r_dd (838.025 / 322., 647.096 / 500.) == table (0.856063701));
+    CHECK(phi_0_t  (838.025 / 322., 647.096 / 500.) == table (0.904611106e1));
+    CHECK(phi_r_t  (838.025 / 322., 647.096 / 500.) == table (-0.581403435e1));
+    CHECK(phi_0_tt (838.025 / 322., 647.096 / 500.) == table (-0.193249185e1));
+    CHECK(phi_r_tt (838.025 / 322., 647.096 / 500.) == table (-0.223440737e1));
+    CHECK(phi_r_dt (838.025 / 322., 647.096 / 500.) == table (-0.112176915e1));
+    CHECK(phi_0    (358.000 / 322., 647.096 / 647.) == table (-0.156319605e1));
+    CHECK(phi_r    (358.000 / 322., 647.096 / 647.) == table (-0.121202657e1));
+    CHECK(phi_0_d  (358.000 / 322., 647.096 / 647.) == table (0.899441341));
+    CHECK(phi_r_d  (358.000 / 322., 647.096 / 647.) == table (-0.714012024));
+    CHECK(phi_0_dd (358.000 / 322., 647.096 / 647.) == table (-0.808994726));
+    CHECK(phi_r_dd (358.000 / 322., 647.096 / 647.) == table (0.475730696));
+    CHECK(phi_0_t  (358.000 / 322., 647.096 / 647.) == table (0.980343918e1));
+    CHECK(phi_r_t  (358.000 / 322., 647.096 / 647.) == table (-0.321722501e1));
+    CHECK(phi_0_tt (358.000 / 322., 647.096 / 647.) == table (-0.343316334e1));
+    CHECK(phi_r_tt (358.000 / 322., 647.096 / 647.) == table (-0.996029507e1));
+    CHECK(phi_r_dt (358.000 / 322., 647.096 / 647.) == table (-0.133214720e1));
 
     // The Helmholtz free energy, from the values of Table 6 (within 7.3e-9
     // relative, their rounding).
-    CHECK (
+    CHECK(
            massic_helmholtz_free_energy_dt (838.025, 500.)
         == relative_approx (
                  massic_gas_constant * 500. * (0.204797733e1 - 0.342693206e1)
                , 1e-8
            )
     );
-    CHECK (
+    CHECK(
            massic_helmholtz_free_energy_dt (358., 647.)
         == relative_approx (
                  massic_gas_constant * 647. * (-0.156319605e1 - 0.121202657e1)
@@ -159,13 +159,13 @@ SUBCASE("base functions")
 } // SUBCASE("base functions")
 SUBCASE("derivatives, including the third-orders")
 {
-    for(auto const& e: r6::detail::table_7)
+    for (auto const& e: r6::detail::table_7)
     {
             auto const
         delta = e.D / critical_density;
             auto const
         tau = critical_temperature / e.T;
-        INFO ("D= ", e.D, ", T= ", e.T, ", delta= ", delta, ", tau= ", tau);
+        INFO("D= ", e.D, ", T= ", e.T, ", delta= ", delta, ", tau= ", tau);
 
             using namespace r6::detail;
         // Against central differences of order 2: within 1e-5 relative
@@ -193,331 +193,331 @@ SUBCASE("derivatives, including the third-orders")
         {
             return central_finite_difference <1> (f, step, delta, tau);
         };
-        CHECK (
+        CHECK(
                phi_1_r_d (delta, tau)
             == close (d_delta (phi_1_r <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_1_r_dd (delta, tau)
             == close (d_delta (phi_1_r_d <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_1_r_ddd (delta, tau)
             == close (d_delta (phi_1_r_dd <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_1_r_t (delta, tau)
             == close (d_tau (phi_1_r <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_1_r_tt (delta, tau)
             == close (d_tau (phi_1_r_t <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_1_r_ttt (delta, tau)
             == close (d_tau (phi_1_r_tt <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_1_r_dt (delta, tau)
             == close (d_tau (phi_1_r_d <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_1_r_ddt (delta, tau)
             == close (d_tau (phi_1_r_dd <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_1_r_dtt (delta, tau)
             == close (d_delta (phi_1_r_tt <double, double>, 1e-6))
         );
 
-        CHECK (
+        CHECK(
                phi_2_r_d (delta, tau)
             == close (d_delta (phi_2_r <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_2_r_dd (delta, tau)
             == close (d_delta (phi_2_r_d <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_2_r_ddd (delta, tau)
             == close (d_delta (phi_2_r_dd <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_2_r_t (delta, tau)
             == close (d_tau (phi_2_r <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_2_r_tt (delta, tau)
             == close (d_tau (phi_2_r_t <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_2_r_ttt (delta, tau)
             == close (d_tau (phi_2_r_tt <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_2_r_dt (delta, tau)
             == close (d_tau (phi_2_r_d <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_2_r_ddt (delta, tau)
             == close (d_tau (phi_2_r_dd <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_2_r_dtt (delta, tau)
             == close (d_delta (phi_2_r_tt <double, double>, 1e-6))
         );
 
-        CHECK (
+        CHECK(
                phi_3_r_d (delta, tau)
             == close (d_delta (phi_3_r <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_3_r_dd (delta, tau)
             == close (d_delta (phi_3_r_d <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_3_r_ddd (delta, tau)
             == close (d_delta (phi_3_r_dd <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_3_r_t (delta, tau)
             == close (d_tau (phi_3_r <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_3_r_tt (delta, tau)
             == close (d_tau (phi_3_r_t <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_3_r_ttt (delta, tau)
             == close (d_tau (phi_3_r_tt <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_3_r_dt (delta, tau)
             == close (d_tau (phi_3_r_d <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_3_r_ddt (delta, tau)
             == close (d_tau (phi_3_r_dd <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_3_r_dtt (delta, tau)
             == close (d_delta (phi_3_r_tt <double, double>, 1e-6))
         );
 
-        CHECK (
+        CHECK(
                sum (Delta_d (delta, tau))
             == close (sum (d_delta (Delta <double, double>, 1e-6)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_dd (delta, tau))
             == close (sum (d_delta (Delta_d <double, double>, 1e-6)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_ddd (delta, tau))
             == close (sum (d_delta (Delta_dd <double, double>, 1e-6)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_t (delta, tau))
             == close (sum (d_tau (Delta <double, double>, 1e-6)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_tt (delta, tau))
             == close (sum (d_tau (Delta_t <double, double>, 1e-6)))
         );
         // Identically zero.
-        CHECK (sum (Delta_ttt (delta, tau)) == 0.);
-        CHECK (
+        CHECK(sum (Delta_ttt (delta, tau)) == 0.);
+        CHECK(
                sum (Delta_dt (delta, tau))
             == close (sum (d_tau (Delta_d <double, double>, 1e-6)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_ddt (delta, tau))
             == close (sum (d_tau (Delta_dd <double, double>, 1e-6)))
         );
         // Identically zero.
-        CHECK (sum (Delta_dtt (delta, tau)) == 0.);
+        CHECK(sum (Delta_dtt (delta, tau)) == 0.);
 
-        CHECK (
+        CHECK(
                sum (Psi_d (delta, tau))
             == close (sum (d_delta (Psi <double, double>, 1e-6)))
         );
-        CHECK (
+        CHECK(
                sum (Psi_dd (delta, tau))
             == close (sum (d_delta (Psi_d <double, double>, 1e-6)))
         );
-        CHECK (
+        CHECK(
                sum (Psi_ddd (delta, tau))
             == close (sum (d_delta (Psi_dd <double, double>, 1e-6)))
         );
-        CHECK (
+        CHECK(
                sum (Psi_t (delta, tau))
             == close (sum (d_tau (Psi <double, double>, 1e-6)))
         );
-        CHECK (
+        CHECK(
                sum (Psi_tt (delta, tau))
             == close (sum (d_tau (Psi_t <double, double>, 1e-6)))
         );
-        CHECK (
+        CHECK(
                sum (Psi_ttt (delta, tau))
             == close (sum (d_tau (Psi_tt <double, double>, 1e-6)))
         );
-        CHECK (
+        CHECK(
                sum (Psi_dt (delta, tau))
             == close (sum (d_tau (Psi_d <double, double>, 1e-6)))
         );
-        CHECK (
+        CHECK(
                sum (Psi_ddt (delta, tau))
             == close (sum (d_tau (Psi_dd <double, double>, 1e-6)))
         );
-        CHECK (
+        CHECK(
                sum (Psi_dtt (delta, tau))
             == close (sum (d_tau (Psi_dt <double, double>, 1e-6)))
         );
 
-        CHECK (
+        CHECK(
                sum (Delta_b_d (delta, tau))
             == close (sum (d_delta (Delta_b <double, double>, 1e-7)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_b_dd (delta, tau))
             == close (sum (d_delta (Delta_b_d <double, double>, 1e-7)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_b_ddd (delta, tau))
             == close (sum (d_delta (Delta_b_dd <double, double>, 1e-7)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_b_t (delta, tau))
             == close (sum (d_tau (Delta_b <double, double>, 1e-7)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_b_tt (delta, tau))
             == close (sum (d_tau (Delta_b_t <double, double>, 1e-7)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_b_ttt (delta, tau))
             == close (sum (d_tau (Delta_b_tt <double, double>, 1e-7)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_b_dt (delta, tau))
             == close (sum (d_tau (Delta_b_d <double, double>, 1e-7)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_b_ddt (delta, tau))
             == close (sum (d_tau (Delta_b_dd <double, double>, 1e-7)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_b_dtt (delta, tau))
             == close (sum (d_tau (Delta_b_dt <double, double>, 1e-7)))
         );
 
-        CHECK (
+        CHECK(
                sum (Delta_b_Psi_d (delta, tau))
             == close (sum (d_delta (Delta_b_Psi <double, double>, 1e-7)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_b_Psi_dd (delta, tau))
             == close (sum (d_delta (Delta_b_Psi_d <double, double>, 1e-7)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_b_Psi_ddd (delta, tau))
             == close (sum (d_delta (Delta_b_Psi_dd <double, double>, 1e-7)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_b_Psi_t (delta, tau))
             == close (sum (d_tau (Delta_b_Psi <double, double>, 1e-7)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_b_Psi_tt (delta, tau))
             == close (sum (d_tau (Delta_b_Psi_t <double, double>, 1e-7)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_b_Psi_ttt (delta, tau))
             == close (sum (d_tau (Delta_b_Psi_tt <double, double>, 1e-7)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_b_Psi_dt (delta, tau))
             == close (sum (d_tau (Delta_b_Psi_d <double, double>, 1e-7)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_b_Psi_ddt (delta, tau))
             == close (sum (d_tau (Delta_b_Psi_dd <double, double>, 1e-7)))
         );
-        CHECK (
+        CHECK(
                sum (Delta_b_Psi_dtt (delta, tau))
             == close (sum (d_tau (Delta_b_Psi_dt <double, double>, 1e-7)))
         );
 
-        CHECK (
+        CHECK(
                phi_4_r_d (delta, tau)
             == close (d_delta (phi_4_r <double, double>, 1e-7))
         );
-        CHECK (
+        CHECK(
                phi_4_r_dd (delta, tau)
             == close (d_delta (phi_4_r_d <double, double>, 1e-7))
         );
-        CHECK (
+        CHECK(
                phi_4_r_ddd (delta, tau)
             == close (d_delta (phi_4_r_dd <double, double>, 1e-7))
         );
-        CHECK (
+        CHECK(
                phi_4_r_t (delta, tau)
             == close (d_tau (phi_4_r <double, double>, 1e-7))
         );
-        CHECK (
+        CHECK(
                phi_4_r_tt (delta, tau)
             == close (d_tau (phi_4_r_t <double, double>, 1e-7))
         );
-        CHECK (
+        CHECK(
                phi_4_r_ttt (delta, tau)
             == close (d_tau (phi_4_r_tt <double, double>, 1e-7))
         );
-        CHECK (
+        CHECK(
                phi_4_r_dt (delta, tau)
             == close (d_tau (phi_4_r_d <double, double>, 1e-7))
         );
-        CHECK (
+        CHECK(
                phi_4_r_ddt (delta, tau)
             == close (d_tau (phi_4_r_dd <double, double>, 1e-7))
         );
-        CHECK (
+        CHECK(
                phi_4_r_dtt (delta, tau)
             == close (d_delta (phi_4_r_tt <double, double>, 1e-7))
         );
 
-        CHECK (
+        CHECK(
                phi_r_d (delta, tau)
             == close (d_delta (phi_r <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_r_dd (delta, tau)
             == close (d_delta (phi_r_d <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_r_ddd (delta, tau)
             == close (d_delta (phi_r_dd <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_r_t (delta, tau)
             == close (d_tau (phi_r <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_r_tt (delta, tau)
             == close (d_tau (phi_r_t <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_r_ttt (delta, tau)
             == close (d_tau (phi_r_tt <double, double>, 1e-7))
         );
-        CHECK (
+        CHECK(
                phi_r_dt (delta, tau)
             == close (d_tau (phi_r_d <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_r_ddt (delta, tau)
             == close (d_tau (phi_r_dd <double, double>, 1e-6))
         );
-        CHECK (
+        CHECK(
                phi_r_dtt (delta, tau)
             == close (d_delta (phi_r_tt <double, double>, 1e-6))
         );
@@ -526,9 +526,9 @@ SUBCASE("derivatives, including the third-orders")
 }
 SUBCASE("main API")
 {
-    for(auto const& e: r6::detail::table_7)
+    for (auto const& e: r6::detail::table_7)
     {
-        INFO (
+        INFO(
               "D= "
             , e.D
             , ", T= "
@@ -539,18 +539,18 @@ SUBCASE("main API")
             , critical_temperature / e.T
         );
         // Table 7 of R6-95(2018), to its 9 significant digits.
-        CHECK (pressure_dt (e.D, e.T) == relative_approx (e.P, 5e-9));
-        CHECK (
+        CHECK(pressure_dt (e.D, e.T) == relative_approx (e.P, 5e-9));
+        CHECK(
                massic_isochoric_heat_capacity_dt (e.D, e.T)
             == relative_approx (e.Cv, 5e-9)
         );
-        CHECK (speed_of_sound_dt (e.D, e.T) == relative_approx (e.W, 5e-9));
-        CHECK (massic_entropy_dt (e.D, e.T) == relative_approx (e.S, 5e-9));
+        CHECK(speed_of_sound_dt (e.D, e.T) == relative_approx (e.W, 5e-9));
+        CHECK(massic_entropy_dt (e.D, e.T) == relative_approx (e.S, 5e-9));
     }
 } // SUBCASE("main API")
 SUBCASE("mixed arguments")
 {
-    CHECK (pressure_dt (1e3, 300.0l));
+    CHECK(pressure_dt (1e3, 300.0l));
 }
 SUBCASE("Derivatives needed by the Born functions")
 {
@@ -559,9 +559,9 @@ SUBCASE("Derivatives needed by the Born functions")
     // (647 K, 358 kg/m3), the derivatives with respect to the temperature
     // vary too steeply for that step: there, a step of 1e-8 and a tolerance
     // of 1e-6 (measured: 1.9e-7).
-    for(auto const& e: r6::detail::table_7)
+    for (auto const& e: r6::detail::table_7)
     {
-        INFO ("D= ", e.D, ", T= ", e.T);
+        INFO("D= ", e.D, ", T= ", e.T);
             auto const
         near_critical = e.T == 647.;
             auto const
@@ -588,7 +588,7 @@ SUBCASE("Derivatives needed by the Born functions")
         {
             return d_density_d_temperature_at_pressure_dt (d, t);
         };
-        CHECK (
+        CHECK(
                d_pressure_d_density_at_temperature_dt (e.D, e.T)
             == close (central_finite_difference <0, 1, 4> (
                   pressure
@@ -600,7 +600,7 @@ SUBCASE("Derivatives needed by the Born functions")
         // d_density_d_temperature_at_pressure_dt and
         // d2_density_d_temperature2_at_pressure_dt are tested in
         // test-r6_inverse.cpp.
-        CHECK (
+        CHECK(
                d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
                   e.D
                 , e.T
@@ -612,7 +612,7 @@ SUBCASE("Derivatives needed by the Born functions")
                 , e.T
                ))
         );
-        CHECK (
+        CHECK(
                d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
                   e.D
                 , e.T
@@ -639,7 +639,7 @@ SUBCASE("Derivatives needed by the Born functions")
         {
             return d_density_d_temperature_at_pressure_denominator (d, t);
         };
-        CHECK (
+        CHECK(
                d_density_d_temperature_at_pressure_numerator_d_delta (
                   delta
                 , tau
@@ -651,7 +651,7 @@ SUBCASE("Derivatives needed by the Born functions")
                 , tau
                ))
         );
-        CHECK (
+        CHECK(
                d_density_d_temperature_at_pressure_denominator_d_delta (
                   delta
                 , tau
@@ -680,7 +680,7 @@ SUBCASE("definitions")
         {
             continue;
         }
-        INFO ("D = ", e.D, ", T = ", e.T);
+        INFO("D = ", e.D, ", T = ", e.T);
             auto const
         density = e.D;
             auto const
@@ -746,46 +746,46 @@ SUBCASE("definitions")
         {
             return relative_approx (expected, 1e-8);
         };
-        CHECK (
+        CHECK(
                pressure
             == close (density * density * f_d)
                    .scale (density * massic_gas_constant * temperature)
         );
-        CHECK (massic_entropy_dt (density, temperature) == close (-f_t));
-        CHECK (
+        CHECK(massic_entropy_dt (density, temperature) == close (-f_t));
+        CHECK(
                massic_internal_energy_dt (density, temperature)
             == close (helmholtz - temperature * f_t)
         );
-        CHECK (
+        CHECK(
                massic_enthalpy_dt (density, temperature)
             == close (helmholtz - temperature * f_t + density * f_d)
         );
-        CHECK (
+        CHECK(
                massic_gibbs_free_energy_dt (density, temperature)
             == close (helmholtz + density * f_d)
         );
-        CHECK (isochoric_heat_capacity == close (-temperature * f_tt));
-        CHECK (
+        CHECK(isochoric_heat_capacity == close (-temperature * f_tt));
+        CHECK(
                d_pressure_d_density_at_temperature_dt (density, temperature)
             == close (p_d)
         );
-        CHECK (
+        CHECK(
                relative_pressure_coefficient_dt (density, temperature)
             == close (p_t / pressure)
         );
-        CHECK (
+        CHECK(
                isothermal_stress_coefficient_dt (density, temperature)
             == close (density * density * p_d / pressure)
         );
-        CHECK (
+        CHECK(
                isobaric_cubic_expansion_coefficient_dt (density, temperature)
             == close (p_t / (density * p_d))
         );
-        CHECK (
+        CHECK(
                isothermal_compressibility_dt (density, temperature)
             == close (1 / (density * p_d))
         );
-        CHECK (
+        CHECK(
                speed_of_sound_dt (density, temperature)
             == close (sqrt (
                      p_d
@@ -807,7 +807,7 @@ SUBCASE("Joule-Thomson and isentropic coefficients")
     // need a relative step of 1e-6 instead of 1e-4).
     for (auto const& e: r6::detail::table_7)
     {
-        INFO ("D = ", e.D, ", T = ", e.T);
+        INFO("D = ", e.D, ", T = ", e.T);
             auto const
         density_step = 1e-4 * e.D;
             auto const
@@ -872,25 +872,25 @@ SUBCASE("Joule-Thomson and isentropic coefficients")
         {
             return relative_approx (expected, 1e-8);
         };
-        CHECK (
+        CHECK(
                joule_thomson_coefficient_dt (e.D, e.T)
             == close (
                 - d_enthalpy_d_pressure_at_temperature
                 / d_enthalpy_d_temperature_at_pressure
                )
         );
-        CHECK (
+        CHECK(
                isothermal_throttling_coefficient_dt (e.D, e.T)
             == close (d_enthalpy_d_pressure_at_temperature)
         );
-        CHECK (
+        CHECK(
                isentropic_temperature_pressure_coefficient_dt (e.D, e.T)
             == close (
                 - d_entropy_d_pressure_at_temperature
                 / d_entropy_d_temperature_at_pressure
                )
         );
-        CHECK (
+        CHECK(
                isentropic_compressibility_dt (e.D, e.T)
             == close (1 / (e.D * (p_d - p_t * s_d / s_t)))
         );
@@ -899,11 +899,11 @@ SUBCASE("Joule-Thomson and isentropic coefficients")
 SUBCASE("virial coefficients")
 {
     // The values of Table 3 of R6-95(2018) at 600 K, to their 9 digits.
-    CHECK (
+    CHECK(
            second_virial_coefficient_t (600.)
         == relative_approx (-0.555366808e-2, 5e-9)
     );
-    CHECK (
+    CHECK(
            third_virial_coefficient_t (600.)
         == relative_approx (-0.669015050e-5, 5e-9)
     );
@@ -916,7 +916,7 @@ SUBCASE("virial coefficients")
           273.16, 300., 400., 500., 600., 640., 647.096, 655., 700., 900.
         , 1273.
     }){
-        INFO ("T = ", temperature);
+        INFO("T = ", temperature);
             using namespace r6::detail;
             auto const
         tau = critical_temperature / temperature;
@@ -926,11 +926,11 @@ SUBCASE("virial coefficients")
         limit_d = 2 * phi_r_d (delta, tau) - phi_r_d (2 * delta, tau);
             auto const
         limit_dd = 2 * phi_r_dd (delta, tau) - phi_r_dd (2 * delta, tau);
-        CHECK (
+        CHECK(
                second_virial_coefficient_t (temperature)
             == relative_approx (limit_d / critical_density, 1e-10)
         );
-        CHECK (
+        CHECK(
                third_virial_coefficient_t (temperature)
             == relative_approx (
                      limit_dd / critical_density / critical_density
@@ -943,7 +943,7 @@ SUBCASE("virial coefficients")
         // an absolute tolerance of the smallest double lets those zeros pass.
             auto const
         underflow = std::numeric_limits <double>::min ();
-        CHECK (
+        CHECK(
                virial_b_non_analytical (tau)
             == relative_approx (
                      2 * phi_4_r_d (delta, tau) - phi_4_r_d (2 * delta, tau)
@@ -951,7 +951,7 @@ SUBCASE("virial coefficients")
                    , underflow
                )
         );
-        CHECK (
+        CHECK(
                virial_c_non_analytical (tau)
             == relative_approx (
                      2 * phi_4_r_dd (delta, tau) - phi_4_r_dd (2 * delta, tau)
@@ -972,7 +972,7 @@ SUBCASE("isobaric heat capacity")
         {
             continue;
         }
-        INFO ("D = ", e.D, ", T = ", e.T);
+        INFO("D = ", e.D, ", T = ", e.T);
             auto const
         pressure = pressure_dt (e.D, e.T);
             auto const
@@ -989,7 +989,7 @@ SUBCASE("isobaric heat capacity")
             , pressure
             , e.T
         );
-        CHECK (
+        CHECK(
                massic_isobaric_heat_capacity_dt (e.D, e.T)
             == relative_approx (d_enthalpy_d_temperature_at_pressure, 1e-8)
         );

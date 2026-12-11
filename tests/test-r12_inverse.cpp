@@ -99,12 +99,12 @@ TEST_CASE("r12_inverse.hpp")
         {
                 auto const
             pressure = r6::pressure_td (row.temperature, row.density);
-            INFO ("T = ", row.temperature, ", rho = ", row.density);
-            CHECK (
+            INFO("T = ", row.temperature, ", rho = ", row.density);
+            CHECK(
                    viscosity_pt (pressure, row.temperature) * 1e6
                 == within_half_unit (row.viscosity)
             );
-            CHECK (
+            CHECK(
                    viscosity_tp (row.temperature, pressure) * 1e6
                 == within_half_unit (row.viscosity)
             );
@@ -122,12 +122,12 @@ TEST_CASE("r12_inverse.hpp")
         {
                 auto const
             density = r6_inverse::density_pt (pressure, temperature);
-            INFO ("p = ", pressure, ", T = ", temperature);
-            CHECK (
+            INFO("p = ", pressure, ", T = ", temperature);
+            CHECK(
                    viscosity_pt (pressure, temperature)
                 == r12::viscosity_dt (density, temperature)
             );
-            CHECK (
+            CHECK(
                    viscosity_tp (temperature, pressure)
                 == r12::viscosity_dt (density, temperature)
             );
@@ -150,11 +150,11 @@ TEST_CASE("r12_inverse.hpp")
         options = r12_optional_arguments_test::options_t {
             .converged = [] (auto const&...) { return true; }
         };
-        REQUIRE (
+        REQUIRE(
                r6_inverse::density_pt (pressure, temperature, guess)
             != r6_inverse::density_pt (pressure, temperature)
         );
-        REQUIRE (
+        REQUIRE(
                r6_inverse::density_pt (pressure, temperature, options)
             != r6_inverse::density_pt (pressure, temperature)
         );
@@ -175,20 +175,20 @@ TEST_CASE("r12_inverse.hpp")
             {
                     auto const
                 expected = r12::viscosity_dt (density, temperature);
-                CHECK (pt == expected);
-                CHECK (tp == expected);
+                CHECK(pt == expected);
+                CHECK(tp == expected);
             }
             else
             {
                     auto const
                 expected = r12::viscosity_dt (density.first, temperature);
-                CHECK (pt.first == expected);
-                CHECK (tp.first == expected);
-                CHECK (
+                CHECK(pt.first == expected);
+                CHECK(tp.first == expected);
+                CHECK(
                        pt.second.evaluation_count
                     == density.second.evaluation_count
                 );
-                CHECK (
+                CHECK(
                        tp.second.evaluation_count
                     == density.second.evaluation_count
                 );

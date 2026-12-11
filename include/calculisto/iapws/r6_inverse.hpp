@@ -25,11 +25,9 @@ initial_density_pt (
     , auto const& temperature
 ){
     return (
-            pressure > 100e6
-        || (
-               temperature > 1073.15
-            && pressure > 50e6
-        ))
+           pressure > 100e6
+        or (temperature > 1073.15 and pressure > 50e6)
+    )
     ? 1000.
     : r7::density_pt (pressure, temperature)
 ;
@@ -52,11 +50,11 @@ detail
             auto
         tau = critical_temperature / temperature;
         return iapws::detail::newton (
-              [=](auto density)
+              [=] (auto density)
               {
                 return r6::pressure_dt (density, temperature) - pressure;
               }
-            , [=](auto density)
+            , [=] (auto density)
               {
                     auto
                 delta = density / critical_density;
@@ -82,7 +80,7 @@ density_pt (
     , Optional const&... optional
 ){
     return iapws::detail::with_newton_arguments (
-          [&](auto const&... arguments)
+          [&] (auto const&... arguments)
           {
             return detail::density_pt (pressure, temperature, arguments...);
           }
@@ -356,14 +354,14 @@ detail
         tau = critical_temperature / temperature;
             auto const
         solution = iapws::detail::newton (
-              [=](auto const& x){ return f_saturation (x, tau); }
-            , [=](auto const& x){ return j_saturation (x, tau); }
+              [=] (auto const& x){ return f_saturation (x, tau); }
+            , [=] (auto const& x){ return j_saturation (x, tau); }
             , x_0
             , options
             , info
         );
             auto const
-        result = [&](auto const& x)
+        result = [&] (auto const& x)
         {
             return std::tuple {
                   x[2] * massic_gas_constant * temperature * critical_density
@@ -413,14 +411,14 @@ detail
         ;
             auto const
         solution = iapws::detail::newton (
-              [=](auto const& x){ return f_saturation_p (x, pi_per_tau); }
-            , [=](auto const& x){ return j_saturation_p (x, pi_per_tau); }
+              [=] (auto const& x){ return f_saturation_p (x, pi_per_tau); }
+            , [=] (auto const& x){ return j_saturation_p (x, pi_per_tau); }
             , x_0
             , options
             , info
         );
             auto const
-        result = [&](auto const& x)
+        result = [&] (auto const& x)
         {
             return std::tuple {
                   critical_temperature / x[2]
@@ -453,7 +451,7 @@ saturation_pressure_t (
           3
         , detail::is_saturation_options
     > (
-          [&](auto const&... arguments)
+          [&] (auto const&... arguments)
           {
             return detail::saturation_pressure_t (temperature, arguments...);
           }
@@ -482,7 +480,7 @@ saturation_temperature_p (
           3
         , detail::is_saturation_options
     > (
-          [&](auto const&... arguments)
+          [&] (auto const&... arguments)
           {
             return detail::saturation_temperature_p (pressure, arguments...);
           }
@@ -530,11 +528,11 @@ detail
             auto
         delta = density / critical_density;
         return iapws::detail::newton (
-              [=](auto temperature)
+              [=] (auto temperature)
               {
                 return r6::pressure_dt (density, temperature) - pressure;
               }
-            , [=](auto temperature)
+            , [=] (auto temperature)
               {
                     auto
                 tau = critical_temperature / temperature;
@@ -560,7 +558,7 @@ temperature_pd (
     , Optional const&... optional
 ){
     return iapws::detail::with_newton_arguments (
-          [&](auto const&... arguments)
+          [&] (auto const&... arguments)
           {
             return detail::temperature_pd (pressure, density, arguments...);
           }

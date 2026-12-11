@@ -76,13 +76,13 @@ TEST_CASE("r12.hpp")
             rho = T (row.density);
                 auto const
             d = [] (T value) { return static_cast <double> (value); };
-            INFO ("T = ", row.temperature, ", rho = ", row.density);
-            INFO ("sizeof (T) = ", sizeof (T));
-            CHECK (
+            INFO("T = ", row.temperature, ", rho = ", row.density);
+            INFO("sizeof (T) = ", sizeof (T));
+            CHECK(
                    d (viscosity_td (t, rho) * 1e6)
                 == within_half_unit (row.viscosity)
             );
-            CHECK (
+            CHECK(
                    d (industrial::viscosity_td (t, rho) * 1e6)
                 == within_half_unit (row.viscosity)
             );
@@ -131,17 +131,17 @@ TEST_CASE("r12.hpp")
             rho = T (row.density);
                 auto const
             d = [] (T value) { return static_cast <double> (value); };
-            INFO ("T = ", row.temperature, ", rho = ", row.density);
-            INFO ("sizeof (T) = ", sizeof (T));
-            CHECK (
+            INFO("T = ", row.temperature, ", rho = ", row.density);
+            INFO("sizeof (T) = ", sizeof (T));
+            CHECK(
                    d (detail::xi (t, rho) * 1e9)
                 == within_half_unit (row.correlation_length)
             );
-            CHECK (
+            CHECK(
                    d (detail::mu_2 (t, rho))
                 == within_half_unit (row.critical_enhancement)
             );
-            CHECK (
+            CHECK(
                    d (viscosity_td (t, rho) * 1e6)
                 == within_half_unit (row.viscosity)
             );
@@ -168,8 +168,8 @@ TEST_CASE("r12.hpp")
         below = 122.;
             auto
         above = 222.;
-        REQUIRE (detail::xi (temperature, below) <= threshold);
-        REQUIRE (detail::xi (temperature, above) > threshold);
+        REQUIRE(detail::xi (temperature, below) <= threshold);
+        REQUIRE(detail::xi (temperature, above) > threshold);
         for (;;)
         {
                 auto const
@@ -181,7 +181,7 @@ TEST_CASE("r12.hpp")
             (detail::xi (temperature, middle) > threshold ? above : below)
                 = middle;
         }
-        CHECK (
+        CHECK(
                detail::mu_2 (temperature, above)
             == relative_approx (detail::mu_2 (temperature, below), 1e-12)
         );
@@ -196,8 +196,8 @@ TEST_CASE("r12.hpp")
             , std::pair { 1173.15, 1. }
         })
         {
-            INFO ("T = ", temperature, ", rho = ", density);
-            CHECK (
+            INFO("T = ", temperature, ", rho = ", density);
+            CHECK(
                    viscosity_dt (density, temperature)
                 == viscosity_td (temperature, density)
             );
@@ -213,7 +213,7 @@ TEST_CASE("r12.hpp")
         temperature = 647.35;
             auto const
         density = 322.;
-        CHECK (
+        CHECK(
                industrial::viscosity_td (temperature, density)
             == relative_approx (
                   viscosity_td (temperature, density)
@@ -233,21 +233,21 @@ TEST_CASE("r12.hpp")
             , std::pair { 50e6, 1073.15 }
         })
         {
-            INFO ("p = ", pressure, ", T = ", temperature);
+            INFO("p = ", pressure, ", T = ", temperature);
                 auto const
             density = calculisto::thermodynamics::iapws::r7::density_pt (
                   pressure
                 , temperature
             );
-            CHECK (
+            CHECK(
                    industrial::viscosity_pt (pressure, temperature)
                 == industrial::viscosity_td (temperature, density)
             );
-            CHECK (
+            CHECK(
                    industrial::viscosity_tp (temperature, pressure)
                 == industrial::viscosity_pt (pressure, temperature)
             );
-            CHECK (
+            CHECK(
                    industrial::viscosity_dt (density, temperature)
                 == industrial::viscosity_td (temperature, density)
             );

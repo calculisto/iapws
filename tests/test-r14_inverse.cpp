@@ -102,10 +102,10 @@ TEST_CASE("r14_inverse.hpp")
                     using std::abs;
                     auto const
                 error = abs (found - t) / t;
-                INFO ("T = ", temperature, ", sizeof (T) = ", sizeof (T));
-                INFO ("error = ", static_cast <double> (error));
-                CHECK (error <= 4 * std::numeric_limits <T>::epsilon ());
-                CHECK (found_info.evaluation_count <= 8);
+                INFO("T = ", temperature, ", sizeof (T) = ", sizeof (T));
+                INFO("error = ", static_cast <double> (error));
+                CHECK(error <= 4 * std::numeric_limits <T>::epsilon ());
+                CHECK(found_info.evaluation_count <= 8);
             }
         };
             double const
@@ -181,8 +181,8 @@ TEST_CASE("r14_inverse.hpp")
                 auto const
             tolerance = pressure.half_unit
                 / d_pressure_d_temperature (temperature) / temperature;
-            INFO ("T = ", temperature);
-            CHECK (
+            INFO("T = ", temperature);
+            CHECK(
                    temperature_p (pressure.value)
                 == relative_approx (temperature, tolerance)
             );
@@ -229,19 +229,19 @@ TEST_CASE("r14_inverse.hpp")
     {
         // Each guess is exact at the ends of its curve that it interpolates
         // from, the triple points, within 1e-15 (measured: exact).
-        CHECK (
+        CHECK(
                ice_ih::initial_melting_temperature_p (611.657)
             == relative_approx (273.16, 1e-15)
         );
-        CHECK (
+        CHECK(
                ice_ih::initial_melting_temperature_p (208.566e6)
             == relative_approx (251.165, 1e-15)
         );
-        CHECK (
+        CHECK(
                ice_ih::initial_sublimation_temperature_p (611.657)
             == relative_approx (273.16, 1e-15)
         );
-        CHECK (
+        CHECK(
                ice_vii::initial_melting_temperature_p (2216e6)
             == relative_approx (355., 1e-15)
         );
@@ -251,8 +251,8 @@ TEST_CASE("r14_inverse.hpp")
         // The sublimation temperature is that of ice Ih, bit for bit.
         for (auto pressure: { 1e-30, 1e-5, 1., 611.657 })
         {
-            INFO ("p = ", pressure);
-            CHECK (
+            INFO("p = ", pressure);
+            CHECK(
                    sublimation_temperature_p (pressure)
                 == ice_ih::sublimation_temperature_p (pressure)
             );
@@ -280,12 +280,12 @@ TEST_CASE("r14_inverse.hpp")
         );
             auto const
         guess = found;
-        CHECK (ice_ih::melting_temperature_p (pressure) == found);
-        CHECK (
+        CHECK(ice_ih::melting_temperature_p (pressure) == found);
+        CHECK(
                ice_ih::melting_temperature_p (pressure, default_guess)
             == found
         );
-        CHECK (
+        CHECK(
                ice_ih::melting_temperature_p (
                     pressure
                   , guess
@@ -293,11 +293,11 @@ TEST_CASE("r14_inverse.hpp")
                ).second.evaluation_count
             < found_info.evaluation_count
         );
-        CHECK (ice_ih::melting_temperature_p (pressure, options) != found);
+        CHECK(ice_ih::melting_temperature_p (pressure, options) != found);
             auto const
         check_form = [&] (auto const&... optional)
         {
-            CHECK (
+            CHECK(
                    ice_ih::melting_temperature_p (pressure, optional...)
                 == ice_ih::melting_temperature_p (
                       pressure
@@ -319,13 +319,13 @@ TEST_CASE("r14_inverse.hpp")
         // exception (at 25 GPa, it converges to a root of Eq. (5) at -533 K).
             auto const
         pressure = 30e9;
-        CHECK (
+        CHECK(
             not ice_vii::melting_temperature_p (
                   pressure
                 , info::evaluations
             ).second.converged
         );
-        CHECK_THROWS (ice_vii::melting_temperature_p (pressure));
+        CHECK_THROWS(ice_vii::melting_temperature_p (pressure));
     }
     SUBCASE("Melting temperature")
     {
@@ -360,8 +360,8 @@ TEST_CASE("r14_inverse.hpp")
             auto const
         check = [] (double pressure, auto const& expected)
         {
-            INFO ("p = ", pressure);
-            CHECK (melting_temperature_p (pressure) == expected (pressure));
+            INFO("p = ", pressure);
+            CHECK(melting_temperature_p (pressure) == expected (pressure));
         };
             auto const
         above = [] (double pressure)
@@ -390,8 +390,8 @@ TEST_CASE("r14_inverse.hpp")
         // 1e-4 K (measured: 7.7e-5 K at worst, at 2216 MPa).
         for (auto pressure: { 208.566e6, 350.1e6, 632.4e6, 2216e6 })
         {
-            INFO ("p = ", pressure);
-            CHECK (
+            INFO("p = ", pressure);
+            CHECK(
                    std::abs (
                         melting_temperature_p (
                             std::nextafter (pressure, 2 * pressure)
@@ -416,7 +416,7 @@ TEST_CASE("r14_inverse.hpp")
         };
         for (auto pressure: { 138.268e6, 6308.71e6 })
         {
-            INFO ("p = ", pressure);
+            INFO("p = ", pressure);
                 auto const
             expected = pressure < 208.566e6
                 ? ice_ih::melting_temperature_p (
@@ -439,15 +439,15 @@ TEST_CASE("r14_inverse.hpp")
                 , options
                 , info::evaluations
             );
-            CHECK (found.first == expected.first);
-            CHECK (
+            CHECK(found.first == expected.first);
+            CHECK(
                    found.second.evaluation_count
                 == expected.second.evaluation_count
             );
         }
         for (auto pressure: { 268.685e6, 479.640e6, 1356.76e6 })
         {
-            INFO ("p = ", pressure);
+            INFO("p = ", pressure);
                 auto const
             [found, found_info] = melting_temperature_p (
                   pressure
@@ -455,9 +455,9 @@ TEST_CASE("r14_inverse.hpp")
                 , options
                 , info::evaluations
             );
-            CHECK (found == melting_temperature_p (pressure));
-            CHECK (found_info.converged);
-            CHECK (found_info.evaluation_count == 0);
+            CHECK(found == melting_temperature_p (pressure));
+            CHECK(found_info.converged);
+            CHECK(found_info.evaluation_count == 0);
         }
     }
 }
