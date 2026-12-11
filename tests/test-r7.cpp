@@ -1995,17 +1995,29 @@ TEST_CASE("r7.hpp")
         CHECK(region_pt (50e6, 1070.) == 2);
         CHECK(region_pt (50e6, 630.) == 3);
         CHECK(region_pt (10e6, 1100.) == 5);
-        // The constants of the saturation pressure, exactly: printed with
-        // 17 digits from the same computation, whose only function is
-        // sqrt, correctly rounded.
-        CHECK(
-               detail::p_s_623_15
-            == saturation_pressure_t (opaque <double> (623.15))
-        );
-        CHECK(
-               detail::p_s_273_15
-            == saturation_pressure_t (opaque <double> (273.15))
-        );
+        // The constants of the saturation pressure, printed with 17 digits
+        // from the same computation. Where the compiler contracts a * b + c
+        // into a fused multiply-add (clang on arm64), the function rounds
+        // differently: by 23 ulps at 623.15 K with clang++ -mfma on x86-64.
+        // The formula cancels terms: the value computed in long double is
+        // 55 ulps away without contraction and 32 with it at 623.15 K, 10
+        // and 18 at 273.15 K.
+            auto const
+        ulps = [] (double value, double expected)
+        {
+                auto const
+            ulp = std::nextafter (
+                  std::fabs (expected)
+                , std::numeric_limits <double>::infinity ()
+            ) - std::fabs (expected);
+            return std::fabs (value - expected) / ulp;
+        };
+            auto const
+        p_623_15 = saturation_pressure_t (opaque <double> (623.15));
+            auto const
+        p_273_15 = saturation_pressure_t (opaque <double> (273.15));
+        CHECK(ulps (detail::p_s_623_15, p_623_15) <= 64);
+        CHECK(ulps (detail::p_s_273_15, p_273_15) <= 64);
     }
     SUBCASE("saturation line at (p T)")
     {
