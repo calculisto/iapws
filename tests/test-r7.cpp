@@ -150,9 +150,10 @@ CALCULISTO_IAPWS_TEST_TYPES(density, p, s)
 CALCULISTO_IAPWS_TEST_TYPES(density, s, p)
 #undef CALCULISTO_IAPWS_TEST_TYPES
 #define CALCULISTO_IAPWS_TEST_TYPES(NAME)                                     \
-    static_assert (std::is_same_v <decltype (NAME (d {})), d>);              \
-    static_assert (std::is_same_v <decltype (NAME (ld {})), ld>);            \
-    static_assert (std::is_same_v <decltype (NAME (0)), d>);
+    static_assert (std::is_same_v <decltype (NAME (d {})), d>);               \
+    static_assert (std::is_same_v <decltype (NAME (ld {})), ld>);             \
+    static_assert (std::is_same_v <decltype (NAME (0)), d>);                  \
+    static_assert (noexcept (NAME (d {})));
 CALCULISTO_IAPWS_TEST_TYPES(saturation_pressure_t)
 CALCULISTO_IAPWS_TEST_TYPES(saturation_temperature_p)
 CALCULISTO_IAPWS_TEST_TYPES(saturation_pressure_h)

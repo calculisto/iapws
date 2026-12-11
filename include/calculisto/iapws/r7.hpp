@@ -8907,7 +8907,7 @@ boundary_23_pressure_t (auto const& temperature) noexcept
 }
 
     constexpr auto
-boundary_23_temperature_p (auto const& pressure)
+boundary_23_temperature_p (auto const& pressure) noexcept
 {
         using std::sqrt;
         constexpr double

@@ -442,7 +442,7 @@ phi_1_r_tt (auto const& delta, auto const& tau) noexcept
     return sum (n_1 * pow (delta, d_1) * t_1 * (t_1 - 1) * pow (tau, t_1 - 2));
 }
     constexpr auto
-phi_1_r_ttt (auto const& delta, auto const& tau)
+phi_1_r_ttt (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
     return sum (
