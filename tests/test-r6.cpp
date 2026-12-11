@@ -6,7 +6,7 @@
 #include <calculisto/iapws/r6_inverse.hpp>
     using namespace calculisto::thermodynamics::h2o::iapws;
     using namespace calculisto::thermodynamics::h2o::iapws::r6;
-#include <calculisto/iapws/detail/data_for_the_tests.hpp>
+#include "data_for_the_tests.hpp"
 #include <calculisto/finite_difference/finite_difference.hpp>
     using calculisto::finite_difference::central_finite_difference;
 

@@ -10,7 +10,7 @@
 #include <calculisto/root_finding/root_finding.hpp>
 #include <calculisto/iapws/r7.hpp>
     using namespace calculisto::thermodynamics::h2o::iapws::r7;
-#include <calculisto/iapws/detail/data_for_the_tests.hpp>
+#include "data_for_the_tests.hpp"
 
 // Each function computes in the type of its arguments, at least double:
 // long double if one of them is a long double. The general functions throw
