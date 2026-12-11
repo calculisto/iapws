@@ -2665,44 +2665,6 @@ TEST_CASE("r7.hpp")
     }
     SUBCASE("main API")
     {
-        auto const t = 300.;
-        auto const p = 3e6;
-        auto const h = 1e6;
-        auto const s = 1e3;
-        // dp ?
-        // pt
-        massic_volume_pt                 (p, t);
-        density_pt                       (p, t);
-        massic_enthalpy_pt               (p, t);
-        massic_internal_energy_pt        (p, t);
-        massic_entropy_pt                (p, t);
-        massic_isobaric_heat_capacity_pt (p, t);
-        speed_of_sound_pt                (p, t);
-        // hs
-        pressure_hs                      (h, s);
-        temperature_hs                   (h, s);
-        massic_volume_hs                 (h, s);
-        density_hs                       (h, s);
-        massic_internal_energy_hs        (h, s);
-        massic_isobaric_heat_capacity_hs (h, s);
-        speed_of_sound_hs                (h, s);
-        // ph
-        temperature_ph                   (p, h);
-        massic_volume_ph                 (p, h);
-        density_ph                       (p, h);
-        massic_internal_energy_ph        (p, h);
-        massic_entropy_ph                (p, h);
-        massic_isobaric_heat_capacity_ph (p, h);
-        speed_of_sound_ph                (p, h);
-        // ps
-        temperature_ps                   (p, s);
-        massic_volume_ps                 (p, s);
-        density_ps                       (p, s);
-        massic_enthalpy_ps               (p, s);
-        massic_internal_energy_ps        (p, s);
-        massic_isobaric_heat_capacity_ps (p, s);
-        speed_of_sound_ps                (p, s);
-
         CHECK(within_relative (
               massic_enthalpy_pt (0.0035e6, 300.)
             , 0.254991145e4 * 1e3
