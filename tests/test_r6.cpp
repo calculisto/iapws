@@ -153,7 +153,7 @@ SUBCASE("base functions")
         , 1e-8
     ));
 } // SUBCASE("base functions")
-SUBCASE("derivatives, including the third-orders")
+SUBCASE("derivatives up to the third order")
 {
     for (auto const& e: r6::detail::table_7)
     {

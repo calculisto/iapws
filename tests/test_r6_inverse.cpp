@@ -189,7 +189,7 @@ optional_arguments_test
     saturation_options_t
         = root_finding::multidimensional_newton_options_t <3, double>;
         using
-    info_e = decltype (info::evaluations);
+    evaluations_tag_t = decltype (info::evaluations);
 
         template <class... Arguments>
         concept
@@ -239,18 +239,20 @@ optional_arguments_test
     static_assert (ACCEPTS <d, d>);                                          \
     static_assert (ACCEPTS <d, d, d>);                                       \
     static_assert (ACCEPTS <d, d, options_t>);                               \
-    static_assert (ACCEPTS <d, d, info_e>);                                  \
+    static_assert (ACCEPTS <d, d, evaluations_tag_t>);                       \
     static_assert (ACCEPTS <d, d, d, options_t>);                            \
-    static_assert (ACCEPTS <d, d, d, info_e>);                               \
-    static_assert (ACCEPTS <d, d, options_t, info_e>);                       \
-    static_assert (ACCEPTS <d, d, d, options_t, info_e>);                    \
-    static_assert (not ACCEPTS <d, d, info_e, d>);                           \
+    static_assert (ACCEPTS <d, d, d, evaluations_tag_t>);                    \
+    static_assert (ACCEPTS <d, d, options_t, evaluations_tag_t>);            \
+    static_assert (ACCEPTS <d, d, d, options_t, evaluations_tag_t>);         \
+    static_assert (not ACCEPTS <d, d, evaluations_tag_t, d>);                \
     static_assert (not ACCEPTS <d, d, options_t, d>);                        \
-    static_assert (not ACCEPTS <d, d, info_e, options_t>);                   \
+    static_assert (not ACCEPTS <d, d, evaluations_tag_t, options_t>);        \
     static_assert (not ACCEPTS <d, d, d, d>);                                \
     static_assert (not ACCEPTS <d, d, int>);                                 \
     static_assert (not ACCEPTS <d, d, saturation_options_t>);                \
-    static_assert (not ACCEPTS <d, d, d, options_t, info_e, info_e>);
+    static_assert (                                                           \
+        not ACCEPTS <d, d, d, options_t, evaluations_tag_t, evaluations_tag_t> \
+    );
 CALCULISTO_IAPWS_TEST_FORMS(density_pt_accepts)
 CALCULISTO_IAPWS_TEST_FORMS(density_tp_accepts)
 CALCULISTO_IAPWS_TEST_FORMS(massic_entropy_pt_accepts)
@@ -262,17 +264,21 @@ CALCULISTO_IAPWS_TEST_FORMS(massic_entropy_pd_accepts)
     static_assert (ACCEPTS <d>);                                             \
     static_assert (ACCEPTS <d, d, d, d>);                                    \
     static_assert (ACCEPTS <d, saturation_options_t>);                       \
-    static_assert (ACCEPTS <d, info_e>);                                     \
+    static_assert (ACCEPTS <d, evaluations_tag_t>);                          \
     static_assert (ACCEPTS <d, d, d, d, saturation_options_t>);              \
-    static_assert (ACCEPTS <d, d, d, d, info_e>);                            \
-    static_assert (ACCEPTS <d, saturation_options_t, info_e>);               \
-    static_assert (ACCEPTS <d, d, d, d, saturation_options_t, info_e>);      \
+    static_assert (ACCEPTS <d, d, d, d, evaluations_tag_t>);                 \
+    static_assert (ACCEPTS <d, saturation_options_t, evaluations_tag_t>);    \
+    static_assert (                                                          \
+        ACCEPTS <d, d, d, d, saturation_options_t, evaluations_tag_t>        \
+    );                                                                       \
     static_assert (not ACCEPTS <d, int>);                                    \
     static_assert (not ACCEPTS <d, d>);                                      \
     static_assert (not ACCEPTS <d, d, d>);                                   \
     static_assert (not ACCEPTS <d, d, d, d, d>);                             \
     static_assert (not ACCEPTS <d, options_t>);                              \
-    static_assert (not ACCEPTS <d, info_e, saturation_options_t>);           \
+    static_assert (                                                          \
+        not ACCEPTS <d, evaluations_tag_t, saturation_options_t>             \
+    );                                                                       \
     static_assert (not ACCEPTS <                                             \
         d, root_finding::multidimensional_newton_options_t <2, double>       \
     >);

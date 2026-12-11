@@ -3442,7 +3442,7 @@ TEST_CASE("r7.hpp")
             , 5e-9
         ));
     }
-    SUBCASE("expansion, compressibility, etc.")
+    SUBCASE("expansion compressibility and pressure coefficient")
     {
             using namespace detail;
         for (auto it = 0u; it != T.size (); ++it)

@@ -24,7 +24,7 @@ g12_optional_arguments_test
         using
     options_t = root_finding::newton_options_t <double, double, double>;
         using
-    info_e = decltype (iapws::info::evaluations);
+    evaluations_tag_t = decltype (iapws::info::evaluations);
 
         template <class... Arguments>
         concept
@@ -55,17 +55,19 @@ g12_optional_arguments_test
     static_assert (ACCEPTS <d, d>);                                          \
     static_assert (ACCEPTS <d, d, d>);                                       \
     static_assert (ACCEPTS <d, d, options_t>);                               \
-    static_assert (ACCEPTS <d, d, info_e>);                                  \
+    static_assert (ACCEPTS <d, d, evaluations_tag_t>);                       \
     static_assert (ACCEPTS <d, d, d, options_t>);                            \
-    static_assert (ACCEPTS <d, d, d, info_e>);                               \
-    static_assert (ACCEPTS <d, d, options_t, info_e>);                       \
-    static_assert (ACCEPTS <d, d, d, options_t, info_e>);                    \
-    static_assert (not ACCEPTS <d, d, info_e, d>);                           \
+    static_assert (ACCEPTS <d, d, d, evaluations_tag_t>);                    \
+    static_assert (ACCEPTS <d, d, options_t, evaluations_tag_t>);            \
+    static_assert (ACCEPTS <d, d, d, options_t, evaluations_tag_t>);         \
+    static_assert (not ACCEPTS <d, d, evaluations_tag_t, d>);                \
     static_assert (not ACCEPTS <d, d, options_t, d>);                        \
-    static_assert (not ACCEPTS <d, d, info_e, options_t>);                   \
+    static_assert (not ACCEPTS <d, d, evaluations_tag_t, options_t>);        \
     static_assert (not ACCEPTS <d, d, d, d>);                                \
     static_assert (not ACCEPTS <d, d, int>);                                 \
-    static_assert (not ACCEPTS <d, d, d, options_t, info_e, info_e>);
+    static_assert (                                                           \
+        not ACCEPTS <d, d, d, options_t, evaluations_tag_t, evaluations_tag_t> \
+    );
 CALCULISTO_IAPWS_TEST_FORMS(pressure_vt_accepts)
 CALCULISTO_IAPWS_TEST_FORMS(pressure_td_accepts)
 CALCULISTO_IAPWS_TEST_FORMS(massic_entropy_tv_accepts)
@@ -81,17 +83,25 @@ CALCULISTO_IAPWS_TEST_FORMS(speed_of_sound_dt_accepts)
 static_assert (temperature_accepts <d>);
 static_assert (temperature_accepts <d, d>);
 static_assert (temperature_accepts <d, options_t>);
-static_assert (temperature_accepts <d, info_e>);
+static_assert (temperature_accepts <d, evaluations_tag_t>);
 static_assert (temperature_accepts <d, d, options_t>);
-static_assert (temperature_accepts <d, d, info_e>);
-static_assert (temperature_accepts <d, options_t, info_e>);
-static_assert (temperature_accepts <d, d, options_t, info_e>);
-static_assert (not temperature_accepts <d, info_e, d>);
+static_assert (temperature_accepts <d, d, evaluations_tag_t>);
+static_assert (temperature_accepts <d, options_t, evaluations_tag_t>);
+static_assert (temperature_accepts <d, d, options_t, evaluations_tag_t>);
+static_assert (not temperature_accepts <d, evaluations_tag_t, d>);
 static_assert (not temperature_accepts <d, options_t, d>);
-static_assert (not temperature_accepts <d, info_e, options_t>);
+static_assert (not temperature_accepts <d, evaluations_tag_t, options_t>);
 static_assert (not temperature_accepts <d, d, d>);
 static_assert (not temperature_accepts <d, int>);
-static_assert (not temperature_accepts <d, d, options_t, info_e, info_e>);
+static_assert (
+    not temperature_accepts <
+          d
+        , d
+        , options_t
+        , evaluations_tag_t
+        , evaluations_tag_t
+    >
+);
 
 // Each function can still be named with the types of its arguments, the
 // optional ones omitted, e.g. to be passed to central_finite_difference.

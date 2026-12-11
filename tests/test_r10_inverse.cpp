@@ -23,7 +23,7 @@ r10_optional_arguments_test
         using
     options_t = root_finding::newton_options_t <double, double, double>;
         using
-    info_e = decltype (info::evaluations);
+    evaluations_tag_t = decltype (info::evaluations);
 
         template <class... Arguments>
         concept
@@ -60,17 +60,19 @@ r10_optional_arguments_test
     static_assert (ACCEPTS <d, d>);                                          \
     static_assert (ACCEPTS <d, d, d>);                                       \
     static_assert (ACCEPTS <d, d, options_t>);                               \
-    static_assert (ACCEPTS <d, d, info_e>);                                  \
+    static_assert (ACCEPTS <d, d, evaluations_tag_t>);                       \
     static_assert (ACCEPTS <d, d, d, options_t>);                            \
-    static_assert (ACCEPTS <d, d, d, info_e>);                               \
-    static_assert (ACCEPTS <d, d, options_t, info_e>);                       \
-    static_assert (ACCEPTS <d, d, d, options_t, info_e>);                    \
-    static_assert (not ACCEPTS <d, d, info_e, d>);                           \
+    static_assert (ACCEPTS <d, d, d, evaluations_tag_t>);                    \
+    static_assert (ACCEPTS <d, d, options_t, evaluations_tag_t>);            \
+    static_assert (ACCEPTS <d, d, d, options_t, evaluations_tag_t>);         \
+    static_assert (not ACCEPTS <d, d, evaluations_tag_t, d>);                \
     static_assert (not ACCEPTS <d, d, options_t, d>);                        \
-    static_assert (not ACCEPTS <d, d, info_e, options_t>);                   \
+    static_assert (not ACCEPTS <d, d, evaluations_tag_t, options_t>);        \
     static_assert (not ACCEPTS <d, d, d, d>);                                \
     static_assert (not ACCEPTS <d, d, int>);                                 \
-    static_assert (not ACCEPTS <d, d, d, options_t, info_e, info_e>);
+    static_assert (                                                           \
+        not ACCEPTS <d, d, d, options_t, evaluations_tag_t, evaluations_tag_t> \
+    );
 CALCULISTO_IAPWS_TEST_FORMS(pressure_vt_accepts)
 CALCULISTO_IAPWS_TEST_FORMS(pressure_td_accepts)
 CALCULISTO_IAPWS_TEST_FORMS(massic_entropy_tv_accepts)

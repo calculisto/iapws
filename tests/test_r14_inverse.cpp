@@ -24,7 +24,7 @@ r14_optional_arguments_test
         using
     options_t = root_finding::newton_options_t <double, double, double>;
         using
-    info_e = decltype (info::evaluations);
+    evaluations_tag_t = decltype (info::evaluations);
 
 #define CALCULISTO_IAPWS_TEST_FORMS(NAME, ACCEPTS)                            \
         template <class... Arguments>                                        \
@@ -36,17 +36,19 @@ r14_optional_arguments_test
     static_assert (ACCEPTS <d>);                                             \
     static_assert (ACCEPTS <d, d>);                                          \
     static_assert (ACCEPTS <d, options_t>);                                  \
-    static_assert (ACCEPTS <d, info_e>);                                     \
+    static_assert (ACCEPTS <d, evaluations_tag_t>);                          \
     static_assert (ACCEPTS <d, d, options_t>);                               \
-    static_assert (ACCEPTS <d, d, info_e>);                                  \
-    static_assert (ACCEPTS <d, options_t, info_e>);                          \
-    static_assert (ACCEPTS <d, d, options_t, info_e>);                       \
-    static_assert (not ACCEPTS <d, info_e, d>);                              \
+    static_assert (ACCEPTS <d, d, evaluations_tag_t>);                       \
+    static_assert (ACCEPTS <d, options_t, evaluations_tag_t>);               \
+    static_assert (ACCEPTS <d, d, options_t, evaluations_tag_t>);            \
+    static_assert (not ACCEPTS <d, evaluations_tag_t, d>);                   \
     static_assert (not ACCEPTS <d, options_t, d>);                           \
-    static_assert (not ACCEPTS <d, info_e, options_t>);                      \
+    static_assert (not ACCEPTS <d, evaluations_tag_t, options_t>);           \
     static_assert (not ACCEPTS <d, d, d>);                                   \
     static_assert (not ACCEPTS <d, int>);                                    \
-    static_assert (not ACCEPTS <d, d, options_t, info_e, info_e>);           \
+    static_assert (                                                          \
+        not ACCEPTS <d, d, options_t, evaluations_tag_t, evaluations_tag_t>  \
+    );                                                                       \
     static_assert (std::is_same_v <decltype (NAME (d {})), d>);              \
     static_assert (std::is_same_v <decltype (NAME (ld {})), ld>);
 CALCULISTO_IAPWS_TEST_FORMS(
