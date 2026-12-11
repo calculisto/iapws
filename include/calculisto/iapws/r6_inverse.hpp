@@ -116,7 +116,7 @@ NAME##_pt (                                                                  \
         auto const                                                           \
     density = density_pt (pressure, temperature, optional...);               \
     if constexpr (                                                           \
-        iapws::detail::optional_info_tag <Optional...> == info::tag::none    \
+        root_finding::optional_info_tag <Optional...> == info::tag::none     \
     ){                                                                       \
         return r6::NAME##_dt (density, temperature);                         \
     }                                                                        \
@@ -189,7 +189,7 @@ detail
     // liquid and of the gas.
         template <class... Optional>
         concept
-    saturation_arguments = iapws::detail::optional_arguments <
+    saturation_arguments = root_finding::optional_arguments <
           3
         , is_saturation_options
         , Optional...
@@ -449,7 +449,7 @@ saturation_pressure_t (
       Temperature const& temperature
     , Optional const&... optional
 ){
-    return iapws::detail::with_optional_arguments <
+    return root_finding::with_optional_arguments <
           3
         , detail::is_saturation_options
     > (
@@ -478,7 +478,7 @@ saturation_temperature_p (
       Pressure const& pressure
     , Optional const&... optional
 ){
-    return iapws::detail::with_optional_arguments <
+    return root_finding::with_optional_arguments <
           3
         , detail::is_saturation_options
     > (
@@ -594,7 +594,7 @@ NAME##_pd (                                                                  \
         auto const                                                           \
     temperature = temperature_pd (pressure, density, optional...);           \
     if constexpr (                                                           \
-        iapws::detail::optional_info_tag <Optional...> == info::tag::none    \
+        root_finding::optional_info_tag <Optional...> == info::tag::none     \
     ){                                                                       \
         return r6::NAME##_dt (density, temperature);                         \
     }                                                                        \

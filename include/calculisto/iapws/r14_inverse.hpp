@@ -294,7 +294,7 @@ melting_temperature_p (
     closed_form = [] (auto const& temperature) -> result_t
     {
         if constexpr (
-            iapws::detail::optional_info_tag <Optional...> == info::tag::none
+            root_finding::optional_info_tag <Optional...> == info::tag::none
         ){
             return temperature;
         }

@@ -29,7 +29,7 @@ viscosity_pt (
         auto const
     density = r6_inverse::density_pt (pressure, temperature, optional...);
     if constexpr (
-        iapws::detail::optional_info_tag <Optional...> == info::tag::none
+        root_finding::optional_info_tag <Optional...> == info::tag::none
     ){
         return r12::viscosity_dt (density, temperature);
     }

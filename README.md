@@ -79,9 +79,11 @@ Some phase diagrams built with this library are shown at
 https://calcul-isto.cnrs-orleans.fr/misc/diagrams.
 
 ## Dependencies
-- A C++20 compiler.
+- A C++20 compiler. gcc 13 rejects some uses of root_finding's methods
+  ("info_tag_t's copy constructor used before its definition"): use gcc 14
+  or later.
 - The [array][array] library, version 0.1, and the
-  [root_finding][root_finding] library, version 0.1, with its dependency, the
+  [root_finding][root_finding] library, version 0.2, with its dependency, the
   [automatic_differentiation][ad] library. With CMake, if they aren't
   installed, CMake downloads them.
 - [CMake](https://cmake.org) 3.25 or later, to install the library or run the

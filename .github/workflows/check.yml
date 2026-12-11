@@ -29,6 +29,15 @@ jobs:
             preset: clang-cl
     steps:
       - uses: actions/checkout@v5
+      # The default g++ of Ubuntu 24.04, 13.3, rejects root_finding's default
+      # info in some uses ("info_tag_t's copy constructor used before its
+      # definition"): use g++ 14, also installed, under the preset's name.
+      - name: Use g++ 14
+        if: matrix.preset == 'gcc'
+        run: |
+          mkdir "$RUNNER_TEMP/bin"
+          ln -s /usr/bin/g++-14 "$RUNNER_TEMP/bin/g++"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Show the CMake version
         run: cmake --version
       # Configure (doctest is downloaded if it is not installed), build and

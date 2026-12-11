@@ -623,7 +623,7 @@ TEST_CASE("g12_inverse.hpp: pressure")
             INFO ("v = ", massic_volume, ", T = ", temperature);
             CHECK_THROWS_AS (
                   pressure_vt (massic_volume, temperature)
-                , calculisto::root_finding::newton_no_convergence_e
+                , calculisto::root_finding::newton_no_convergence_e <double>
             );
             CHECK_FALSE (
                 pressure_vt (

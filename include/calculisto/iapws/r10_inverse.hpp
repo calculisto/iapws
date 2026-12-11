@@ -12,9 +12,8 @@
 // (root_finding::newton_options_t) and the info to return, each of which may
 // be omitted.
 // Without options, the pressure is found with the default ones, but with a
-// convergence test absolute below 0.1 MPa
-// (detail::newton_converged_with_scale), which the relative one is not near
-// 0 Pa, where the noise of the pressure exceeds it.
+// scale of 0.1 MPa: the convergence test is absolute below it, so that it is
+// met near 0 Pa, where the noise of the pressure exceeds the relative one.
     namespace
 calculisto::thermodynamics::iapws::r10_inverse
 {
@@ -134,7 +133,7 @@ NAME##_vt (                                                                  \
         auto const                                                           \
     pressure = pressure_vt (massic_volume, temperature, optional...);        \
     if constexpr (                                                           \
-        iapws::detail::optional_info_tag <Optional...> == info::tag::none    \
+        root_finding::optional_info_tag <Optional...> == info::tag::none     \
     ){                                                                       \
         return r10::NAME##_pt (pressure, temperature);                       \
     }                                                                        \
@@ -310,7 +309,7 @@ NAME##_pv (                                                                  \
         auto const                                                           \
     temperature = temperature_pv (pressure, massic_volume, optional...);     \
     if constexpr (                                                           \
-        iapws::detail::optional_info_tag <Optional...> == info::tag::none    \
+        root_finding::optional_info_tag <Optional...> == info::tag::none     \
     ){                                                                       \
         return r10::NAME##_pt (pressure, temperature);                       \
     }                                                                        \
