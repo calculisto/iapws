@@ -161,6 +161,15 @@ CALCULISTO_IAPWS_TEST_TYPES(saturation_pressure_s)
 CALCULISTO_IAPWS_TEST_TYPES(boundary_23_pressure_t)
 CALCULISTO_IAPWS_TEST_TYPES(boundary_23_temperature_p)
 #undef CALCULISTO_IAPWS_TEST_TYPES
+// The regions are numbers.
+#define CALCULISTO_IAPWS_TEST_TYPES(NAME)                                    \
+    static_assert (std::is_same_v <decltype (NAME (d {}, d {})), int>);      \
+    static_assert (noexcept (NAME (d {}, d {})));
+CALCULISTO_IAPWS_TEST_TYPES(region_pt)
+CALCULISTO_IAPWS_TEST_TYPES(region_ph)
+CALCULISTO_IAPWS_TEST_TYPES(region_ps)
+CALCULISTO_IAPWS_TEST_TYPES(region_hs)
+#undef CALCULISTO_IAPWS_TEST_TYPES
 } // namespace r7_argument_types_test
 
 // The check values of the releases (R7-97(2012) and its supplementary

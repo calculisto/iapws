@@ -30,7 +30,8 @@ r6_argument_types_test
     static_assert (                                                          \
         std::is_same_v <decltype (NAME##_##A##B (ld {}, d {})), ld>          \
     );                                                                       \
-    static_assert (std::is_same_v <decltype (NAME##_##A##B (0, 0)), d>);
+    static_assert (std::is_same_v <decltype (NAME##_##A##B (0, 0)), d>);     \
+    static_assert (noexcept (NAME##_##A##B (d {}, d {})));
 CALCULISTO_IAPWS_TEST_TYPES(pressure, d, t)
 CALCULISTO_IAPWS_TEST_TYPES(pressure, t, d)
 CALCULISTO_IAPWS_TEST_TYPES(massic_internal_energy, d, t)
@@ -95,7 +96,8 @@ CALCULISTO_IAPWS_TEST_TYPES(
 #define CALCULISTO_IAPWS_TEST_TYPES(NAME)                                     \
     static_assert (std::is_same_v <decltype (NAME (d {})), d>);              \
     static_assert (std::is_same_v <decltype (NAME (ld {})), ld>);            \
-    static_assert (std::is_same_v <decltype (NAME (0)), d>);
+    static_assert (std::is_same_v <decltype (NAME (0)), d>);                 \
+    static_assert (noexcept (NAME (d {})));
 CALCULISTO_IAPWS_TEST_TYPES(second_virial_coefficient_t)
 CALCULISTO_IAPWS_TEST_TYPES(third_virial_coefficient_t)
 #undef CALCULISTO_IAPWS_TEST_TYPES

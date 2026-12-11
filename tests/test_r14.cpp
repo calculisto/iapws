@@ -17,7 +17,8 @@ r14_argument_types_test
 #define CALCULISTO_IAPWS_TEST_TYPES(NAME)                                     \
     static_assert (std::is_same_v <decltype (NAME (d {})), d>);              \
     static_assert (std::is_same_v <decltype (NAME (ld {})), ld>);            \
-    static_assert (std::is_same_v <decltype (NAME (0)), d>);
+    static_assert (std::is_same_v <decltype (NAME (0)), d>);                 \
+    static_assert (noexcept (NAME (d {})));
 CALCULISTO_IAPWS_TEST_TYPES(ice_ih::melting_pressure_t)
 CALCULISTO_IAPWS_TEST_TYPES(ice_ih::sublimation_pressure_t)
 CALCULISTO_IAPWS_TEST_TYPES(ice_iii::melting_pressure_t)

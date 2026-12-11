@@ -26,7 +26,8 @@ r12_argument_types_test
     static_assert (                                                          \
         std::is_same_v <decltype (NAME##_##A##B (ld {}, d {})), ld>          \
     );                                                                       \
-    static_assert (std::is_same_v <decltype (NAME##_##A##B (0, 0)), d>);
+    static_assert (std::is_same_v <decltype (NAME##_##A##B (0, 0)), d>);     \
+    static_assert (noexcept (NAME##_##A##B (d {}, d {})));
 CALCULISTO_IAPWS_TEST_TYPES(viscosity, t, d)
 CALCULISTO_IAPWS_TEST_TYPES(viscosity, d, t)
 CALCULISTO_IAPWS_TEST_TYPES(industrial::viscosity, t, d)

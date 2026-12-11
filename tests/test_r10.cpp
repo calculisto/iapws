@@ -21,7 +21,9 @@ r10_argument_types_test
     static_assert (std::is_same_v <decltype (NAME##_pt (d {}, ld {})), ld>); \
     static_assert (std::is_same_v <decltype (NAME##_pt (ld {}, d {})), ld>); \
     static_assert (std::is_same_v <decltype (NAME##_tp (ld {}, d {})), ld>); \
-    static_assert (std::is_same_v <decltype (NAME##_tp (d {}, ld {})), ld>);
+    static_assert (std::is_same_v <decltype (NAME##_tp (d {}, ld {})), ld>); \
+    static_assert (noexcept (NAME##_pt (d {}, d {})));                       \
+    static_assert (noexcept (NAME##_tp (d {}, d {})));
 CALCULISTO_IAPWS_TEST_TYPES(massic_volume)
 CALCULISTO_IAPWS_TEST_TYPES(density)
 CALCULISTO_IAPWS_TEST_TYPES(massic_gibbs_free_energy)

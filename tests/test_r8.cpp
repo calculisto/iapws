@@ -3,6 +3,7 @@
 #include "data_for_the_tests.hpp"
 #include <array>
 #include <cmath>
+#include <type_traits>
 #include <calculisto/finite_difference/finite_difference.hpp>
 #include <calculisto/iapws/r8.hpp>
 #include <calculisto/iapws/r6_inverse.hpp>
@@ -10,6 +11,114 @@
     using namespace calculisto::thermodynamics::h2o::iapws::r8;
     using namespace calculisto::thermodynamics::h2o::iapws::r6;
     using calculisto::finite_difference::central_finite_difference;
+
+// Each function computes in the type of its arguments, at least double:
+// long double if one of them is a long double. The functions have no
+// precondition: they don't throw.
+    namespace
+r8_argument_types_test
+{
+        using
+    d = double;
+        using
+    ld = long double;
+#define CALCULISTO_IAPWS_TEST_TYPES(NAME, A, B)                              \
+    static_assert (std::is_same_v <decltype (NAME##_##A##B (d {}, d {})), d>);\
+    static_assert (                                                          \
+        std::is_same_v <decltype (NAME##_##A##B (ld {}, ld {})), ld>         \
+    );                                                                       \
+    static_assert (                                                          \
+        std::is_same_v <decltype (NAME##_##A##B (d {}, ld {})), ld>          \
+    );                                                                       \
+    static_assert (                                                          \
+        std::is_same_v <decltype (NAME##_##A##B (ld {}, d {})), ld>          \
+    );                                                                       \
+    static_assert (std::is_same_v <decltype (NAME##_##A##B (0, 0)), d>);     \
+    static_assert (noexcept (NAME##_##A##B (d {}, d {})));
+CALCULISTO_IAPWS_TEST_TYPES(relative_permittivity, d, t)
+CALCULISTO_IAPWS_TEST_TYPES(relative_permittivity, t, d)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_relative_permittivity_d_density_at_temperature
+    , d
+    , t
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_relative_permittivity_d_density_at_temperature
+    , t
+    , d
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d2_relative_permittivity_d_density2_at_temperature
+    , d
+    , t
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d2_relative_permittivity_d_density2_at_temperature
+    , t
+    , d
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_relative_permittivity_d_temperature_at_density
+    , d
+    , t
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_relative_permittivity_d_temperature_at_density
+    , t
+    , d
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d2_relative_permittivity_d_temperature2_at_density
+    , d
+    , t
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d2_relative_permittivity_d_temperature2_at_density
+    , t
+    , d
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_relative_permittivity_d_density_at_temperature_d_temperature_at_density
+    , d
+    , t
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_relative_permittivity_d_density_at_temperature_d_temperature_at_density
+    , t
+    , d
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_relative_permittivity_d_pressure_at_temperature
+    , d
+    , t
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_relative_permittivity_d_pressure_at_temperature
+    , t
+    , d
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_relative_permittivity_d_temperature_at_pressure
+    , d
+    , t
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d_relative_permittivity_d_temperature_at_pressure
+    , t
+    , d
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d2_relative_permittivity_d_temperature2_at_pressure
+    , d
+    , t
+)
+CALCULISTO_IAPWS_TEST_TYPES(
+      d2_relative_permittivity_d_temperature2_at_pressure
+    , t
+    , d
+)
+#undef CALCULISTO_IAPWS_TEST_TYPES
+} // namespace r8_argument_types_test
 
 TEST_CASE("r8.hpp")
 {
