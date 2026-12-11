@@ -315,7 +315,7 @@ TEST_CASE("r6_inverse.hpp")
             auto const
         pressure = r6::pressure_dt (e.D, e.T);
             auto const
-        guess = r7::density_pt (pressure, e.T);
+        guess = 1.01 * initial_density_pt (pressure, e.T);
 
         // Density, without and with an initial guess and info.
         CHECK(density_pt (pressure, e.T) == close (e.D));
@@ -982,5 +982,28 @@ TEST_CASE("r6_inverse.hpp")
                    )
             );
         }
+    }
+    SUBCASE("initial density")
+    {
+        // R7's density, extrapolated outside its range of temperatures, and
+        // 1000 kg/m3 above its pressures.
+            namespace
+        r7 = calculisto::thermodynamics::h2o::iapws::r7;
+        CHECK(initial_density_pt (1e5, 300.) == r7::density_pt (1e5, 300.));
+        CHECK(initial_density_pt (3e7, 700.) == r7::density_pt (3e7, 700.));
+        CHECK(
+               initial_density_pt (1e5, 240.)
+            == r7::r1::density_pt (1e5, 240.)
+        );
+        CHECK(
+               initial_density_pt (10., 240.)
+            == r7::r2::density_pt (10., 240.)
+        );
+        CHECK(
+               initial_density_pt (1e5, 3000.)
+            == r7::r5::density_pt (1e5, 3000.)
+        );
+        CHECK(initial_density_pt (200e6, 300.) == 1000.);
+        CHECK(initial_density_pt (60e6, 1500.) == 1000.);
     }
 } // TEST_CASE("r6_inverse.hpp")

@@ -19,18 +19,37 @@ calculisto::thermodynamics::h2o::iapws::r6_inverse
     inline namespace
 r6_95_2018
 {
+// The initial guess of the density at (p, T): that of IF97 (R7), from the
+// region of (p, T), extrapolated outside its range (e.g. supercooled water),
+// or 1000 kg/m3 above its pressures.
     auto
 initial_density_pt (
       auto const& pressure
     , auto const& temperature
-){
-    return (
-           pressure > 100e6
-        or (temperature > 1073.15 and pressure > 50e6)
-    )
-    ? 1000.
-    : r7::density_pt (pressure, temperature)
-;
+) noexcept {
+        using
+    value_t = decltype (r7::r1::density_pt (pressure, temperature));
+    if (pressure > 100e6 or (temperature > 1073.15 and pressure > 50e6))
+    {
+        return value_t (1000.);
+    }
+    if (temperature <= 623.15)
+    {
+        if (pressure >= r7::saturation_pressure_t (temperature))
+        {
+            return r7::r1::density_pt (pressure, temperature);
+        }
+        return r7::r2::density_pt (pressure, temperature);
+    }
+    if (temperature <= 1073.15)
+    {
+        if (pressure <= r7::boundary_23_pressure_t (temperature))
+        {
+            return r7::r2::density_pt (pressure, temperature);
+        }
+        return r7::r3::density_pt (pressure, temperature);
+    }
+    return r7::r5::density_pt (pressure, temperature);
 }
 
     namespace

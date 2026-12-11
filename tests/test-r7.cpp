@@ -2,8 +2,10 @@
 #include "test_tools.hpp"
 #include <array>
 #include <cmath>
+#include <limits>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <calculisto/finite_difference/finite_difference.hpp>
 #include <calculisto/root_finding/root_finding.hpp>
 #include <calculisto/iapws/r7.hpp>
@@ -11,7 +13,8 @@
 #include <calculisto/iapws/detail/data_for_the_tests.hpp>
 
 // Each function computes in the type of its arguments, at least double:
-// long double if one of them is a long double.
+// long double if one of them is a long double. The general functions throw
+// nothing: they give NaN outside their range.
     namespace
 r7_argument_types_test
 {
@@ -30,7 +33,8 @@ r7_argument_types_test
     static_assert (                                                          \
         std::is_same_v <decltype (NAME##_##A##B (ld {}, d {})), ld>          \
     );                                                                       \
-    static_assert (std::is_same_v <decltype (NAME##_##A##B (0, 0)), d>);
+    static_assert (std::is_same_v <decltype (NAME##_##A##B (0, 0)), d>);    \
+    static_assert (noexcept (NAME##_##A##B (d {}, d {})));
 CALCULISTO_IAPWS_TEST_TYPES(saturation_temperature, h, s)
 CALCULISTO_IAPWS_TEST_TYPES(massic_volume, p, t)
 CALCULISTO_IAPWS_TEST_TYPES(massic_volume, t, p)
@@ -1529,7 +1533,10 @@ TEST_CASE("r7.hpp")
                 if (
                        region < 1
                     or region > 3
-                    or region_pt (pressure, temperature - 0.1) != region
+                    or (
+                            temperature > 273.15
+                        and region_pt (pressure, temperature - 0.1) != region
+                       )
                     or region_pt (pressure, temperature + 0.1) != region
                 ){
                     continue;
@@ -1634,7 +1641,10 @@ TEST_CASE("r7.hpp")
                 if (
                        region < 1
                     or region > 3
-                    or region_pt (p, t - 0.1) != region
+                    or (
+                            t > 273.15
+                        and region_pt (p, t - 0.1) != region
+                       )
                     or region_pt (p, t + 0.1) != region
                 ){
                     continue;
@@ -1863,10 +1873,9 @@ TEST_CASE("r7.hpp")
             CHECK(std::isnan (speed_of_sound_ps (p, s)));
             if (s < 5.210887825e3)
             {
-                if (region_hs (h, s) == 4)
-                {
-                    CHECK_THROWS(temperature_hs (h, s));
-                }
+                // Out of the range of T_sat(h, s).
+                CHECK(region_hs (h, s) == 0);
+                CHECK(std::isnan (temperature_hs (h, s)));
                 return;
             }
             REQUIRE(region_hs (h, s) == 4);
@@ -1984,8 +1993,188 @@ TEST_CASE("r7.hpp")
         CHECK(region_pt (50e6, 280.) == 1);
         CHECK(region_pt (50e6, 1070.) == 2);
         CHECK(region_pt (50e6, 630.) == 3);
-        //CHECK(region_pt (0.353658941e-2 * 1e6, 300.) == 4);
         CHECK(region_pt (10e6, 1100.) == 5);
+    }
+    SUBCASE("saturation line at (p T)")
+    {
+        // Both regions 1 and 2 include the saturation line: it is region 1,
+        // the liquid, at every temperature, and region 2 just below.
+        for (auto t = 273.16; t <= 623.15; t += 0.37)
+        {
+                auto const
+            pressure = saturation_pressure_t (opaque <double> (t));
+            INFO("T = ", t);
+            CHECK(region_pt (pressure, t) == 1);
+            CHECK(region_pt (std::nextafter (pressure, 0.), t) == 2);
+            CHECK(density_pt (pressure, t) == r1::density_pt (pressure, t));
+        }
+    }
+    SUBCASE("outside the ranges")
+    {
+        // The regions are 0, and the general functions NaN, outside the
+        // range of IF97 and of its backward equations, and for NaN
+        // arguments.
+            auto const
+        nan = std::numeric_limits <double>::quiet_NaN ();
+        // At (p, T): 0 < p <= 100 MPa from 273.15 K to 1073.15 K, p <= 50
+        // MPa up to 2273.15 K.
+        for (auto const& [p, t]: {
+              std::pair { nan, 300. }
+            , std::pair { 1e5, nan }
+            , std::pair { 0., 300. }
+            , std::pair { -1., 300. }
+            , std::pair { std::nextafter (100e6, 1e9), 300. }
+            , std::pair { 1e5, std::nextafter (273.15, 0.) }
+            , std::pair { 1e5, std::nextafter (2273.15, 1e4) }
+            , std::pair { std::nextafter (50e6, 1e9), 1500. }
+            , std::pair { std::numeric_limits <double>::infinity (), 300. }
+        })
+        {
+            INFO("p = ", p, ", T = ", t);
+            CHECK(region_pt (opaque <double> (p), t) == 0);
+            CHECK(std::isnan (density_pt (opaque <double> (p), t)));
+            CHECK(std::isnan (massic_enthalpy_tp (t, opaque <double> (p))));
+        }
+        CHECK(region_pt (100e6, 273.15) == 1);
+        CHECK(region_pt (100e6, 700.) == 3);
+        CHECK(region_pt (100e6, 1073.15) == 2);
+        CHECK(region_pt (50e6, 2273.15) == 5);
+        CHECK(region_pt (std::numeric_limits <double>::min (), 300.) == 2);
+        // At (p, h) and (p, s): 0 < p <= 100 MPa, between the isotherms
+        // 273.15 K and 1073.15 K.
+        for (auto const& p: { 100., 1e5, 1e7, 100e6 })
+        {
+            INFO("p = ", p);
+                auto const
+            region_low = p >= saturation_pressure_t (273.15) ? 1 : 2;
+                auto const
+            h_low = region_low == 1
+                ? r1::massic_enthalpy_pt (p, 273.15)
+                : r2::massic_enthalpy_pt (p, 273.15);
+                auto const
+            s_low = region_low == 1
+                ? r1::massic_entropy_pt (p, 273.15)
+                : r2::massic_entropy_pt (p, 273.15);
+                auto const
+            h_high = r2::massic_enthalpy_pt (p, 1073.15);
+                auto const
+            s_high = r2::massic_entropy_pt (p, 1073.15);
+            CHECK(region_ph (p, opaque <double> (h_low)) == region_low);
+            CHECK(region_ph (p, opaque <double> (h_high)) == 2);
+            CHECK(region_ps (p, opaque <double> (s_low)) == region_low);
+            CHECK(region_ps (p, opaque <double> (s_high)) == 2);
+            for (auto const& h: {
+                  std::nextafter (h_low, -1e9)
+                , std::nextafter (h_high, 1e9)
+                , nan
+            })
+            {
+                CHECK(region_ph (p, opaque <double> (h)) == 0);
+                CHECK(std::isnan (temperature_ph (p, opaque <double> (h))));
+                CHECK(std::isnan (density_hp (opaque <double> (h), p)));
+            }
+            for (auto const& s: {
+                  std::nextafter (s_low, -1e9)
+                , std::nextafter (s_high, 1e9)
+                , nan
+            })
+            {
+                CHECK(region_ps (p, opaque <double> (s)) == 0);
+                CHECK(std::isnan (temperature_ps (p, opaque <double> (s))));
+                CHECK(std::isnan (massic_enthalpy_sp (opaque <double> (s), p)));
+            }
+        }
+        for (auto const& p: { nan, 0., std::nextafter (100e6, 1e9) })
+        {
+            INFO("p = ", p);
+            CHECK(region_ph (opaque <double> (p), 1e6) == 0);
+            CHECK(region_ps (opaque <double> (p), 3e3) == 0);
+            CHECK(std::isnan (temperature_ph (opaque <double> (p), 1e6)));
+            CHECK(std::isnan (temperature_ps (opaque <double> (p), 3e3)));
+        }
+        // At (h, s): the pressure and temperature of the backward equations
+        // within 0 < p <= 100 MPa and 273.15 K <= T <= 1073.15 K, within
+        // their accuracy (25 mK, 1e-3 relative); not the states of region 5,
+        // where the equations of region 2 would be extrapolated far out of
+        // their range, nor the two-phase states below s''(623.15 K).
+        for (auto const& t: { 1073.2, 1200., 2273.15 })
+        {
+            for (auto const& p: { 1e3, 1e6, 50e6 })
+            {
+                    auto const
+                h = r5::massic_enthalpy_pt (p, t);
+                    auto const
+                s = r5::massic_entropy_pt (p, t);
+                INFO("p = ", p, ", T = ", t);
+                CHECK(region_hs (opaque <double> (h), s) == 0);
+                CHECK(std::isnan (temperature_hs (opaque <double> (h), s)));
+                CHECK(std::isnan (pressure_sh (s, opaque <double> (h))));
+                CHECK(std::isnan (density_hs (opaque <double> (h), s)));
+            }
+        }
+        for (auto const& t: { 273.16, 400., 623.15 })
+        {
+            for (auto const& x: { 0.01, 0.1, 0.5 })
+            {
+                    auto const
+                p = saturation_pressure_t (t);
+                    auto const
+                h =
+                      (1 - x) * r1::massic_enthalpy_pt (p, t)
+                    + x * r2::massic_enthalpy_pt (p, t);
+                    auto const
+                s =
+                      (1 - x) * r1::massic_entropy_pt (p, t)
+                    + x * r2::massic_entropy_pt (p, t);
+                INFO("T = ", t, ", x = ", x);
+                if (s >= 5.210887825e3) continue;
+                CHECK(region_hs (opaque <double> (h), s) == 0);
+                CHECK(std::isnan (temperature_hs (opaque <double> (h), s)));
+                CHECK(std::isnan (
+                    massic_internal_energy_hs (opaque <double> (h), s)
+                ));
+            }
+        }
+        for (auto const& [h, s]: {
+              std::pair { nan, 4e3 }
+            , std::pair { 2e6, nan }
+            , std::pair { -1e6, 4e3 }
+            , std::pair { 2e6, -1e3 }
+            , std::pair { 1e7, 4e3 }
+            // Below the isotherm 273.15 K, in the two-phase region:
+            // T_sat(h, s) = 92 K.
+            , std::pair { 1e5, 6e3 }
+            // The liquid above 100 MPa, and below 273.15 K.
+            , std::pair {
+                  r1::massic_enthalpy_pt (150e6, 300.)
+                , r1::massic_entropy_pt (150e6, 300.)
+              }
+            , std::pair {
+                  r1::massic_enthalpy_pt (10e6, 260.)
+                , r1::massic_entropy_pt (10e6, 260.)
+              }
+        })
+        {
+            INFO("h = ", h, ", s = ", s);
+            CHECK(region_hs (opaque <double> (h), s) == 0);
+            CHECK(std::isnan (temperature_hs (opaque <double> (h), s)));
+            CHECK(std::isnan (massic_volume_hs (opaque <double> (h), s)));
+        }
+        // On the isotherm 273.15 K, the backward temperature is below it
+        // (SR4-04(2014)'s test value at (1 J/kg, 0): 273.139 K), within the
+        // accuracy of the backward equations; and so is the backward
+        // pressure at 100 MPa.
+        CHECK(region_hs (opaque <double> (0.001e3), 0.) == 1);
+        for (auto const& t: { 273.15, 300., 600. })
+        {
+                auto const
+            h = r1::massic_enthalpy_pt (100e6, t);
+                auto const
+            s = r1::massic_entropy_pt (100e6, t);
+            INFO("T = ", t);
+            CHECK(region_hs (opaque <double> (h), s) == 1);
+            CHECK(not std::isnan (temperature_hs (opaque <double> (h), s)));
+        }
     }
     SUBCASE("region H-S")
     {

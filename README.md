@@ -35,6 +35,13 @@ volume, `h` and `s` for the massic enthalpy and entropy (e.g. `density_pt (p,
 t)`, `massic_enthalpy_dt (rho, t)`). The units are those of the SI: Pa, K,
 kg/m3, J/kg.
 
+The other functions throw nothing: they give NaN where they aren't defined.
+R7's general functions (e.g. `r7::density_pt`, unlike those of a region,
+`r7::r1::density_pt`) give NaN outside the range of IAPWS-IF97 (0 < p <= 100
+MPa from 273.15 K to 1073.15 K, p <= 50 MPa up to 2273.15 K) and of its
+backward equations (at (h, s): not in region 5, nor in the two-phase region
+below s''(623.15 K)).
+
 The functions that find roots take, after their arguments, an initial guess,
 the options of the method and the info to return, each of which may be
 omitted (see `include/calculisto/iapws/detail/root_finding.hpp`). Where the

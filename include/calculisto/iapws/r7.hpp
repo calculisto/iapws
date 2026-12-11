@@ -8930,22 +8930,41 @@ boundary_23_temperature_p (auto const& pressure)
     p = pressure / 1e6;
     return (n4 + sqrt ((p - n5) / n3)) * (1);
 }
+// The ranges of the regions, and of the backward equations.
+    namespace
+detail
+{
+    // Whether (p, T) is in the range of IF97: 0 < p <= 100 MPa from 273.15 K
+    // to 1073.15 K, 0 < p <= 50 MPa up to 2273.15 K. False if p or T is NaN.
+        bool
+    in_range_pt (auto const& pressure, auto const& temperature) noexcept
+    {
+        return
+                pressure > 0
+            and temperature >= 273.15
+            and (
+                       (temperature <= 1073.15 and pressure <= 100e6)
+                    or (temperature <= 2273.15 and pressure <= 50e6)
+                )
+        ;
+    }
+} // namespace detail
+
+// The region of (p, T), or 0 outside the range of IF97 or if p or T is NaN.
+// On the saturation line, p = p_sat(T), which both regions 1 and 2 include,
+// it is region 1, the liquid.
     int
 region_pt (auto const& pressure, auto const& temperature) noexcept
 {
-    if (temperature <= (623.15))
+    if (not detail::in_range_pt (pressure, temperature)) return 0;
+    if (temperature <= 623.15)
     {
-            auto const
-        ps = saturation_pressure_t (temperature);
-        if (pressure > ps) return 1;
-        if (pressure < ps) return 2;
-        return 4;
+        if (pressure >= saturation_pressure_t (temperature)) return 1;
+        return 2;
     }
     if (temperature <= 1073.15)
     {
-            auto const
-        p23 = boundary_23_pressure_t (temperature);
-        if (pressure <= p23) return 2;
+        if (pressure <= boundary_23_pressure_t (temperature)) return 2;
         return 3;
     }
     return 5;
@@ -9498,59 +9517,107 @@ t_b23_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
     sigma = massic_entropy / (5.3e3);
     return sum (n * pow (eta - 0.727, I) * pow (sigma - 0.864, J)) * (900);
 }
+
+    // The region of (h, s) from the boundaries of SR4-04(2014), whether
+    // (h, s) is in range or not.
+        int
+    region_hs_boundaries (
+          auto const& massic_enthalpy
+        , auto const& massic_entropy
+    ) noexcept {
+        // Below s(100 MPa, 623.15 K), region 3 is out of reach, and h_b13_s
+        // out of its range (SR4-04(2014), Section 4.5).
+        if (massic_entropy <= (3.397782955e3))
+        {
+            if (massic_enthalpy <= h_p_1_s (massic_entropy)) return 4;
+            return 1;
+        }
+        if (massic_entropy <= (3.778281340e3))
+        {
+            if (massic_enthalpy <= h_p_1_s (massic_entropy)) return 4;
+            if (massic_enthalpy <= h_b13_s (massic_entropy)) return 1;
+            return 3;
+        }
+        if (massic_entropy <= (4.412021482234e3))
+        {
+            if (massic_enthalpy <= h_p_3a_s (massic_entropy)) return 4;
+            return 3;
+        }
+        if (massic_entropy <= (5.85e3))
+        {
+            if (massic_enthalpy <= h_pp_2c3b_s (massic_entropy)) return 4;
+            if (
+                   massic_entropy  <= (5.048096828e3)
+                or massic_enthalpy <= (2.563592004e6)
+            ){
+                return 3;
+            }
+            if (
+                   massic_entropy  >= (5.260578707e3)
+                or massic_enthalpy >= (2.812942061e6)
+            ){
+                return 2;
+            }
+                auto const
+            t = t_b23_hs (massic_enthalpy, massic_entropy);
+                auto const
+            p = r2::detail::pressure_c_hs (massic_enthalpy, massic_entropy);
+                auto const
+            p23 = boundary_23_pressure_t (t);
+            if (p > p23) return 3;
+            return 2;
+
+        }
+        // Above s''(273.15 K), there is no two-phase state, and h_pp_2ab_s is
+        // out of its range (SR4-04(2014), Section 4.4).
+        if (massic_entropy > (9.155759395e3)) return 2;
+        if (massic_enthalpy <= h_pp_2ab_s (massic_entropy)) return 4;
+        return 2;
+    }
 } // namespace detail
 
+// The region of (h, s), or 0 outside the range of the backward equations of
+// SR4-04(2014), or if h or s is NaN: where the pressure and temperature they
+// give are outside 0 < p <= 100 MPa, 273.15 K <= T <= 1073.15 K (region 5,
+// above, isn't covered), and in the two-phase region below s''(623.15 K) =
+// 5.210887825 kJ/(kg K), where T_sat(h, s) doesn't hold (finding it would
+// take an iteration).
     int
 region_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
-    // Below s(100 MPa, 623.15 K), region 3 is out of reach, and h_b13_s
-    // out of its range (SR4-04(2014), Section 4.5).
-    if (massic_entropy <= (3.397782955e3))
+        auto const&
+    h = massic_enthalpy;
+        auto const&
+    s = massic_entropy;
+    // The backward equations reproduce the basic ones within 25 mK in
+    // temperature (the permissible deviation of IF97's) and 1.4e-4 in
+    // pressure (measured on the boundaries of the range): (p, T) is in range
+    // within 25 mK and 1e-3.
+        auto const
+    in_range = [] (auto const& pressure, auto const& temperature)
     {
-        if (massic_enthalpy <= detail::h_p_1_s (massic_entropy)) return 4;
-        return 1;
-    }
-    if (massic_entropy <= (3.778281340e3))
+        return
+                pressure > 0
+            and pressure <= 100.1e6
+            and temperature >= 273.125
+            and temperature <= 1073.175;
+    };
+    switch (detail::region_hs_boundaries (h, s))
     {
-        if (massic_enthalpy <= detail::h_p_1_s (massic_entropy)) return 4;
-        if (massic_enthalpy <= detail::h_b13_s (massic_entropy)) return 1;
-        return 3;
+        case 1:
+            return in_range (r1::pressure_hs (h, s), r1::temperature_hs (h, s));
+        case 2:
+            return
+                in_range (r2::pressure_hs (h, s), r2::temperature_hs (h, s))
+                * 2;
+        case 3:
+            return
+                in_range (r3::pressure_hs (h, s), r3::temperature_hs (h, s))
+                * 3;
+        default:
+            if (not (s >= 5.210887825e3)) return 0;
+            return (saturation_temperature_hs (h, s) >= 273.15) * 4;
     }
-    if (massic_entropy <= (4.412021482234e3))
-    {
-        if (massic_enthalpy <= detail::h_p_3a_s (massic_entropy)) return 4;
-        return 3;
-    }
-    if (massic_entropy <= (5.85e3))
-    {
-        if (massic_enthalpy <= detail::h_pp_2c3b_s (massic_entropy)) return 4;
-        if (
-               massic_entropy  <= (5.048096828e3)
-            or massic_enthalpy <= (2.563592004e6)
-        ){
-            return 3;
-        }
-        if (
-               massic_entropy  >= (5.260578707e3)
-            or massic_enthalpy >= (2.812942061e6)
-        ){
-            return 2;
-        }
-            auto const
-        t = detail::t_b23_hs (massic_enthalpy, massic_entropy);
-            auto const
-        p = r2::detail::pressure_c_hs (massic_enthalpy, massic_entropy);
-            auto const
-        p23 = boundary_23_pressure_t (t);
-        if (p > p23) return 3;
-        return 2;
-
-    }
-    // Above s''(273.15 K), there is no two-phase state, and h_pp_2ab_s is
-    // out of its range (SR4-04(2014), Section 4.4).
-    if (massic_entropy > (9.155759395e3)) return 2;
-    if (massic_enthalpy <= detail::h_pp_2ab_s (massic_entropy)) return 4;
-    return 2;
 }
 
 // Regions of (p, h) and (p, s) (R7-97(2012), and SR3-03(2014), Section 4,
@@ -9560,10 +9627,46 @@ detail
 {
         auto const
     p_s_623_15 = saturation_pressure_t (623.15);
+        auto const
+    p_s_273_15 = saturation_pressure_t (273.15);
+
+    // Whether (p, h) is in the range of the backward equations: 0 < p <= 100
+    // MPa, between the isotherms 273.15 K and 1073.15 K. False if p or h is
+    // NaN.
+        bool
+    in_range_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
+    {
+        if (not (pressure > 0 and pressure <= 100e6)) return false;
+            auto const
+        minimum = pressure >= p_s_273_15
+            ? r1::massic_enthalpy_pt (pressure, 273.15)
+            : r2::massic_enthalpy_pt (pressure, 273.15);
+        return
+                massic_enthalpy >= minimum
+            and massic_enthalpy <= r2::massic_enthalpy_pt (pressure, 1073.15);
+    }
+
+    // The same for (p, s).
+        bool
+    in_range_ps (auto const& pressure, auto const& massic_entropy) noexcept
+    {
+        if (not (pressure > 0 and pressure <= 100e6)) return false;
+            auto const
+        minimum = pressure >= p_s_273_15
+            ? r1::massic_entropy_pt (pressure, 273.15)
+            : r2::massic_entropy_pt (pressure, 273.15);
+        return
+                massic_entropy >= minimum
+            and massic_entropy <= r2::massic_entropy_pt (pressure, 1073.15);
+    }
 } // namespace detail
+
+// The region of (p, h), or of (p, s), or 0 outside the range of the backward
+// equations or if an argument is NaN.
     int
 region_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
 {
+    if (not detail::in_range_ph (pressure, massic_enthalpy)) return 0;
     if (pressure <= detail::p_s_623_15)
     {
             auto const
@@ -9591,6 +9694,7 @@ region_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
     int
 region_ps (auto const& pressure, auto const& massic_entropy) noexcept
 {
+    if (not detail::in_range_ps (pressure, massic_entropy)) return 0;
     if (pressure <= detail::p_s_623_15)
     {
             auto const
@@ -9780,15 +9884,12 @@ CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
 
     // The saturation of a mixture of given enthalpy and entropy, from the
     // backward equation T_sat(h, s) of SR4-04(2014), which holds from
-    // s''(623.15 K) = 5.210887825 kJ/(kg K) up: below, finding it would take
-    // an iteration.
+    // s''(623.15 K) = 5.210887825 kJ/(kg K) up (region_hs is 4 there only).
         auto
-    saturation_hs (auto const& massic_enthalpy, auto const& massic_entropy)
-    {
-        if (massic_entropy < 5.210887825e3)
-        {
-            throw not_implemented_e {};
-        }
+    saturation_hs (
+          auto const& massic_enthalpy
+        , auto const& massic_entropy
+    ) noexcept {
         return saturation_p (saturation_pressure_t (
             saturation_temperature_hs (massic_enthalpy, massic_entropy)
         ));
@@ -9808,26 +9909,28 @@ CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
 #define CALCULISTO_IAPWS_R7_REGION_4_UNDEFINED(NAME, SATURATION, FRACTION, T) \
     return std::numeric_limits <T>::quiet_NaN ();
 // P-T
-#define CALCULISTO_IAPWS_R7_GEN_PT(NAME)                       \
-    auto                                                       \
-NAME##_pt (auto const& pressure, auto const& temperature)      \
-{                                                              \
-    switch (region_pt (pressure, temperature))                 \
-    {                                                          \
-        case 1: return r1::NAME##_pt (pressure, temperature);  \
-        case 2: return r2::NAME##_pt (pressure, temperature);  \
-        case 3: return r3::NAME##_pt (pressure, temperature);  \
-        case 4:                                                \
-            /* On the saturation line, probably unreachable */ \
-            throw not_implemented_e {};                        \
-        case 5: return r5::NAME##_pt (pressure, temperature);  \
-        default: throw internal_error_e {};                    \
-    }                                                          \
-}                                                              \
-    auto                                                       \
-NAME##_tp (auto const& temperature, auto const& pressure)      \
-{                                                              \
-    return NAME##_pt (pressure, temperature);                  \
+// The general functions give NaN where the region is 0: outside the range
+// of IF97 or of the backward equations, or for NaN arguments.
+#define CALCULISTO_IAPWS_R7_GEN_PT(NAME)                                \
+    auto                                                                \
+NAME##_pt (auto const& pressure, auto const& temperature) noexcept      \
+{                                                                       \
+    switch (region_pt (pressure, temperature))                          \
+    {                                                                   \
+        case 1: return r1::NAME##_pt (pressure, temperature);           \
+        case 2: return r2::NAME##_pt (pressure, temperature);           \
+        case 3: return r3::NAME##_pt (pressure, temperature);           \
+        case 5: return r5::NAME##_pt (pressure, temperature);           \
+        default:                                                        \
+            return std::numeric_limits <                                \
+                decltype (pressure * temperature * 1.)                  \
+            >::quiet_NaN ();                                            \
+    }                                                                   \
+}                                                                       \
+    auto                                                                \
+NAME##_tp (auto const& temperature, auto const& pressure) noexcept      \
+{                                                                       \
+    return NAME##_pt (pressure, temperature);                           \
 }
 CALCULISTO_IAPWS_R7_GEN_PT(massic_volume)
 CALCULISTO_IAPWS_R7_GEN_PT(density)
@@ -9847,7 +9950,7 @@ CALCULISTO_IAPWS_R7_GEN_PT(massic_helmholtz_free_energy)
 
 // H-S
     auto
-pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy)
+pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
     switch (region_hs (massic_enthalpy, massic_entropy))
     {
@@ -9859,18 +9962,22 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy)
                   massic_enthalpy
                 , massic_entropy
             ).pressure;
-        case 5: throw not_implemented_e {};
-        default: throw internal_error_e {};
+        default:
+            return std::numeric_limits <
+                decltype (massic_enthalpy * massic_entropy * 1.)
+            >::quiet_NaN ();
     }
 }
     auto
-pressure_sh (auto const& massic_entropy, auto const& massic_enthalpy)
+pressure_sh (auto const& massic_entropy, auto const& massic_enthalpy) noexcept
 {
     return pressure_hs (massic_enthalpy, massic_entropy);
 }
     auto
-temperature_hs (auto const& massic_enthalpy, auto const& massic_entropy)
-{
+temperature_hs (
+      auto const& massic_enthalpy
+    , auto const& massic_entropy
+) noexcept {
     switch (region_hs (massic_enthalpy, massic_entropy))
     {
         case 1: return r1::temperature_hs (massic_enthalpy, massic_entropy);
@@ -9881,58 +9988,68 @@ temperature_hs (auto const& massic_enthalpy, auto const& massic_entropy)
                   massic_enthalpy
                 , massic_entropy
             ).temperature;
-        case 5: throw not_implemented_e {};
-        default: throw internal_error_e {};
+        default:
+            return std::numeric_limits <
+                decltype (massic_enthalpy * massic_entropy * 1.)
+            >::quiet_NaN ();
     }
 }
     auto
-temperature_sh (auto const& massic_entropy, auto const& massic_enthalpy)
-{
+temperature_sh (
+      auto const& massic_entropy
+    , auto const& massic_enthalpy
+) noexcept {
     return temperature_hs (massic_enthalpy, massic_entropy);
 }
 // The properties at given (h, s) are those of the region of (h, s), at the
 // pressure and temperature of its backward equations, and in region 3, at
 // the density and temperature of its backward equations.
-#define CALCULISTO_IAPWS_R7_GEN_HS(NAME, REGION_4)                  \
-    auto                                                            \
-NAME##_hs (auto const& massic_enthalpy, auto const& massic_entropy) \
-{                                                                   \
-        auto const&                                                 \
-    h = massic_enthalpy;                                            \
-        auto const&                                                 \
-    s = massic_entropy;                                             \
-    switch (region_hs (h, s))                                       \
-    {                                                               \
-        case 1:                                                     \
-            return r1::NAME##_pt (                                  \
-                  r1::pressure_hs (h, s)                            \
-                , r1::temperature_hs (h, s)                         \
-            );                                                      \
-        case 2:                                                     \
-            return r2::NAME##_pt (                                  \
-                  r2::pressure_hs (h, s)                            \
-                , r2::temperature_hs (h, s)                         \
-            );                                                      \
-        case 3:                                                     \
-            return r3::NAME##_dt (                                  \
-                  1 / r3::massic_volume_hs (h, s)                   \
-                , r3::temperature_hs (h, s)                         \
-            );                                                      \
-        case 4:                                                     \
-            CALCULISTO_IAPWS_R7_REGION_4_##REGION_4 (               \
-                  NAME                                              \
-                , detail::saturation_hs (h, s)                      \
-                , detail::vapour_fraction_h (saturation, h)         \
-                , decltype (h * s * 1.)                             \
-            )                                                       \
-        case 5: throw not_implemented_e {};                         \
-        default: throw internal_error_e {};                         \
-    }                                                               \
-}                                                                   \
-    auto                                                            \
-NAME##_sh (auto const& massic_entropy, auto const& massic_enthalpy) \
-{                                                                   \
-    return NAME##_hs (massic_enthalpy, massic_entropy);             \
+#define CALCULISTO_IAPWS_R7_GEN_HS(NAME, REGION_4)                           \
+    auto                                                                     \
+NAME##_hs (                                                                  \
+      auto const& massic_enthalpy                                            \
+    , auto const& massic_entropy                                             \
+) noexcept {                                                                 \
+        auto const&                                                          \
+    h = massic_enthalpy;                                                     \
+        auto const&                                                          \
+    s = massic_entropy;                                                      \
+    switch (region_hs (h, s))                                                \
+    {                                                                        \
+        case 1:                                                              \
+            return r1::NAME##_pt (                                           \
+                  r1::pressure_hs (h, s)                                     \
+                , r1::temperature_hs (h, s)                                  \
+            );                                                               \
+        case 2:                                                              \
+            return r2::NAME##_pt (                                           \
+                  r2::pressure_hs (h, s)                                     \
+                , r2::temperature_hs (h, s)                                  \
+            );                                                               \
+        case 3:                                                              \
+            return r3::NAME##_dt (                                           \
+                  1 / r3::massic_volume_hs (h, s)                            \
+                , r3::temperature_hs (h, s)                                  \
+            );                                                               \
+        case 4:                                                              \
+            CALCULISTO_IAPWS_R7_REGION_4_##REGION_4 (                        \
+                  NAME                                                       \
+                , detail::saturation_hs (h, s)                               \
+                , detail::vapour_fraction_h (saturation, h)                  \
+                , decltype (h * s * 1.)                                      \
+            )                                                                \
+        default:                                                             \
+            return std::numeric_limits <                                     \
+                decltype (h * s * 1.)                                        \
+            >::quiet_NaN ();                                                 \
+    }                                                                        \
+}                                                                            \
+    auto                                                                     \
+NAME##_sh (                                                                  \
+      auto const& massic_entropy                                             \
+    , auto const& massic_enthalpy                                            \
+) noexcept {                                                                 \
+    return NAME##_hs (massic_enthalpy, massic_entropy);                      \
 }
 CALCULISTO_IAPWS_R7_GEN_HS(massic_internal_energy, MIXED)
 CALCULISTO_IAPWS_R7_GEN_HS(massic_isobaric_heat_capacity, UNDEFINED)
@@ -9946,8 +10063,10 @@ CALCULISTO_IAPWS_R7_GEN_HS(massic_gibbs_free_energy, MIXED)
 CALCULISTO_IAPWS_R7_GEN_HS(massic_helmholtz_free_energy, MIXED)
 #undef CALCULISTO_IAPWS_R7_GEN_HS
     auto
-massic_volume_hs (auto const& massic_enthalpy, auto const& massic_entropy)
-{
+massic_volume_hs (
+      auto const& massic_enthalpy
+    , auto const& massic_entropy
+) noexcept {
         auto const&
     h = massic_enthalpy;
         auto const&
@@ -9974,29 +10093,31 @@ massic_volume_hs (auto const& massic_enthalpy, auto const& massic_entropy)
                 , detail::vapour_fraction_h (saturation, h)
             );
         }
-        case 5: throw not_implemented_e {};
-        default: throw internal_error_e {};
+        default:
+            return std::numeric_limits <decltype (h * s * 1.)>::quiet_NaN ();
     }
 }
     auto
-massic_volume_sh (auto const& massic_entropy, auto const& massic_enthalpy)
-{
+massic_volume_sh (
+      auto const& massic_entropy
+    , auto const& massic_enthalpy
+) noexcept {
     return massic_volume_hs (massic_enthalpy, massic_entropy);
 }
     auto
-density_hs (auto const& massic_enthalpy, auto const& massic_entropy)
+density_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
     return 1 / massic_volume_hs (massic_enthalpy, massic_entropy);
 }
     auto
-density_sh (auto const& massic_entropy, auto const& massic_enthalpy)
+density_sh (auto const& massic_entropy, auto const& massic_enthalpy) noexcept
 {
     return density_hs (massic_enthalpy, massic_entropy);
 }
 
 // P-H
     auto
-temperature_ph (auto const& pressure, auto const& massic_enthalpy)
+temperature_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
 {
     // The saturation temperature in the type of the other regions'.
         using
@@ -10007,50 +10128,51 @@ temperature_ph (auto const& pressure, auto const& massic_enthalpy)
         case 2: return r2::temperature_ph (pressure, massic_enthalpy);
         case 3: return r3::temperature_ph (pressure, massic_enthalpy);
         case 4: return saturation_temperature_p (value_t (pressure));
-        case 5: throw not_implemented_e {};
-        default: throw internal_error_e {};
+        default: return std::numeric_limits <value_t>::quiet_NaN ();
     }
 }
     auto
-temperature_hp (auto const& massic_enthalpy, auto const& pressure)
+temperature_hp (auto const& massic_enthalpy, auto const& pressure) noexcept
 {
     return temperature_ph (pressure, massic_enthalpy);
 }
 // The properties at given (p, h) are those of the region of (p, h), at the
 // temperature of its backward equations, and in region 3, at the density
 // and temperature of its backward equations.
-#define CALCULISTO_IAPWS_R7_GEN_PH(NAME, REGION_4)                   \
-    auto                                                             \
-NAME##_ph (auto const& pressure, auto const& massic_enthalpy)        \
-{                                                                    \
-        auto const&                                                  \
-    p = pressure;                                                    \
-        auto const&                                                  \
-    h = massic_enthalpy;                                             \
-    switch (region_ph (p, h))                                        \
-    {                                                                \
-        case 1: return r1::NAME##_pt (p, r1::temperature_ph (p, h)); \
-        case 2: return r2::NAME##_pt (p, r2::temperature_ph (p, h)); \
-        case 3:                                                      \
-            return r3::NAME##_dt (                                   \
-                  1 / r3::massic_volume_ph (p, h)                    \
-                , r3::temperature_ph (p, h)                          \
-            );                                                       \
-        case 4:                                                      \
-            CALCULISTO_IAPWS_R7_REGION_4_##REGION_4 (                \
-                  NAME                                               \
-                , detail::saturation_p (p)                           \
-                , detail::vapour_fraction_h (saturation, h)          \
-                , decltype (p * h * 1.)                              \
-            )                                                        \
-        case 5: throw not_implemented_e {};                          \
-        default: throw internal_error_e {};                          \
-    }                                                                \
-}                                                                    \
-    auto                                                             \
-NAME##_hp (auto const& massic_enthalpy, auto const& pressure)        \
-{                                                                    \
-    return NAME##_ph (pressure, massic_enthalpy);                    \
+#define CALCULISTO_IAPWS_R7_GEN_PH(NAME, REGION_4)                            \
+    auto                                                                      \
+NAME##_ph (auto const& pressure, auto const& massic_enthalpy) noexcept        \
+{                                                                             \
+        auto const&                                                           \
+    p = pressure;                                                             \
+        auto const&                                                           \
+    h = massic_enthalpy;                                                      \
+    switch (region_ph (p, h))                                                 \
+    {                                                                         \
+        case 1: return r1::NAME##_pt (p, r1::temperature_ph (p, h));          \
+        case 2: return r2::NAME##_pt (p, r2::temperature_ph (p, h));          \
+        case 3:                                                               \
+            return r3::NAME##_dt (                                            \
+                  1 / r3::massic_volume_ph (p, h)                             \
+                , r3::temperature_ph (p, h)                                   \
+            );                                                                \
+        case 4:                                                               \
+            CALCULISTO_IAPWS_R7_REGION_4_##REGION_4 (                         \
+                  NAME                                                        \
+                , detail::saturation_p (p)                                    \
+                , detail::vapour_fraction_h (saturation, h)                   \
+                , decltype (p * h * 1.)                                       \
+            )                                                                 \
+        default:                                                              \
+            return std::numeric_limits <                                      \
+                decltype (p * h * 1.)                                         \
+            >::quiet_NaN ();                                                  \
+    }                                                                         \
+}                                                                             \
+    auto                                                                      \
+NAME##_hp (auto const& massic_enthalpy, auto const& pressure) noexcept        \
+{                                                                             \
+    return NAME##_ph (pressure, massic_enthalpy);                             \
 }
 CALCULISTO_IAPWS_R7_GEN_PH(massic_internal_energy, MIXED)
 CALCULISTO_IAPWS_R7_GEN_PH(massic_entropy, MIXED)
@@ -10065,7 +10187,7 @@ CALCULISTO_IAPWS_R7_GEN_PH(massic_gibbs_free_energy, MIXED)
 CALCULISTO_IAPWS_R7_GEN_PH(massic_helmholtz_free_energy, MIXED)
 #undef CALCULISTO_IAPWS_R7_GEN_PH
     auto
-massic_volume_ph (auto const& pressure, auto const& massic_enthalpy)
+massic_volume_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
 {
         auto const&
     p = pressure;
@@ -10085,29 +10207,29 @@ massic_volume_ph (auto const& pressure, auto const& massic_enthalpy)
                 , detail::vapour_fraction_h (saturation, h)
             );
         }
-        case 5: throw not_implemented_e {};
-        default: throw internal_error_e {};
+        default:
+            return std::numeric_limits <decltype (p * h * 1.)>::quiet_NaN ();
     }
 }
     auto
-massic_volume_hp (auto const& massic_enthalpy, auto const& pressure)
+massic_volume_hp (auto const& massic_enthalpy, auto const& pressure) noexcept
 {
     return massic_volume_ph (pressure, massic_enthalpy);
 }
     auto
-density_ph (auto const& pressure, auto const& massic_enthalpy)
+density_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
 {
     return 1 / massic_volume_ph (pressure, massic_enthalpy);
 }
     auto
-density_hp (auto const& massic_enthalpy, auto const& pressure)
+density_hp (auto const& massic_enthalpy, auto const& pressure) noexcept
 {
     return density_ph (pressure, massic_enthalpy);
 }
 
 // P-S
     auto
-temperature_ps (auto const& pressure, auto const& massic_entropy)
+temperature_ps (auto const& pressure, auto const& massic_entropy) noexcept
 {
     // The saturation temperature in the type of the other regions'.
         using
@@ -10118,50 +10240,51 @@ temperature_ps (auto const& pressure, auto const& massic_entropy)
         case 2: return r2::temperature_ps (pressure, massic_entropy);
         case 3: return r3::temperature_ps (pressure, massic_entropy);
         case 4: return saturation_temperature_p (value_t (pressure));
-        case 5: throw not_implemented_e {};
-        default: throw internal_error_e {};
+        default: return std::numeric_limits <value_t>::quiet_NaN ();
     }
 }
     auto
-temperature_sp (auto const& massic_entropy, auto const& pressure)
+temperature_sp (auto const& massic_entropy, auto const& pressure) noexcept
 {
     return temperature_ps (pressure, massic_entropy);
 }
 // The properties at given (p, s) are those of the region of (p, s), at the
 // temperature of its backward equations, and in region 3, at the density
 // and temperature of its backward equations.
-#define CALCULISTO_IAPWS_R7_GEN_PS(NAME, REGION_4)                   \
-    auto                                                             \
-NAME##_ps (auto const& pressure, auto const& massic_entropy)         \
-{                                                                    \
-        auto const&                                                  \
-    p = pressure;                                                    \
-        auto const&                                                  \
-    s = massic_entropy;                                              \
-    switch (region_ps (p, s))                                        \
-    {                                                                \
-        case 1: return r1::NAME##_pt (p, r1::temperature_ps (p, s)); \
-        case 2: return r2::NAME##_pt (p, r2::temperature_ps (p, s)); \
-        case 3:                                                      \
-            return r3::NAME##_dt (                                   \
-                  1 / r3::massic_volume_ps (p, s)                    \
-                , r3::temperature_ps (p, s)                          \
-            );                                                       \
-        case 4:                                                      \
-            CALCULISTO_IAPWS_R7_REGION_4_##REGION_4 (                \
-                  NAME                                               \
-                , detail::saturation_p (p)                           \
-                , detail::vapour_fraction_s (saturation, s)          \
-                , decltype (p * s * 1.)                              \
-            )                                                        \
-        case 5: throw not_implemented_e {};                          \
-        default: throw internal_error_e {};                          \
-    }                                                                \
-}                                                                    \
-    auto                                                             \
-NAME##_sp (auto const& massic_entropy, auto const& pressure)         \
-{                                                                    \
-    return NAME##_ps (pressure, massic_entropy);                     \
+#define CALCULISTO_IAPWS_R7_GEN_PS(NAME, REGION_4)                            \
+    auto                                                                      \
+NAME##_ps (auto const& pressure, auto const& massic_entropy) noexcept         \
+{                                                                             \
+        auto const&                                                           \
+    p = pressure;                                                             \
+        auto const&                                                           \
+    s = massic_entropy;                                                       \
+    switch (region_ps (p, s))                                                 \
+    {                                                                         \
+        case 1: return r1::NAME##_pt (p, r1::temperature_ps (p, s));          \
+        case 2: return r2::NAME##_pt (p, r2::temperature_ps (p, s));          \
+        case 3:                                                               \
+            return r3::NAME##_dt (                                            \
+                  1 / r3::massic_volume_ps (p, s)                             \
+                , r3::temperature_ps (p, s)                                   \
+            );                                                                \
+        case 4:                                                               \
+            CALCULISTO_IAPWS_R7_REGION_4_##REGION_4 (                         \
+                  NAME                                                        \
+                , detail::saturation_p (p)                                    \
+                , detail::vapour_fraction_s (saturation, s)                   \
+                , decltype (p * s * 1.)                                       \
+            )                                                                 \
+        default:                                                              \
+            return std::numeric_limits <                                      \
+                decltype (p * s * 1.)                                         \
+            >::quiet_NaN ();                                                  \
+    }                                                                         \
+}                                                                             \
+    auto                                                                      \
+NAME##_sp (auto const& massic_entropy, auto const& pressure) noexcept         \
+{                                                                             \
+    return NAME##_ps (pressure, massic_entropy);                              \
 }
 CALCULISTO_IAPWS_R7_GEN_PS(massic_internal_energy, MIXED)
 CALCULISTO_IAPWS_R7_GEN_PS(massic_enthalpy, MIXED)
@@ -10176,7 +10299,7 @@ CALCULISTO_IAPWS_R7_GEN_PS(massic_gibbs_free_energy, MIXED)
 CALCULISTO_IAPWS_R7_GEN_PS(massic_helmholtz_free_energy, MIXED)
 #undef CALCULISTO_IAPWS_R7_GEN_PS
     auto
-massic_volume_ps (auto const& pressure, auto const& massic_entropy)
+massic_volume_ps (auto const& pressure, auto const& massic_entropy) noexcept
 {
         auto const&
     p = pressure;
@@ -10196,22 +10319,22 @@ massic_volume_ps (auto const& pressure, auto const& massic_entropy)
                 , detail::vapour_fraction_s (saturation, s)
             );
         }
-        case 5: throw not_implemented_e {};
-        default: throw internal_error_e {};
+        default:
+            return std::numeric_limits <decltype (p * s * 1.)>::quiet_NaN ();
     }
 }
     auto
-massic_volume_sp (auto const& massic_entropy, auto const& pressure)
+massic_volume_sp (auto const& massic_entropy, auto const& pressure) noexcept
 {
     return massic_volume_ps (pressure, massic_entropy);
 }
     auto
-density_ps (auto const& pressure, auto const& massic_entropy)
+density_ps (auto const& pressure, auto const& massic_entropy) noexcept
 {
     return 1 / massic_volume_ps (pressure, massic_entropy);
 }
     auto
-density_sp (auto const& massic_entropy, auto const& pressure)
+density_sp (auto const& massic_entropy, auto const& pressure) noexcept
 {
     return density_ps (pressure, massic_entropy);
 }
