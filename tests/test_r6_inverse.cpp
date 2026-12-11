@@ -13,6 +13,7 @@
     using namespace calculisto::thermodynamics::h2o::iapws::r6;
 #include <calculisto/finite_difference/finite_difference.hpp>
     using calculisto::finite_difference::central_finite_difference;
+    using calculisto::finite_difference::check_derivative;
 
 // Each function computes in the type of its arguments, at least double:
 // long double if one of them is a long double.
@@ -897,8 +898,7 @@ TEST_CASE("r6_inverse.hpp")
         // Newton's method converges with a wrong Jacobian matrix too, only
         // more slowly: check the matrices of the saturation systems against
         // central finite differences of their functions, at saturation
-        // states (measured: within 2.5e-8 of the largest entry of the row,
-        // 7.8e-11 but for an entry that cancels to rounding noise).
+        // states, within the noise of both (check_derivative).
         for (auto const temperature: { 300., 450., 600., 640. })
         {
             INFO("T = ", temperature);
@@ -939,41 +939,38 @@ TEST_CASE("r6_inverse.hpp")
                         : r6_inverse::detail::f_saturation (y, tau);
                 };
                     auto const
-                jacobian = at_pressure
-                    ? r6_inverse::detail::j_saturation_p (x, pi_per_tau)
-                    : r6_inverse::detail::j_saturation (x, tau);
+                jacobian = [&] (std::array <double, 3> const& y)
+                {
+                    return at_pressure
+                        ? r6_inverse::detail::j_saturation_p (y, pi_per_tau)
+                        : r6_inverse::detail::j_saturation (y, tau);
+                };
                 for (auto i = 0u; i < 3; ++i)
                 {
-                    // The errors relative to the largest entry of the row:
-                    // some entries are differences of large terms, which
-                    // nearly cancel.
-                        auto const
-                    scale = std::max ({
-                          fabs (jacobian[i][0])
-                        , fabs (jacobian[i][1])
-                        , fabs (jacobian[i][2])
-                    });
                     for (auto k = 0u; k < 3; ++k)
                     {
                         INFO("row ", i, ", column ", k);
+                        // The function and the entry of the matrix, of the
+                        // unknown k, the others fixed.
                             auto const
-                        component = [&] (double const& value)
+                        with = [&] (double const& value)
                         {
                                 auto
                             y = x;
                             y[k] = value;
-                            return function (y)[i];
+                            return y;
                         };
-                            auto const
-                        finite_difference = central_finite_difference <
-                              0
-                            , 1
-                            , 4
-                        > (component, 1e-4 * x[k], x[k]);
-                        CHECK(
-                               fabs (jacobian[i][k] - finite_difference)
-                            <= 1e-6 * scale
-                        );
+                        CHECK(check_derivative (
+                              [&] (double value)
+                              {
+                                  return function (with (value))[i];
+                              }
+                            , [&] (double value)
+                              {
+                                  return jacobian (with (value))[i][k];
+                              }
+                            , x[k]
+                        ));
                     }
                 }
             }
@@ -982,48 +979,52 @@ TEST_CASE("r6_inverse.hpp")
     SUBCASE("R6: Derivative of density w.r.t. temperature at fixed pressure")
     {
         // Here because it needs r6_inverse. Against central differences of
-        // order 4 of the density at the pressure of each state of Table 7,
-        // with a relative step of 1e-4: within 1e-8 relative (measured:
-        // 5.1e-9). Next to the critical point (647 K, 358 kg/m3), the
-        // density varies too steeply with the temperature for that step:
-        // there, a step of 1e-8 and a tolerance of 1e-6 (measured: 7.4e-8).
+        // the density at the pressure of each state of Table 7, within the
+        // noise of both (check_derivative), in T - T_c, the scale on which
+        // the density varies next to the critical point (647 K, 358 kg/m3).
         for (auto const& e: r6::detail::table_7)
         {
             INFO("D= ", e.D, ", T= ", e.T);
                 auto const
-            near_critical = e.T == 647.;
-                auto const
-            temperature_step = (near_critical ? 1e-8 : 1e-4) * e.T;
-                auto const
-            tolerance = near_critical ? 1e-6 : 1e-8;
-                auto const
-            pressure = r6::pressure_dt (e.D, e.T);
-                auto const
-            density = [] (double const& t, double const& p)
+            density = [] (double const& u, double const& p)
             {
-                return r6_inverse::density_tp (t, p);
+                return r6_inverse::density_tp (critical_temperature + u, p);
             };
                 auto const
-            d_density_d_temperature = [] (double const& t, double const& p)
+            d_density_d_temperature = [] (double const& u, double const& p)
             {
+                    auto const
+                t = critical_temperature + u;
                 return d_density_d_temperature_at_pressure_dt (
                       r6_inverse::density_tp (t, p)
                     , t
                 );
             };
-            CHECK(within_relative (
-                  d_density_d_temperature_at_pressure_dt (e.D, e.T)
-                , central_finite_difference <0
-                , 1
-                , 4> (density, temperature_step, e.T, pressure)
-                , tolerance
+                auto const
+            d2_density_d_temperature2 = [] (double const& u, double const& p)
+            {
+                    auto const
+                t = critical_temperature + u;
+                return d2_density_d_temperature2_at_pressure_dt (
+                      r6_inverse::density_tp (t, p)
+                    , t
+                );
+            };
+                auto const
+            difference = e.T - critical_temperature;
+                auto const
+            pressure = r6::pressure_dt (e.D, e.T);
+            CHECK(check_derivative (
+                  density
+                , d_density_d_temperature
+                , difference
+                , pressure
             ));
-            CHECK(within_relative (
-                  d2_density_d_temperature2_at_pressure_dt (e.D, e.T)
-                , central_finite_difference <0
-                , 1
-                , 4> (d_density_d_temperature, temperature_step, e.T, pressure)
-                , tolerance
+            CHECK(check_derivative (
+                  d_density_d_temperature
+                , d2_density_d_temperature2
+                , difference
+                , pressure
             ));
         }
     }

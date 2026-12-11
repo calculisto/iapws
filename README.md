@@ -96,8 +96,8 @@ https://calcul-isto.cnrs-orleans.fr/misc/diagrams.
 - [CMake](https://cmake.org) 3.25 or later, to install the library or run the
   tests.
 - To run the tests, the [doctest](https://github.com/doctest/doctest) library,
-  version 2.5 or later, and the [finite_difference][fd] library, version 0.1.
-  If they aren't installed, CMake downloads them.
+  version 2.5 or later, and the [finite_difference][fd] library, version 0.1,
+  0.1.1 or later. If they aren't installed, CMake downloads them.
 
 ## Installation
 This is a header-only library. It can be used in any of these ways:

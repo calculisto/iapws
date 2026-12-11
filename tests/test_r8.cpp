@@ -10,7 +10,7 @@
     using namespace calculisto::thermodynamics::h2o::iapws;
     using namespace calculisto::thermodynamics::h2o::iapws::r8;
     using namespace calculisto::thermodynamics::h2o::iapws::r6;
-    using calculisto::finite_difference::central_finite_difference;
+    using calculisto::finite_difference::check_derivative;
 
 // Each function computes in the type of its arguments, at least double:
 // long double if one of them is a long double. The functions have no
@@ -317,10 +317,9 @@ TEST_CASE("r8.hpp")
     }
     SUBCASE("Derivatives in density and temperature")
     {
-        // Against central differences of accuracy 4, with steps of 1e-3
-        // relative, at the states of Table 12 of Fernandez et al. (1997):
-        // within 1e-7 relative (measured: 1.2e-8 at worst, at 270 K, near
-        // the singularity of g at 228 K).
+        // Against central differences, within the noise of both
+        // (check_derivative), at the states of Table 12 of Fernandez et al.
+        // (1997).
         for (auto const& [pressure, temperature]: {
               std::array { 0.101325e6, 270. }
             , std::array { 0.101325e6, 300. }
@@ -335,27 +334,6 @@ TEST_CASE("r8.hpp")
         {
                 auto const
             density = r6_inverse::density_pt (pressure, temperature);
-            // Central differences in density and in temperature.
-                auto const
-            d_density = [&] (auto const& function)
-            {
-                return central_finite_difference <0, 1, 4> (
-                      function
-                    , 1e-3 * density
-                    , density
-                    , temperature
-                );
-            };
-                auto const
-            d_temperature = [&] (auto const& function)
-            {
-                return central_finite_difference <1, 1, 4> (
-                      function
-                    , 1e-3 * temperature
-                    , density
-                    , temperature
-                );
-            };
             // The functions differentiated.
                 auto const
             epsilon = relative_permittivity_dt <double, double>;
@@ -372,45 +350,44 @@ TEST_CASE("r8.hpp")
                     , double
                   >;
             INFO("p = ", pressure, ", T = ", temperature);
-            CHECK(within_relative (
-                  d_relative_permittivity_d_density_at_temperature_dt (
-                        density
-                      , temperature
-                  )
-                , d_density (epsilon)
-                , 1e-7
+            CHECK(check_derivative <0> (
+                  epsilon
+                , d_epsilon_d_density
+                , density
+                , temperature
             ));
-            CHECK(within_relative (
-                  d_relative_permittivity_d_temperature_at_density_dt (
-                        density
-                      , temperature
-                  )
-                , d_temperature (epsilon)
-                , 1e-7
+            CHECK(check_derivative <1> (
+                  epsilon
+                , d_epsilon_d_temperature
+                , density
+                , temperature
             ));
-            CHECK(within_relative (
-                  d2_relative_permittivity_d_density2_at_temperature_dt (
-                        density
-                      , temperature
-                  )
-                , d_density (d_epsilon_d_density)
-                , 1e-7
+            CHECK(check_derivative <0> (
+                  d_epsilon_d_density
+                , d2_relative_permittivity_d_density2_at_temperature_dt <
+                      double
+                    , double
+                  >
+                , density
+                , temperature
             ));
-            CHECK(within_relative (
-                  d2_relative_permittivity_d_temperature2_at_density_dt (
-                        density
-                      , temperature
-                  )
-                , d_temperature (d_epsilon_d_temperature)
-                , 1e-7
+            CHECK(check_derivative <1> (
+                  d_epsilon_d_temperature
+                , d2_relative_permittivity_d_temperature2_at_density_dt <
+                      double
+                    , double
+                  >
+                , density
+                , temperature
             ));
-            CHECK(within_relative (
-                  d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_dt (
-                        density
-                      , temperature
-                  )
-                , d_temperature (d_epsilon_d_density)
-                , 1e-7
+            CHECK(check_derivative <1> (
+                  d_epsilon_d_density
+                , d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_dt <
+                      double
+                    , double
+                  >
+                , density
+                , temperature
             ));
         }
     }

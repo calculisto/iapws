@@ -10,7 +10,7 @@
 #include <calculisto/iapws/r6.hpp>
 #include <calculisto/iapws/r6_inverse.hpp>
     using namespace calculisto::thermodynamics::h2o::iapws::g12;
-    using calculisto::finite_difference::central_finite_difference;
+    using calculisto::finite_difference::check_derivative;
 
 // Each function computes in the type of its arguments, at least double.
     namespace
@@ -265,27 +265,11 @@ TEST_CASE("g12.hpp")
     {
         // At the states of Table 5, the Gibbs free energy, the enthalpy and
         // the Helmholtz free energy have the derivatives of the
-        // thermodynamic relations, within the error of central differences
-        // of 4th order (measured, with steps of 0.1 K and 0.1 MPa: 7.7e-9
-        // for the entropy, 2.9e-12 for the volume, 9.6e-9 for the heat
-        // capacity, 5.6e-8 for the derivative of f, small at 273.15 K).
+        // thermodynamic relations, against central differences within the
+        // noise of both (check_derivative): s = -(dg/dT)_p, v = (dg/dp)_T,
+        // c_p = (dh/dT)_p, (df/dp)_T = p kappa_T v.
         // The isentropic compressibility is 1 / (rho w^2), and
         // u - f = h - g = T s, within 2 eps (measured: 1 eps).
-            auto const
-        gibbs_free_energy = [] (double t, double p)
-        {
-            return massic_gibbs_free_energy_tp (t, p);
-        };
-            auto const
-        enthalpy = [] (double t, double p)
-        {
-            return massic_enthalpy_tp (t, p);
-        };
-            auto const
-        helmholtz_free_energy = [] (double t, double p)
-        {
-            return massic_helmholtz_free_energy_tp (t, p);
-        };
         for (auto const& [t, p]: {
               std::pair { 273.15, 0.101325e6 }
             , std::pair { 235.15, 0.101325e6 }
@@ -295,46 +279,41 @@ TEST_CASE("g12.hpp")
         })
         {
             INFO("T = ", t, ", p = ", p);
-            CHECK(within_relative (
-                  -central_finite_difference <0, 1, 4> (
-                     gibbs_free_energy
-                   , 0.1
-                   , t
-                   , p
-                  )
-                , massic_entropy_tp (t, p)
-                , 2e-8
+            CHECK(check_derivative <0> (
+                  massic_gibbs_free_energy_tp <double, double>
+                , [] (double temperature, double pressure)
+                  {
+                      return -massic_entropy_tp (temperature, pressure);
+                  }
+                , t
+                , p
             ));
-            CHECK(within_relative (
-                  central_finite_difference <1, 1, 4> (
-                     gibbs_free_energy
-                   , 1e5
-                   , t
-                   , p
-                  )
-                , massic_volume_tp (t, p)
-                , 1e-11
+            CHECK(check_derivative <1> (
+                  massic_gibbs_free_energy_tp <double, double>
+                , massic_volume_tp <double, double>
+                , t
+                , p
             ));
-                auto const
-            heat_capacity = massic_isobaric_heat_capacity_tp (t, p);
-            CHECK(within_relative (
-                  central_finite_difference <0, 1, 4> (enthalpy, 0.1, t, p)
-                , heat_capacity
-                , 2e-8
+            CHECK(check_derivative <0> (
+                  massic_enthalpy_tp <double, double>
+                , massic_isobaric_heat_capacity_tp <double, double>
+                , t
+                , p
             ));
-                auto const
-            d_helmholtz_free_energy_d_pressure = p
-                * isothermal_compressibility_tp (t, p)
-                * massic_volume_tp (t, p);
-            CHECK(within_relative (
-                  central_finite_difference <1, 1, 4> (
-                     helmholtz_free_energy
-                   , 1e5
-                   , t
-                   , p
-                  )
-                , d_helmholtz_free_energy_d_pressure
-                , 1e-7
+            CHECK(check_derivative <1> (
+                  massic_helmholtz_free_energy_tp <double, double>
+                , [] (double temperature, double pressure)
+                  {
+                      return
+                            pressure
+                          * isothermal_compressibility_tp (
+                                  temperature
+                                , pressure
+                            )
+                          * massic_volume_tp (temperature, pressure);
+                  }
+                , t
+                , p
             ));
                 auto const
             density = density_tp (t, p);

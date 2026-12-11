@@ -789,17 +789,20 @@ TEST_CASE("r7.hpp")
             , 5e-9
         ));
         // The properties without check values, against their definitions
-        // at the same states: alpha_v = (dv/dT)_p / v, kappa_T =
-        // -(dv/dp)_T / v, beta_p = (dp/dT)_v / p = -(dv/dT)_p / (dv/dp)_T
-        // / p, the isothermal stress coefficient -(dp/dv)_T / p, f = g - p v.
-        // Measured: within 4.7e-12 with central differences (of accuracy
-        // 4) of steps 100 Pa and 0.01 K, whose rounding reaches 4.7e-10
-        // with steps of 1e-4 K; f within 1.1e-15.
+        // at the same states: alpha_v = (dv/dT)_p / v and kappa_T =
+        // -(dv/dp)_T / v against central differences, within the noise of
+        // both (check_derivative); beta_p = (dp/dT)_v / p = -(dv/dT)_p /
+        // (dv/dp)_T / p and the isothermal stress coefficient -(dp/dv)_T / p,
+        // combinations of derivatives, against those of central differences
+        // (of accuracy 4) of steps 100 Pa and 0.01 K: within 1e-10 (measured:
+        // 4.7e-12; the rounding reaches 4.7e-10 with steps of 1e-4 K);
+        // f = g - p v within 1.1e-15.
         for (auto [p, t]: { std::array { 1.0e6, 450. }
                           , std::array { 1.0e6, 440. }
                           , std::array { 1.5e6, 450. } })
         {
                 using calculisto::finite_difference::central_finite_difference;
+                using calculisto::finite_difference::check_derivative;
                 namespace m = r2_metastable_vapor;
                 auto const
             volume = [] (double pressure, double temperature)
@@ -814,15 +817,33 @@ TEST_CASE("r7.hpp")
             d_v_d_p = central_finite_difference <0, 1, 4> (volume, 100., p, t);
             INFO("p = ", p, ", T = ", t);
             CHECK(m::density_pt (p, t) == 1 / v);
-            CHECK(within_relative (
-                  m::isobaric_cubic_expansion_coefficient_pt (p, t)
-                , d_v_d_t / v
-                , 1e-10
+            CHECK(check_derivative <1> (
+                  volume
+                , [] (double pressure, double temperature)
+                  {
+                      return
+                            m::isobaric_cubic_expansion_coefficient_pt (
+                                  pressure
+                                , temperature
+                            )
+                          * m::massic_volume_pt (pressure, temperature);
+                  }
+                , p
+                , t
             ));
-            CHECK(within_relative (
-                  m::isothermal_compressibility_pt (p, t)
-                , -d_v_d_p / v
-                , 1e-10
+            CHECK(check_derivative <0> (
+                  volume
+                , [] (double pressure, double temperature)
+                  {
+                      return
+                          - m::isothermal_compressibility_pt (
+                                  pressure
+                                , temperature
+                            )
+                          * m::massic_volume_pt (pressure, temperature);
+                  }
+                , p
+                , t
             ));
             CHECK(within_relative (
                   m::relative_pressure_coefficient_pt (p, t)
