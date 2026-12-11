@@ -4,6 +4,7 @@
 #include <cmath>
 #include <limits>
 #include <string>
+#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <calculisto/finite_difference/finite_difference.hpp>
@@ -2557,6 +2558,89 @@ TEST_CASE("r7.hpp")
         CHECK(region_ps (   50e6,  4.5e3) == 3);
         CHECK(region_ps (  100e6,  5.0e3) == 3);
         // 4?
+    }
+    SUBCASE("functions of swapped variables")
+    {
+        // The functions of (T, p), (h, p), (s, p) and (s, h) are those of
+        // (p, T), (p, h), (p, s) and (h, s): in regions 1, 2, 3, and in the
+        // two-phase region at 1 MPa.
+        for (auto const& [p_value, t_value, mix]: {
+              std::tuple { 1e5, 300., 0. }
+            , std::tuple { 1e6, 500., 0. }
+            , std::tuple { 30e6, 650., 0. }
+            , std::tuple { 80e6, 700., 0. }
+            , std::tuple { 10e6, 900., 0. }
+            , std::tuple { 1e6, 0., 0.25 }
+            , std::tuple { 1e6, 0., 0.75 }
+        })
+        {
+                auto const
+            p = opaque <double> (p_value);
+                auto const
+            t = opaque <double> (t_value);
+            // In the two-phase region, h is that of a mixture with a mass
+            // fraction mix of vapour.
+                auto const
+            h = mix == 0
+                ? massic_enthalpy_pt (p, t)
+                : (1 - mix) * r1::massic_enthalpy_pt (
+                      p
+                    , saturation_temperature_p (p)
+                  )
+                  + mix * r2::massic_enthalpy_pt (
+                      p
+                    , saturation_temperature_p (p)
+                  );
+                auto const
+            s = massic_entropy_ph (p, h);
+            // The same value, or NaN for both (e.g. the heat capacities in
+            // the two-phase region, and the functions of (h, s) below
+            // s''(623.15 K)).
+                auto const
+            same = [] (double a, double b)
+            {
+                return a == b or (std::isnan (a) and std::isnan (b));
+            };
+            INFO("p = ", p, ", h = ", h, ", s = ", s);
+            CHECK(same (massic_entropy_hp (h, p), massic_entropy_ph (p, h)));
+            CHECK(same (massic_enthalpy_sp (s, p), massic_enthalpy_ps (p, s)));
+            CHECK(same (temperature_hp (h, p), temperature_ph (p, h)));
+            CHECK(same (temperature_sp (s, p), temperature_ps (p, s)));
+            CHECK(same (temperature_sh (s, h), temperature_hs (h, s)));
+            CHECK(same (pressure_sh (s, h), pressure_hs (h, s)));
+            if (mix == 0)
+            {
+                CHECK(same (
+                      massic_enthalpy_tp (t, p)
+                    , massic_enthalpy_pt (p, t)
+                ));
+                CHECK(same (
+                      massic_entropy_tp (t, p)
+                    , massic_entropy_pt (p, t)
+                ));
+            }
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                 \
+            CHECK(same (NAME##_hp (h, p), NAME##_ph (p, h)));                \
+            CHECK(same (NAME##_sp (s, p), NAME##_ps (p, s)));                \
+            CHECK(same (NAME##_sh (s, h), NAME##_hs (h, s)));                \
+            if (mix == 0)                                                    \
+            {                                                                \
+                CHECK(same (NAME##_tp (t, p), NAME##_pt (p, t)));            \
+            }
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_volume)
+            CALCULISTO_IAPWS_TEST_FUNCTION(density)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_internal_energy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_gibbs_free_energy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_helmholtz_free_energy)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
+            CALCULISTO_IAPWS_TEST_FUNCTION(massic_isochoric_heat_capacity)
+            CALCULISTO_IAPWS_TEST_FUNCTION(speed_of_sound)
+            CALCULISTO_IAPWS_TEST_FUNCTION(isobaric_cubic_expansion_coefficient)
+            CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_compressibility)
+            CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_stress_coefficient)
+            CALCULISTO_IAPWS_TEST_FUNCTION(relative_pressure_coefficient)
+#undef CALCULISTO_IAPWS_TEST_FUNCTION
+        }
     }
     SUBCASE("main API")
     {

@@ -976,4 +976,47 @@ SUBCASE("isobaric heat capacity")
         ));
     }
 }
+SUBCASE("functions of (T rho)")
+{
+    // The functions of (T, rho) are those of (rho, T).
+    for (auto const& e: r6::detail::table_7)
+    {
+        INFO("D = ", e.D, ", T = ", e.T);
+            auto const
+        d = opaque <double> (e.D);
+            auto const
+        t = opaque <double> (e.T);
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                 \
+        CHECK(NAME##_td (t, d) == NAME##_dt (d, t));
+        CALCULISTO_IAPWS_TEST_FUNCTION(pressure)
+        CALCULISTO_IAPWS_TEST_FUNCTION(massic_internal_energy)
+        CALCULISTO_IAPWS_TEST_FUNCTION(massic_entropy)
+        CALCULISTO_IAPWS_TEST_FUNCTION(massic_enthalpy)
+        CALCULISTO_IAPWS_TEST_FUNCTION(massic_isochoric_heat_capacity)
+        CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
+        CALCULISTO_IAPWS_TEST_FUNCTION(massic_gibbs_free_energy)
+        CALCULISTO_IAPWS_TEST_FUNCTION(massic_helmholtz_free_energy)
+        CALCULISTO_IAPWS_TEST_FUNCTION(speed_of_sound)
+        CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_stress_coefficient)
+        CALCULISTO_IAPWS_TEST_FUNCTION(relative_pressure_coefficient)
+        CALCULISTO_IAPWS_TEST_FUNCTION(isobaric_cubic_expansion_coefficient)
+        CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_compressibility)
+        CALCULISTO_IAPWS_TEST_FUNCTION(isentropic_compressibility)
+        CALCULISTO_IAPWS_TEST_FUNCTION(joule_thomson_coefficient)
+        CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_throttling_coefficient)
+        CALCULISTO_IAPWS_TEST_FUNCTION(
+            isentropic_temperature_pressure_coefficient
+        )
+        CALCULISTO_IAPWS_TEST_FUNCTION(d_pressure_d_density_at_temperature)
+        CALCULISTO_IAPWS_TEST_FUNCTION(d_density_d_temperature_at_pressure)
+        CALCULISTO_IAPWS_TEST_FUNCTION(d2_density_d_temperature2_at_pressure)
+        CALCULISTO_IAPWS_TEST_FUNCTION(
+            d_density_d_temperature_at_pressure_d_temperature_at_density
+        )
+        CALCULISTO_IAPWS_TEST_FUNCTION(
+            d_density_d_temperature_at_pressure_d_density_at_temperature
+        )
+#undef CALCULISTO_IAPWS_TEST_FUNCTION
+    }
+}
 } // TEST_CASE("r6.hpp")
