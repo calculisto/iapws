@@ -22,7 +22,7 @@ r6_95_2018
 // The initial guess of the density at (p, T): that of IF97 (R7), from the
 // region of (p, T), extrapolated outside its range (e.g. supercooled water),
 // or 1000 kg/m3 above its pressures.
-    auto
+    constexpr auto
 initial_density_pt (
       auto const& pressure
     , auto const& temperature
@@ -520,11 +520,11 @@ saturation_temperature_p (
 }
 
 // Temperature
-    auto
+    constexpr auto
 initial_temperature_pd (
       auto const& pressure
     , auto const& density
-){
+) noexcept {
     // In the type of the arguments, at least double, in which the
     // temperature is computed.
         using

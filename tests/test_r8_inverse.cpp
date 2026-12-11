@@ -74,6 +74,40 @@ CALCULISTO_IAPWS_TEST_FORMS(d2_at_pressure_pt_accepts)
     );
 } // namespace r8_optional_arguments_test
 
+// The functions that find a root throw where the method doesn't converge:
+// they aren't noexcept. The initial guesses have no precondition.
+    namespace
+r8_inverse_noexcept_test
+{
+        using
+    d = double;
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                 \
+    static_assert (not noexcept (NAME##_pt (d {}, d {})));                   \
+    static_assert (not noexcept (NAME##_tp (d {}, d {})));
+CALCULISTO_IAPWS_TEST_FUNCTION(
+    d2_relative_permittivity_d_density2_at_temperature
+)
+CALCULISTO_IAPWS_TEST_FUNCTION(
+    d2_relative_permittivity_d_temperature2_at_density
+)
+CALCULISTO_IAPWS_TEST_FUNCTION(
+    d2_relative_permittivity_d_temperature2_at_pressure
+)
+CALCULISTO_IAPWS_TEST_FUNCTION(d_relative_permittivity_d_density_at_temperature)
+CALCULISTO_IAPWS_TEST_FUNCTION(
+    d_relative_permittivity_d_density_at_temperature_d_temperature_at_density
+)
+CALCULISTO_IAPWS_TEST_FUNCTION(
+    d_relative_permittivity_d_pressure_at_temperature
+)
+CALCULISTO_IAPWS_TEST_FUNCTION(d_relative_permittivity_d_temperature_at_density)
+CALCULISTO_IAPWS_TEST_FUNCTION(
+    d_relative_permittivity_d_temperature_at_pressure
+)
+CALCULISTO_IAPWS_TEST_FUNCTION(relative_permittivity)
+#undef CALCULISTO_IAPWS_TEST_FUNCTION
+} // namespace r8_inverse_noexcept_test
+
 TEST_CASE("r8_inverse.hpp")
 {
     SUBCASE("Table 4 of R8-97")

@@ -129,6 +129,40 @@ static_assert (std::is_same_v <
 >);
 } // namespace g12_optional_arguments_test
 
+// The functions that find a root throw where the method doesn't converge:
+// they aren't noexcept. The initial guesses have no precondition.
+    namespace
+g12_inverse_noexcept_test
+{
+        using
+    d = double;
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                 \
+    static_assert (not noexcept (NAME##_dt (d {}, d {})));                   \
+    static_assert (not noexcept (NAME##_td (d {}, d {})));                   \
+    static_assert (not noexcept (NAME##_tv (d {}, d {})));                   \
+    static_assert (not noexcept (NAME##_vt (d {}, d {})));
+CALCULISTO_IAPWS_TEST_FUNCTION(isentropic_compressibility)
+CALCULISTO_IAPWS_TEST_FUNCTION(isobaric_cubic_expansion_coefficient)
+CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_compressibility)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_enthalpy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_entropy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_gibbs_free_energy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_helmholtz_free_energy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_internal_energy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_isochoric_heat_capacity)
+CALCULISTO_IAPWS_TEST_FUNCTION(pressure)
+CALCULISTO_IAPWS_TEST_FUNCTION(speed_of_sound)
+#undef CALCULISTO_IAPWS_TEST_FUNCTION
+    static_assert (
+        noexcept (initial_homogeneous_ice_nucleation_temperature_p (d {}))
+    );
+    static_assert (noexcept (initial_pressure_vt (d {}, d {})));
+    static_assert (
+        not noexcept (homogeneous_ice_nucleation_temperature_p (d {}))
+    );
+} // namespace g12_inverse_noexcept_test
+
 TEST_CASE("g12_inverse.hpp: homogeneous ice nucleation temperature")
 {
         namespace

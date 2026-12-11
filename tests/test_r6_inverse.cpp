@@ -302,6 +302,54 @@ CALCULISTO_IAPWS_TEST_FORMS(saturation_temperature_p_accepts)
     );
 } // namespace optional_arguments_test
 
+// The functions that find a root throw where the method doesn't converge:
+// they aren't noexcept. The initial guesses have no precondition.
+    namespace
+r6_inverse_noexcept_test
+{
+        using
+    d = double;
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                 \
+    static_assert (not noexcept (NAME##_dp (d {}, d {})));                   \
+    static_assert (not noexcept (NAME##_pd (d {}, d {})));                   \
+    static_assert (not noexcept (NAME##_pt (d {}, d {})));                   \
+    static_assert (not noexcept (NAME##_tp (d {}, d {})));
+CALCULISTO_IAPWS_TEST_FUNCTION(d2_density_d_temperature2_at_pressure)
+CALCULISTO_IAPWS_TEST_FUNCTION(d_density_d_temperature_at_pressure)
+CALCULISTO_IAPWS_TEST_FUNCTION(
+    d_density_d_temperature_at_pressure_d_density_at_temperature
+)
+CALCULISTO_IAPWS_TEST_FUNCTION(
+    d_density_d_temperature_at_pressure_d_temperature_at_density
+)
+CALCULISTO_IAPWS_TEST_FUNCTION(d_pressure_d_density_at_temperature)
+CALCULISTO_IAPWS_TEST_FUNCTION(isentropic_compressibility)
+CALCULISTO_IAPWS_TEST_FUNCTION(isentropic_temperature_pressure_coefficient)
+CALCULISTO_IAPWS_TEST_FUNCTION(isobaric_cubic_expansion_coefficient)
+CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_compressibility)
+CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_stress_coefficient)
+CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_throttling_coefficient)
+CALCULISTO_IAPWS_TEST_FUNCTION(joule_thomson_coefficient)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_enthalpy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_entropy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_gibbs_free_energy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_helmholtz_free_energy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_internal_energy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_isochoric_heat_capacity)
+CALCULISTO_IAPWS_TEST_FUNCTION(relative_pressure_coefficient)
+CALCULISTO_IAPWS_TEST_FUNCTION(speed_of_sound)
+#undef CALCULISTO_IAPWS_TEST_FUNCTION
+    static_assert (noexcept (initial_density_pt (d {}, d {})));
+    static_assert (noexcept (initial_temperature_pd (d {}, d {})));
+    static_assert (not noexcept (density_pt (d {}, d {})));
+    static_assert (not noexcept (density_tp (d {}, d {})));
+    static_assert (not noexcept (saturation_pressure_t (d {})));
+    static_assert (not noexcept (saturation_temperature_p (d {})));
+    static_assert (not noexcept (temperature_dp (d {}, d {})));
+    static_assert (not noexcept (temperature_pd (d {}, d {})));
+} // namespace r6_inverse_noexcept_test
+
 TEST_CASE("r6_inverse.hpp")
 {
         using namespace calculisto::thermodynamics::h2o::iapws;

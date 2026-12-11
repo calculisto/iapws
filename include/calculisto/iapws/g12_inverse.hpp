@@ -34,7 +34,7 @@ g12_15
 
 // The guess: a linear fit of the density in the temperature and the
 // pressure.
-    auto
+    constexpr auto
 initial_pressure_vt (
       auto const& massic_volume
     , auto const& temperature
@@ -240,7 +240,7 @@ CALCULISTO_IAPWS_G12_INVERSE_GEN(speed_of_sound)
 // intersection: Eq. (18) without its second term, solved for theta. The
 // term in theta^79.81 is nearly constant, 15.724, below 225 K, and small
 // near 235.15 K, where the first term is too.
-    auto
+    constexpr auto
 initial_homogeneous_ice_nucleation_temperature_p (
     auto const& pressure
 ) noexcept {

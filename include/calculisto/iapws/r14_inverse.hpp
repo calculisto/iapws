@@ -30,7 +30,7 @@ ice_ih
 // The guess of the melting temperature: the linear interpolation in the
 // reduced pressure between the ends of the curve, the triple points
 // solid-liquid-gas and ice Ih-ice III-liquid.
-    auto
+    constexpr auto
 initial_melting_temperature_p (auto const& pressure) noexcept
 {
         using
@@ -51,7 +51,7 @@ initial_melting_temperature_p (auto const& pressure) noexcept
 // The guess of the sublimation temperature: Eq. (6) to first order in
 // 1 / theta - 1 at the triple point, ln pi = -c (1 / theta - 1), with c the
 // derivative of ln pi in theta there, sum a_i (b_i - 1).
-    auto
+    constexpr auto
 initial_sublimation_temperature_p (auto const& pressure) noexcept
 {
         using std::log;
@@ -188,7 +188,7 @@ ice_vii
 // the end of the range of Eq. (5). The guess is above the temperature, the
 // slope of ln pi being above c up to about 700 K, and Eq. (5) has a maximum
 // at 720.3 K: from beyond it, Newton's method goes the wrong way.
-    auto
+    constexpr auto
 initial_melting_temperature_p (auto const& pressure) noexcept
 {
         using std::log;

@@ -21,7 +21,7 @@ calculisto::thermodynamics::h2o::iapws::r10_inverse
 r10_06_2009
 {
 // Pressure
-    auto
+    constexpr auto
 initial_pressure_vt (
       auto const& massic_volume
     , auto const& temperature
@@ -197,7 +197,7 @@ CALCULISTO_IAPWS_R10_INVERSE_GEN(isentropic_compressibility)
 // determines the temperature in double: any such temperature gives about
 // 0.05 K. Where no temperature gives the massic volume, the method doesn't
 // converge: it throws root_finding's exception, or notes it in the info.
-    auto
+    constexpr auto
 initial_temperature_pv (
       auto const& pressure
     , auto const& massic_volume

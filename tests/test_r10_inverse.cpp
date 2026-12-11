@@ -102,6 +102,45 @@ CALCULISTO_IAPWS_TEST_FORMS(massic_entropy_dp_accepts)
     );
 } // namespace r10_optional_arguments_test
 
+// The functions that find a root throw where the method doesn't converge:
+// they aren't noexcept. The initial guesses have no precondition.
+    namespace
+r10_inverse_noexcept_test
+{
+        using
+    d = double;
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                 \
+    static_assert (not noexcept (NAME##_dp (d {}, d {})));                   \
+    static_assert (not noexcept (NAME##_dt (d {}, d {})));                   \
+    static_assert (not noexcept (NAME##_pd (d {}, d {})));                   \
+    static_assert (not noexcept (NAME##_pv (d {}, d {})));                   \
+    static_assert (not noexcept (NAME##_td (d {}, d {})));                   \
+    static_assert (not noexcept (NAME##_tv (d {}, d {})));                   \
+    static_assert (not noexcept (NAME##_vp (d {}, d {})));                   \
+    static_assert (not noexcept (NAME##_vt (d {}, d {})));
+CALCULISTO_IAPWS_TEST_FUNCTION(isentropic_compressibility)
+CALCULISTO_IAPWS_TEST_FUNCTION(isobaric_cubic_expansion_coefficient)
+CALCULISTO_IAPWS_TEST_FUNCTION(isothermal_compressibility)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_enthalpy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_entropy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_gibbs_free_energy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_helmholtz_free_energy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_internal_energy)
+CALCULISTO_IAPWS_TEST_FUNCTION(massic_isobaric_heat_capacity)
+CALCULISTO_IAPWS_TEST_FUNCTION(pressure_coefficient)
+#undef CALCULISTO_IAPWS_TEST_FUNCTION
+    static_assert (noexcept (initial_pressure_vt (d {}, d {})));
+    static_assert (noexcept (initial_temperature_pv (d {}, d {})));
+    static_assert (not noexcept (pressure_dt (d {}, d {})));
+    static_assert (not noexcept (pressure_td (d {}, d {})));
+    static_assert (not noexcept (pressure_tv (d {}, d {})));
+    static_assert (not noexcept (pressure_vt (d {}, d {})));
+    static_assert (not noexcept (temperature_dp (d {}, d {})));
+    static_assert (not noexcept (temperature_pd (d {}, d {})));
+    static_assert (not noexcept (temperature_pv (d {}, d {})));
+    static_assert (not noexcept (temperature_vp (d {}, d {})));
+} // namespace r10_inverse_noexcept_test
+
 TEST_CASE("r10_inverse.hpp")
 {
     SUBCASE("Table 6 of R10-06(2009)")

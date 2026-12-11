@@ -62,6 +62,17 @@ CALCULISTO_IAPWS_TEST_FORMS(viscosity_tp_accepts)
     static_assert (std::is_pointer_v <decltype (&viscosity_tp <d, d>)>);
 } // namespace r12_optional_arguments_test
 
+// The functions that find a root throw where the method doesn't converge:
+// they aren't noexcept. The initial guesses have no precondition.
+    namespace
+r12_inverse_noexcept_test
+{
+        using
+    d = double;
+    static_assert (not noexcept (viscosity_pt (d {}, d {})));
+    static_assert (not noexcept (viscosity_tp (d {}, d {})));
+} // namespace r12_inverse_noexcept_test
+
 TEST_CASE("r12_inverse.hpp")
 {
     SUBCASE("Tables 4 and 5 of R12-08")

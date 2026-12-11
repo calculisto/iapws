@@ -80,6 +80,29 @@ CALCULISTO_IAPWS_TEST_FORMS(
     );
 } // namespace r14_optional_arguments_test
 
+// The functions that find a root throw where the method doesn't converge:
+// they aren't noexcept. The initial guesses have no precondition.
+    namespace
+r14_inverse_noexcept_test
+{
+        using
+    d = double;
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                 \
+    static_assert (noexcept (NAME##_p (d {})));
+CALCULISTO_IAPWS_TEST_FUNCTION(ice_ih::initial_melting_temperature)
+CALCULISTO_IAPWS_TEST_FUNCTION(ice_ih::initial_sublimation_temperature)
+CALCULISTO_IAPWS_TEST_FUNCTION(ice_vii::initial_melting_temperature)
+#undef CALCULISTO_IAPWS_TEST_FUNCTION
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                 \
+    static_assert (not noexcept (NAME##_p (d {})));
+CALCULISTO_IAPWS_TEST_FUNCTION(ice_ih::melting_temperature)
+CALCULISTO_IAPWS_TEST_FUNCTION(ice_ih::sublimation_temperature)
+CALCULISTO_IAPWS_TEST_FUNCTION(ice_vii::melting_temperature)
+CALCULISTO_IAPWS_TEST_FUNCTION(melting_temperature)
+CALCULISTO_IAPWS_TEST_FUNCTION(sublimation_temperature)
+#undef CALCULISTO_IAPWS_TEST_FUNCTION
+} // namespace r14_inverse_noexcept_test
+
 TEST_CASE("r14_inverse.hpp")
 {
     SUBCASE("Round trip")
