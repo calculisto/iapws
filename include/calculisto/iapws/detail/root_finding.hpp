@@ -96,7 +96,7 @@ detail
     // (epsilon) times it, 1.5e-3 Pa in double, exceeds the noise of the
     // pressure (measured with R10 and G12: from 1e3 Pa, they converge down to
     // 0 Pa, with the same evaluations and accuracy).
-        constexpr auto
+        inline constexpr auto
     pressure_scale = 1e5;
 
     // root_finding::newton, with the options given, or with its default

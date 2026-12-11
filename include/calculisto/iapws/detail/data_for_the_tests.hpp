@@ -11,7 +11,7 @@ detail
 {
     //doi.org/10.1007/978-3-662-53219-5
     // WARNING: °C !
-        constexpr auto
+        inline constexpr auto
     T = std::array
     {
           0.
@@ -60,7 +60,7 @@ detail
         , 800.
     };
     // WARNING: bar !
-        constexpr auto
+        inline constexpr auto
     P = std::array
     {
           0.006112127
@@ -96,7 +96,7 @@ detail
     };
     // isobaric_cubic_expansion_coefficient (alpha_v)
     // 1e-6 K-1
-        constexpr auto
+        inline constexpr auto
     table_9 = std::array <std::array <double, 30>, 44>
     {{
           { -68.073 , -68.071 , -68.037 , -67.694 , -67.313 , -66.551 , -65.790 , -65.031 , -64.272 , -60.492 , -53.004 , -45.611 , -38.310 , -31.102 , -23.986 , -16.962 , -10.027 , -3.1815 , 3.5753 , 10.244 , 16.827 , 23.323 , 29.734 , 36.061 , 66.466 , 94.908 , 121.51 , 146.40 , 169.71 , 212.16 }
@@ -147,7 +147,7 @@ detail
 
     // isothermal_compressibility (kappa_T)
     // 1e-6 kPa-1 (1e-3 Pa-1)
-        constexpr auto
+        inline constexpr auto
     table_10 = std::array <std::array <double, 30>, 44>
     {{
           { 0.50895 , 0.50895 , 0.50894 , 0.50881 , 0.50867 , 0.50838 , 0.50810 , 0.50781 , 0.50753 , 0.50611 , 0.50328 , 0.50047 , 0.49767 , 0.49490 , 0.49213 , 0.48939 , 0.48666 , 0.48395 , 0.48126 , 0.47858 , 0.47593 , 0.47328 , 0.47066 , 0.46805 , 0.45528 , 0.44296 , 0.43109 , 0.41969 , 0.40877 , 0.38842 }
@@ -198,7 +198,7 @@ detail
 
     // relative_pressure_coefficient (alpha_p)
     // 1e-3 K-1
-        constexpr auto
+        inline constexpr auto
     table_19 = std::array <std::array <double, 30>, 44>
     {{
           { -218830 , -133749 , -13368  , -1330.4 , -661.66 , -327.27 , -215.81 , -160.08 , -126.64 , -59.762 , -26.330 , -15.189 , -9.6223 , -6.2846 , -4.0616 , -2.4756 , -1.2877 , -0.36522 , 0.37145 , 0.97298 , 1.4732 , 1.8953 , 2.2563 , 2.5682 , 3.6497 , 4.2852 , 4.6978 , 4.9833 , 5.1898 , 5.4623 }
@@ -249,7 +249,7 @@ detail
 
     // isothermal_stress_coefficient (beta_p)
     // kg.m-3
-        constexpr auto
+        inline constexpr auto
     table_20 = std::array <std::array <double, 30>, 44>
     {{
 /*         0.006112127        0.01        0.1          1.         2.         4.         6.         8.        10.        20.      40.      60.      80.     100.     120.     140.     160.     180.     200.    220.     240.     260.     280.     300.     400.     500.     600.     700.     800.    1000. */
@@ -327,7 +327,7 @@ detail
         ; 
     };
         
-            constexpr auto
+            inline constexpr auto
     table_1 = std::array <table_1_entry_t, 219> {{
           { 0,     273.15,  0.006112127,  0.00100021,  206.140,    -0.041588,   2500.89,  2500.93,  -0.00015455,  9.1558,   4.2199,  1.8882,  1402.3,  408.88,  3216538,  1.3269,  1792.0,  8.9455,  555.57,  16.760 }
         , { 0.01,  273.16,  0.006116570,  0.00100021,  205.997,    0.00061178,  2500.91,  2500.91,  0,            9.1555,   4.2199,  1.8882,  1402.3,  408.89,  3214432,  1.3269,  1791.4,  8.9458,  555.60,  16.761 }
@@ -578,7 +578,7 @@ table_13_2_entry_t
     ;
 };
 
-    constexpr std::array <table_13_2_entry_t, 2180>
+    inline constexpr std::array <table_13_2_entry_t, 2180>
 table_13_2
 {{
       { 273.156  , 999.817 , -0.016e3  , 0.034e3   , -0.0001e3 , 4.2172e3 , 4.2197e3 , 1402.3 , 0.05e6 }
@@ -2778,7 +2778,7 @@ table_13_1_entry_t
     ;
 };
 
-    constexpr std::array <table_13_1_entry_t, 191>
+    inline constexpr std::array <table_13_1_entry_t, 191>
 table_13_1_liquid
 {{
       { 274,     0.000650, 999.843, 3.544,   0.0130, 4.2156, 4.2171, 1406.5 }
@@ -2974,7 +2974,7 @@ table_13_1_liquid
     , { 647,     22.038,   357.34,  2029.44, 4.3224, 6.2344, 3905.2, 251.19 }
 }};
 
-    constexpr std::array <table_13_1_entry_t, 191>
+    inline constexpr std::array <table_13_1_entry_t, 191>
 table_13_1_gas
 {{
       { 274, 0.000650, 0.00514, 2502.46, 9.1331, 1.4191, 1.8852, 409.61 }
@@ -3185,7 +3185,7 @@ table_7_entry_t
     ;
 };
 
-    constexpr std::array <table_7_entry_t, 11>
+    inline constexpr std::array <table_7_entry_t, 11>
 table_7
 {{
       { 300.0 , 0.9965560e3 , 0.992418352e-1 * 1e6 , 0.413018112e1 * 1e3 , 0.150151914e4 , 0.393062643 * 1e3 }

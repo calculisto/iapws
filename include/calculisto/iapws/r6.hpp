@@ -12,13 +12,13 @@ r6_95_2018
 detail
 {
     // Table 6.1.
-    constexpr double
+    inline constexpr double
 n_0_1 = -8.3204464837497;
-    constexpr double
+    inline constexpr double
 n_0_2 =  6.6832105275932;
-    constexpr double
+    inline constexpr double
 n_0_3 =  3.00632;
-    constexpr array_t
+    inline constexpr array_t
 n_0 {
       0.012436
     , 0.97315
@@ -26,7 +26,7 @@ n_0 {
     , 0.96956
     , 0.24873
 };
-    constexpr array_t
+    inline constexpr array_t
 gamma_0 {
       1.28728967
     , 3.53734222
@@ -35,7 +35,7 @@ gamma_0 {
     , 27.5075105
 };
     // Table 6.2.
-    constexpr array_t
+    inline constexpr array_t
 c_2
 {
       1.0     // 8
@@ -83,7 +83,7 @@ c_2
     , 6.0     // 50
     , 6.0     // 51
 };
-    constexpr array_t
+    inline constexpr array_t
 d_1
 {
       1.0    // 1
@@ -94,7 +94,7 @@ d_1
     , 3.0    // 6
     , 4.0    // 7
 };
-    constexpr array_t
+    inline constexpr array_t
 d_2
 {
        1.0   // 8
@@ -142,14 +142,14 @@ d_2
     ,  6.0   // 50
     ,  6.0   // 51
 };
-    constexpr array_t
+    inline constexpr array_t
 d_3
 {
       3.0    // 52
     , 3.0    // 53
     , 3.0    // 54
 };
-    constexpr array_t
+    inline constexpr array_t
 t_1
 {
       -0.5      // 1
@@ -160,7 +160,7 @@ t_1
     ,  0.375    // 6
     ,  1.0      // 7
 };
-    constexpr array_t
+    inline constexpr array_t
 t_2
 {
        4.0      // 8
@@ -208,14 +208,14 @@ t_2
     , 46.0      // 50
     , 50.0      // 51
 };
-    constexpr array_t
+    inline constexpr array_t
 t_3
 {
       0.0        // 52
     , 1.0        // 53
     , 4.0        // 54
 };
-    constexpr array_t
+    inline constexpr array_t
 n_1
 {
        0.12533547935523e-1  // 1
@@ -226,7 +226,7 @@ n_1
     , -0.78199751687981e-2  // 6
     ,  0.88089493102134e-2  // 7
 };
-    constexpr array_t
+    inline constexpr array_t
 n_2
 {
       -0.66856572307965     // 8
@@ -274,42 +274,42 @@ n_2
     ,  0.31777497330738     // 50
     , -0.11841182425981     // 51
 };
-    constexpr array_t
+    inline constexpr array_t
 n_3
 {
       -0.31306260323435e2   // 52
     ,  0.31546140237781e2   // 53
     , -0.25213154341695e4   // 54
 };
-    constexpr array_t
+    inline constexpr array_t
 n_4
 {
       -0.14874640856724     // 55
     ,  0.31806110878444     // 56
 };
 
-    constexpr array_t
+    inline constexpr array_t
 alpha
 {
       20.0
     , 20.0
     , 20.0
 };
-    constexpr array_t
+    inline constexpr array_t
 beta_1
 {
       150.0
     , 150.0
     , 250.0
 };
-    constexpr array_t
+    inline constexpr array_t
 gamma
 {
       1.21
     , 1.21
     , 1.25
 };
-    constexpr array_t
+    inline constexpr array_t
 epsilon
 {
       1.0
@@ -317,43 +317,43 @@ epsilon
     , 1.0
 };
 
-    constexpr array_t
+    inline constexpr array_t
 beta_2
 {
       0.3
     , 0.3
 };
-    constexpr array_t
+    inline constexpr array_t
 a
 {
       3.5
     , 3.5
 };
-    constexpr array_t
+    inline constexpr array_t
 b
 {
       0.85
     , 0.95
 };
-    constexpr array_t
+    inline constexpr array_t
 B
 {
       0.2
     , 0.2
 };
-    constexpr array_t
+    inline constexpr array_t
 C
 {
       28.0
     , 32.0
 };
-    constexpr array_t
+    inline constexpr array_t
 D
 {
       700.0
     , 800.0
 };
-    constexpr array_t
+    inline constexpr array_t
 A
 {
       0.32
@@ -361,7 +361,7 @@ A
 };
 
 
-    auto
+    constexpr auto
 phi_0 (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::log;
@@ -370,17 +370,17 @@ phi_0 (auto const& delta, auto const& tau) noexcept
         + sum (n_0 * log (1. - exp (-gamma_0 * tau)))
     ;
 }
-    auto
+    constexpr auto
 phi_0_d (auto const& delta, auto const& /*tau*/) noexcept
 {
     return 1. / delta;
 }
-    auto
+    constexpr auto
 phi_0_dd (auto const& delta, auto const& /*tau*/) noexcept
 {
     return -1. / delta / delta;
 }
-    auto
+    constexpr auto
 phi_0_t (auto const& /*delta*/, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -389,7 +389,7 @@ phi_0_t (auto const& /*delta*/, auto const& tau) noexcept
         + sum (n_0 * gamma_0 * (pow (1. - exp (-gamma_0 * tau), -1.) - 1.))
     ;
 }
-    auto
+    constexpr auto
 phi_0_tt (auto const& /*delta*/, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -400,26 +400,26 @@ phi_0_tt (auto const& /*delta*/, auto const& tau) noexcept
     ;
 }
 // =============================================================================
-    auto
+    constexpr auto
 phi_1_r (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
     return sum (n_1 * pow (delta, d_1) * pow (tau, t_1));
 }
 // =====================================
-    auto
+    constexpr auto
 phi_1_r_d (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
     return sum (n_1 * d_1 * pow (delta, d_1 - 1) * pow (tau, t_1));
 }
-    auto
+    constexpr auto
 phi_1_r_dd (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
     return sum (n_1 * d_1 * (d_1 - 1) * pow (delta, d_1 - 2) * pow (tau, t_1));
 }
-    auto
+    constexpr auto
 phi_1_r_ddd (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
@@ -429,19 +429,19 @@ phi_1_r_ddd (auto const& delta, auto const& tau) noexcept
     );
 }
 // =====================================
-    auto
+    constexpr auto
 phi_1_r_t (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
     return sum (n_1 * pow (delta, d_1) * t_1 * pow (tau, t_1 - 1));
 }
-    auto
+    constexpr auto
 phi_1_r_tt (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
     return sum (n_1 * pow (delta, d_1) * t_1 * (t_1 - 1) * pow (tau, t_1 - 2));
 }
-    auto
+    constexpr auto
 phi_1_r_ttt (auto const& delta, auto const& tau)
 {
         using std::pow;
@@ -451,13 +451,13 @@ phi_1_r_ttt (auto const& delta, auto const& tau)
     );
 }
 // =====================================
-    auto
+    constexpr auto
 phi_1_r_dt (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
     return sum (n_1 * d_1 * pow (delta, d_1 - 1) * t_1 * pow (tau, t_1 - 1));
 }
-    auto
+    constexpr auto
 phi_1_r_ddt (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
@@ -466,7 +466,7 @@ phi_1_r_ddt (auto const& delta, auto const& tau) noexcept
         * pow (tau, t_1 - 1)
     );
 }
-    auto
+    constexpr auto
 phi_1_r_dtt (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
@@ -477,7 +477,7 @@ phi_1_r_dtt (auto const& delta, auto const& tau) noexcept
 }
 
 // =============================================================================
-    auto
+    constexpr auto
 phi_2_r (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -486,7 +486,7 @@ phi_2_r (auto const& delta, auto const& tau) noexcept
     );
 }
 // =====================================
-    auto
+    constexpr auto
 phi_2_r_d (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -496,7 +496,7 @@ phi_2_r_d (auto const& delta, auto const& tau) noexcept
         ) * exp (-pow (delta, c_2))
     );
 }
-    auto
+    constexpr auto
 phi_2_r_dd (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -508,7 +508,7 @@ phi_2_r_dd (auto const& delta, auto const& tau) noexcept
         ) * exp (-pow (delta, c_2))
     );
 }
-    auto
+    constexpr auto
 phi_2_r_ddd (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -523,7 +523,7 @@ phi_2_r_ddd (auto const& delta, auto const& tau) noexcept
     );
 }
 // =====================================
-    auto
+    constexpr auto
 phi_2_r_t (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -532,7 +532,7 @@ phi_2_r_t (auto const& delta, auto const& tau) noexcept
       * exp (-pow (delta, c_2))
     );
 }
-    auto
+    constexpr auto
 phi_2_r_tt (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -541,7 +541,7 @@ phi_2_r_tt (auto const& delta, auto const& tau) noexcept
       * exp (-pow (delta, c_2))
     );
 }
-    auto
+    constexpr auto
 phi_2_r_ttt (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -551,7 +551,7 @@ phi_2_r_ttt (auto const& delta, auto const& tau) noexcept
     );
 }
 // =====================================
-    auto
+    constexpr auto
 phi_2_r_dt (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -561,7 +561,7 @@ phi_2_r_dt (auto const& delta, auto const& tau) noexcept
         ) * exp (-pow (delta, c_2))
     );
 }
-    auto
+    constexpr auto
 phi_2_r_dtt (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -571,7 +571,7 @@ phi_2_r_dtt (auto const& delta, auto const& tau) noexcept
         ) * exp (-pow (delta, c_2))
     );
 }
-    auto
+    constexpr auto
 phi_2_r_ddt (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -584,7 +584,7 @@ phi_2_r_ddt (auto const& delta, auto const& tau) noexcept
     );
 }
 // =============================================================================
-    auto
+    constexpr auto
 phi_3_r (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -595,7 +595,7 @@ phi_3_r (auto const& delta, auto const& tau) noexcept
     );
 }
 // =====================================
-    auto
+    constexpr auto
 phi_3_r_d (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -607,7 +607,7 @@ phi_3_r_d (auto const& delta, auto const& tau) noexcept
         * pow (tau, t_3) * exp (- beta_1 * pow (tau - gamma, 2.0))
     );
 }
-    auto
+    constexpr auto
 phi_3_r_dd (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -622,7 +622,7 @@ phi_3_r_dd (auto const& delta, auto const& tau) noexcept
         * pow (tau, t_3) * exp (- beta_1 * pow (tau - gamma, 2.0))
     );
 }
-    auto
+    constexpr auto
 phi_3_r_ddd (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -643,7 +643,7 @@ phi_3_r_ddd (auto const& delta, auto const& tau) noexcept
     );
 }
 // =====================================
-    auto
+    constexpr auto
 phi_3_r_t (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -655,7 +655,7 @@ phi_3_r_t (auto const& delta, auto const& tau) noexcept
           )
     );
 }
-    auto
+    constexpr auto
 phi_3_r_tt (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -670,7 +670,7 @@ phi_3_r_tt (auto const& delta, auto const& tau) noexcept
           )
     );
 }
-    auto
+    constexpr auto
 phi_3_r_ttt (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -691,7 +691,7 @@ phi_3_r_ttt (auto const& delta, auto const& tau) noexcept
     );
 }
 // =====================================
-    auto
+    constexpr auto
 phi_3_r_dt (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -705,7 +705,7 @@ phi_3_r_dt (auto const& delta, auto const& tau) noexcept
           )
     );
 }
-    auto
+    constexpr auto
 phi_3_r_dtt (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -722,7 +722,7 @@ phi_3_r_dtt (auto const& delta, auto const& tau) noexcept
           )
     );
 }
-    auto
+    constexpr auto
 phi_3_r_ddt (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
@@ -740,7 +740,7 @@ phi_3_r_ddt (auto const& delta, auto const& tau) noexcept
     );
 }
 // =============================================================================
-    auto
+    constexpr auto
 Theta (auto const& delta, auto const& tau) noexcept
 {
         using std::pow, std::fabs;
@@ -780,7 +780,7 @@ Theta_t (auto const& delta, auto const&) noexcept
     return A / beta_2 * pow (fabs (delta - 1.), 1 / beta_2) / (delta - 1);
 }
 */
-    auto
+    constexpr auto
 Delta (auto const& delta, auto const& tau) noexcept
 {
         using std::pow, std::fabs;
@@ -789,7 +789,7 @@ Delta (auto const& delta, auto const& tau) noexcept
         + B * pow (fabs (delta - 1), 2 * a);
     ;
 }
-    auto
+    constexpr auto
 Delta_d (auto const& delta, auto const& tau) noexcept
 {
         using std::pow, std::fabs;
@@ -799,7 +799,7 @@ Delta_d (auto const& delta, auto const& tau) noexcept
         + 2 * a * B * pow (fabs (delta - 1), 2 * a - 1)
     );
 }
-    auto
+    constexpr auto
 Delta_dd (auto const& delta, auto const& tau) noexcept
 {
         using std::pow, std::fabs;
@@ -811,7 +811,7 @@ Delta_dd (auto const& delta, auto const& tau) noexcept
         + 2 * a * (2 * a - 1) * B * pow (fabs (delta - 1), 2 * a - 2)
     ;
 }
-    auto
+    constexpr auto
 Delta_ddd (auto const& delta, auto const& tau) noexcept
 {
         using std::pow, std::fabs;
@@ -824,22 +824,22 @@ Delta_ddd (auto const& delta, auto const& tau) noexcept
           * pow (fabs (delta - 1), 2 * a - 3)
 );
 }
-    auto
+    constexpr auto
 Delta_t (auto const& delta, auto const& tau) noexcept
 {
     return - 2 * Theta (delta, tau);
 }
-    auto
+    constexpr auto
 Delta_tt (auto const&, auto const&) noexcept
 {
     return array_t { 2., 2. };
 }
-    auto
+    constexpr auto
 Delta_ttt (auto const&, auto const&) noexcept
 {
     return array_t { 0., 0. };
 }
-    auto
+    constexpr auto
 Delta_dt (auto const& delta, auto const& /*tau*/) noexcept
 {
         using std::pow, std::fabs;
@@ -848,7 +848,7 @@ Delta_dt (auto const& delta, auto const& /*tau*/) noexcept
 );
     // return - 2 * Theta_d (delta, tau);
 }
-    auto
+    constexpr auto
 Delta_ddt (auto const& delta, auto const& /*tau*/) noexcept
 {
         using std::pow, std::fabs;
@@ -856,41 +856,41 @@ Delta_ddt (auto const& delta, auto const& /*tau*/) noexcept
         * pow (fabs (delta - 1), 1 / beta_2 - 2);
     // return - 2 * Theta_dd (delta, tau);
 }
-    auto
+    constexpr auto
 Delta_dtt (auto const&, auto const&) noexcept
 {
     return array_t { 0., 0. };
 }
-    auto
+    constexpr auto
 Psi (auto const& delta, auto const& tau) noexcept
 {
         using std::exp, std::pow;
     return exp (-C * pow (delta - 1, 2) - D * pow (tau - 1, 2));
 }
-    auto
+    constexpr auto
 Psi_d (auto const& delta, auto const& tau) noexcept
 {
     return -2 * C * (delta - 1) * Psi (delta, tau);
 }
-    auto
+    constexpr auto
 Psi_t (auto const& delta, auto const& tau) noexcept
 {
     return -2 * D * (tau - 1) * Psi (delta, tau);
 }
-    auto
+    constexpr auto
 Psi_tt (auto const& delta, auto const& tau) noexcept
 {
     return 2 * D * (2 * D * tau * tau - 4 * D * tau + 2 * D - 1)
         * Psi (delta, tau);
 }
-    auto
+    constexpr auto
 Psi_ttt (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
     return 4 * pow (D, 2) * (3 * (tau - 1) - 2 * D * pow (tau - 1, 3))
         * Psi (delta, tau);
 }
-    auto
+    constexpr auto
 Psi_dd (auto const& delta, auto const& tau) noexcept
 {
     return 2 * C * (
@@ -900,7 +900,7 @@ Psi_dd (auto const& delta, auto const& tau) noexcept
         - 1
     ) * Psi (delta, tau);
 }
-    auto
+    constexpr auto
 Psi_ddd (auto const& delta, auto const& tau) noexcept
 {
     return - 4 * C * C * (
@@ -910,18 +910,18 @@ Psi_ddd (auto const& delta, auto const& tau) noexcept
         - 3
     ) * (delta - 1) * Psi (delta, tau);
 }
-    auto
+    constexpr auto
 Psi_dt (auto const& delta, auto const& tau) noexcept
 {
     return 4 * C * D * (tau - 1) * (delta - 1) * Psi (delta, tau);
 }
-    auto
+    constexpr auto
 Psi_dtt (auto const& delta, auto const& tau) noexcept
 {
     return - 4 * C * D * (2 * D * tau * tau - 4 * D * tau + 2 * D - 1)
     * (delta - 1) * Psi (delta, tau);
 }
-    auto
+    constexpr auto
 Psi_ddt (auto const& delta, auto const& tau) noexcept
 {
     return - 4 * C * D * (tau - 1) * (
@@ -931,19 +931,19 @@ Psi_ddt (auto const& delta, auto const& tau) noexcept
         - 1
     ) * Psi (delta, tau);
 }
-    auto
+    constexpr auto
 Delta_b (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
     return pow (Delta (delta, tau), b);
 }
-    auto
+    constexpr auto
 Delta_b_d (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
     return b * pow (Delta (delta, tau), b - 1) * Delta_d (delta, tau);
 }
-    auto
+    constexpr auto
 Delta_b_dd (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
@@ -953,7 +953,7 @@ Delta_b_dd (auto const& delta, auto const& tau) noexcept
         + b * pow (Delta (delta, tau), b - 1) * Delta_dd (delta, tau)
     ;
 }
-    auto
+    constexpr auto
 Delta_b_ddd (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
@@ -965,13 +965,13 @@ Delta_b_ddd (auto const& delta, auto const& tau) noexcept
         + b * pow (Delta (delta, tau), b - 1) * Delta_ddd (delta, tau)
     ;
 }
-    auto
+    constexpr auto
 Delta_b_t (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
     return b * pow (Delta (delta, tau), b - 1) * Delta_t (delta, tau);
 }
-    auto
+    constexpr auto
 Delta_b_tt (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
@@ -981,7 +981,7 @@ Delta_b_tt (auto const& delta, auto const& tau) noexcept
         + b * pow (Delta (delta, tau), b - 1) * Delta_tt (delta, tau)
     ;
 }
-    auto
+    constexpr auto
 Delta_b_ttt (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
@@ -992,7 +992,7 @@ Delta_b_ttt (auto const& delta, auto const& tau) noexcept
           * Delta_t (delta, tau) * Delta_tt (delta, tau)
     ;
 }
-    auto
+    constexpr auto
 Delta_b_dt (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
@@ -1002,7 +1002,7 @@ Delta_b_dt (auto const& delta, auto const& tau) noexcept
         + b * pow (Delta (delta, tau), b - 1) * Delta_dt (delta, tau)
     ;
 }
-    auto
+    constexpr auto
 Delta_b_ddt (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
@@ -1016,7 +1016,7 @@ Delta_b_ddt (auto const& delta, auto const& tau) noexcept
         + b * pow (Delta (delta, tau), b - 1) * Delta_ddt (delta, tau)
     ;
 }
-    auto
+    constexpr auto
 Delta_b_dtt (auto const& delta, auto const& tau) noexcept
 {
         using std::pow;
@@ -1029,13 +1029,13 @@ Delta_b_dtt (auto const& delta, auto const& tau) noexcept
           * Delta_tt (delta, tau)
     ;
 }
-    auto
+    constexpr auto
 Delta_b_Psi (auto const& delta, auto const& tau) noexcept
 {
     return Delta_b (delta, tau) * Psi (delta, tau);
 }
 // =====================================
-    auto
+    constexpr auto
 Delta_b_Psi_d (auto const& delta, auto const& tau) noexcept
 {
     return
@@ -1043,7 +1043,7 @@ Delta_b_Psi_d (auto const& delta, auto const& tau) noexcept
         + Delta_b (delta, tau) * Psi_d (delta, tau)
     ;
 }
-    auto
+    constexpr auto
 Delta_b_Psi_dd (auto const& delta, auto const& tau) noexcept
 {
     return
@@ -1052,7 +1052,7 @@ Delta_b_Psi_dd (auto const& delta, auto const& tau) noexcept
         + Delta_b (delta, tau) * Psi_dd (delta, tau)
     ;
 }
-    auto
+    constexpr auto
 Delta_b_Psi_ddd (auto const& delta, auto const& tau) noexcept
 {
     return
@@ -1063,7 +1063,7 @@ Delta_b_Psi_ddd (auto const& delta, auto const& tau) noexcept
     ;
 }
 // =====================================
-    auto
+    constexpr auto
 Delta_b_Psi_t (auto const& delta, auto const& tau) noexcept
 {
     return
@@ -1071,7 +1071,7 @@ Delta_b_Psi_t (auto const& delta, auto const& tau) noexcept
         + Delta_b (delta, tau) * Psi_t (delta, tau)
     ;
 }
-    auto
+    constexpr auto
 Delta_b_Psi_tt (auto const& delta, auto const& tau) noexcept
 {
     return
@@ -1080,7 +1080,7 @@ Delta_b_Psi_tt (auto const& delta, auto const& tau) noexcept
         + Delta_b (delta, tau) * Psi_tt (delta, tau)
     ;
 }
-    auto
+    constexpr auto
 Delta_b_Psi_ttt (auto const& delta, auto const& tau) noexcept
 {
     return
@@ -1091,7 +1091,7 @@ Delta_b_Psi_ttt (auto const& delta, auto const& tau) noexcept
     ;
 }
 // =====================================
-    auto
+    constexpr auto
 Delta_b_Psi_dt (auto const& delta, auto const& tau) noexcept
 {
     return
@@ -1101,7 +1101,7 @@ Delta_b_Psi_dt (auto const& delta, auto const& tau) noexcept
         + Delta_b (delta, tau) * Psi_dt (delta, tau)
     ;
 }
-    auto
+    constexpr auto
 Delta_b_Psi_ddt (auto const& delta, auto const& tau) noexcept
 {
     return
@@ -1113,7 +1113,7 @@ Delta_b_Psi_ddt (auto const& delta, auto const& tau) noexcept
         + Delta_b (delta, tau) * Psi_ddt (delta, tau)
     ;
 }
-    auto
+    constexpr auto
 Delta_b_Psi_dtt (auto const& delta, auto const& tau) noexcept
 {
     return
@@ -1126,13 +1126,13 @@ Delta_b_Psi_dtt (auto const& delta, auto const& tau) noexcept
     ;
 }
 // =============================================================================
-    auto
+    constexpr auto
 phi_4_r (auto const& delta, auto const& tau) noexcept
 {
     return sum (n_4 * delta * Delta_b_Psi (delta, tau));
 }
 // =====================================
-    auto
+    constexpr auto
 phi_4_r_d (auto const& delta, auto const& tau) noexcept
 {
     return sum (n_4 * (
@@ -1140,7 +1140,7 @@ phi_4_r_d (auto const& delta, auto const& tau) noexcept
         + delta * Delta_b_Psi_d (delta, tau)
     ));
 }
-    auto
+    constexpr auto
 phi_4_r_dd (auto const& delta, auto const& tau) noexcept
 {
     return sum (n_4 * (
@@ -1148,7 +1148,7 @@ phi_4_r_dd (auto const& delta, auto const& tau) noexcept
         + delta * Delta_b_Psi_dd (delta, tau)
     ));
 }
-    auto
+    constexpr auto
 phi_4_r_ddd (auto const& delta, auto const& tau) noexcept
 {
     return sum (n_4 * (
@@ -1157,23 +1157,23 @@ phi_4_r_ddd (auto const& delta, auto const& tau) noexcept
     ));
 }
 // =====================================
-    auto
+    constexpr auto
 phi_4_r_t (auto const& delta, auto const& tau) noexcept
 {
     return sum (n_4 * delta * Delta_b_Psi_t (delta, tau));
 }
-    auto
+    constexpr auto
 phi_4_r_tt (auto const& delta, auto const& tau) noexcept
 {
     return sum (n_4 * delta * Delta_b_Psi_tt (delta, tau));
 }
-    auto
+    constexpr auto
 phi_4_r_ttt (auto const& delta, auto const& tau) noexcept
 {
     return sum (n_4 * delta * Delta_b_Psi_ttt (delta, tau));
 }
 // =====================================
-    auto
+    constexpr auto
 phi_4_r_dt (auto const& delta, auto const& tau) noexcept
 {
     return sum (n_4 * (
@@ -1181,7 +1181,7 @@ phi_4_r_dt (auto const& delta, auto const& tau) noexcept
         + delta * Delta_b_Psi_dt (delta, tau)
     ));
 }
-    auto
+    constexpr auto
 phi_4_r_ddt (auto const& delta, auto const& tau) noexcept
 {
     return sum (n_4 * (
@@ -1189,7 +1189,7 @@ phi_4_r_ddt (auto const& delta, auto const& tau) noexcept
         + delta * Delta_b_Psi_ddt (delta, tau)
     ));
 }
-    auto
+    constexpr auto
 phi_4_r_dtt (auto const& delta, auto const& tau) noexcept
 {
     return sum (n_4 * (
@@ -1198,7 +1198,7 @@ phi_4_r_dtt (auto const& delta, auto const& tau) noexcept
     ));
 }
 // =============================================================================
-    auto
+    constexpr auto
 phi_r (auto const& delta, auto const& tau) noexcept
 {
     return 
@@ -1209,7 +1209,7 @@ phi_r (auto const& delta, auto const& tau) noexcept
     ;
 }
 // =====================================
-    auto
+    constexpr auto
 phi_r_d (auto const& delta, auto const& tau) noexcept
 {
     return 
@@ -1219,7 +1219,7 @@ phi_r_d (auto const& delta, auto const& tau) noexcept
         + phi_4_r_d (delta, tau) 
     ;
 }
-    auto
+    constexpr auto
 phi_r_dd (auto const& delta, auto const& tau) noexcept
 {
     return 
@@ -1229,7 +1229,7 @@ phi_r_dd (auto const& delta, auto const& tau) noexcept
         + phi_4_r_dd (delta, tau) 
     ;
 }
-    auto
+    constexpr auto
 phi_r_ddd (auto const& delta, auto const& tau) noexcept
 {
     return 
@@ -1240,7 +1240,7 @@ phi_r_ddd (auto const& delta, auto const& tau) noexcept
     ;
 }
 // =====================================
-    auto
+    constexpr auto
 phi_r_t (auto const& delta, auto const& tau) noexcept
 {
     return 
@@ -1250,7 +1250,7 @@ phi_r_t (auto const& delta, auto const& tau) noexcept
         + phi_4_r_t (delta, tau) 
     ;
 }
-    auto
+    constexpr auto
 phi_r_tt (auto const& delta, auto const& tau) noexcept
 {
     return 
@@ -1260,7 +1260,7 @@ phi_r_tt (auto const& delta, auto const& tau) noexcept
         + phi_4_r_tt (delta, tau) 
     ;
 }
-    auto
+    constexpr auto
 phi_r_ttt (auto const& delta, auto const& tau) noexcept
 {
     return 
@@ -1271,7 +1271,7 @@ phi_r_ttt (auto const& delta, auto const& tau) noexcept
     ;
 }
 // =====================================
-    auto
+    constexpr auto
 phi_r_dt (auto const& delta, auto const& tau) noexcept
 {
     return 
@@ -1281,7 +1281,7 @@ phi_r_dt (auto const& delta, auto const& tau) noexcept
         + phi_4_r_dt (delta, tau) 
     ;
 }
-    auto
+    constexpr auto
 phi_r_ddt (auto const& delta, auto const& tau) noexcept
 {
     return 
@@ -1291,7 +1291,7 @@ phi_r_ddt (auto const& delta, auto const& tau) noexcept
         + phi_4_r_ddt (delta, tau) 
     ;
 }
-    auto
+    constexpr auto
 phi_r_dtt (auto const& delta, auto const& tau) noexcept
 {
     return 
@@ -1303,7 +1303,7 @@ phi_r_dtt (auto const& delta, auto const& tau) noexcept
 }
 
 // These are for the derivatives of the density
-    auto
+    constexpr auto
 d_density_d_temperature_at_pressure_numerator (
       auto const& delta
     , auto const& tau
@@ -1314,7 +1314,7 @@ d_density_d_temperature_at_pressure_numerator (
         - delta * tau * phi_r_dt (delta, tau)
     ;
 }
-    auto
+    constexpr auto
 d_density_d_temperature_at_pressure_denominator (
       auto const& delta
     , auto const& tau
@@ -1327,7 +1327,7 @@ d_density_d_temperature_at_pressure_denominator (
     ;
 }
 
-    auto
+    constexpr auto
 d_density_d_temperature_at_pressure_numerator_d_tau (
       auto const& delta
     , auto const& tau
@@ -1338,7 +1338,7 @@ d_density_d_temperature_at_pressure_numerator_d_tau (
         - delta * tau * phi_r_dtt (delta, tau)
     ;
 }
-    auto
+    constexpr auto
 d_density_d_temperature_at_pressure_denominator_d_tau (
       auto const& delta
     , auto const& tau
@@ -1349,7 +1349,7 @@ d_density_d_temperature_at_pressure_denominator_d_tau (
         + pow (delta, 2) * phi_r_ddt (delta, tau)
     ;
 }
-    auto
+    constexpr auto
 d_density_d_temperature_at_pressure_numerator_d_delta (
       auto const& delta
     , auto const& tau
@@ -1361,7 +1361,7 @@ d_density_d_temperature_at_pressure_numerator_d_delta (
         - tau * phi_r_dt (delta, tau)
     ;
 }
-    auto
+    constexpr auto
 d_density_d_temperature_at_pressure_denominator_d_delta (
       auto const& delta
     , auto const& tau
@@ -1378,7 +1378,7 @@ d_density_d_temperature_at_pressure_denominator_d_delta (
 } // namespace detail
 
 #define CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS(NAME, FORMULA)  \
-    auto                                                 \
+    constexpr auto                                       \
 NAME##_dt (                                              \
       auto const& density                                \
     , auto const& temperature                            \
@@ -1390,7 +1390,7 @@ NAME##_dt (                                              \
     tau = critical_temperature / temperature;            \
     return FORMULA;                                      \
 }                                                        \
-    auto                                                 \
+    constexpr auto                                       \
 NAME##_td (                                              \
       auto const& temperature                            \
     , auto const& density                                \
@@ -1610,7 +1610,7 @@ CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS(
 #undef CALCULISTO_IAPWS_R6_GENERATE_FUNCTIONS
 
 // kappa_s = (d rho/dp)_s / rho = 1 / (rho w^2)
-    auto
+    constexpr auto
 isentropic_compressibility_dt (
       auto const& density
     , auto const& temperature
@@ -1618,7 +1618,7 @@ isentropic_compressibility_dt (
         using std::pow;
     return 1. / (density * pow (speed_of_sound_dt (density, temperature), 2));
 }
-    auto
+    constexpr auto
 isentropic_compressibility_td (
       auto const& temperature
     , auto const& density
@@ -1626,7 +1626,7 @@ isentropic_compressibility_td (
     return isentropic_compressibility_dt (density, temperature);
 }
 
-    auto
+    constexpr auto
 d_density_d_temperature_at_pressure_dt (
       auto const& density
     , auto const& temperature
@@ -1641,14 +1641,14 @@ d_density_d_temperature_at_pressure_dt (
     D = detail::d_density_d_temperature_at_pressure_denominator (delta, tau);
     return - density / temperature * N / D;
 }
-    auto
+    constexpr auto
 d_density_d_temperature_at_pressure_td (
       auto const& temperature
     , auto const& density
 ) noexcept {
     return d_density_d_temperature_at_pressure_dt (density, temperature);
 }
-    auto
+    constexpr auto
 d2_density_d_temperature2_at_pressure_dt (
       auto const& density
     , auto const& temperature
@@ -1684,14 +1684,14 @@ d2_density_d_temperature2_at_pressure_dt (
         + delta * pow (N, 2) * F / pow (D, 3)
     );
 }
-    auto
+    constexpr auto
 d2_density_d_temperature2_at_pressure_td (
       auto const& temperature
     , auto const& density
 ) noexcept {
     return d2_density_d_temperature2_at_pressure_dt (density, temperature);
 }
-    auto
+    constexpr auto
 d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
       auto const& density
     , auto const& temperature
@@ -1728,7 +1728,7 @@ d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
         / pow (D, 2)
     ;
 }
-    auto
+    constexpr auto
 d_density_d_temperature_at_pressure_d_temperature_at_density_td (
       auto const& temperature
     , auto const& density
@@ -1739,7 +1739,7 @@ d_density_d_temperature_at_pressure_d_temperature_at_density_td (
     );
 }
 
-    auto
+    constexpr auto
 d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
       auto const& density
     , auto const& temperature
@@ -1771,7 +1771,7 @@ d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
         )
     ;
 }
-    auto
+    constexpr auto
 d_density_d_temperature_at_pressure_d_density_at_temperature_td (
       auto const& temperature
     , auto const& density
@@ -1810,7 +1810,7 @@ detail
     // The parts of the non-analytical terms 55 and 56: lim phi_4_r_d and
     // lim phi_4_r_dd at zero density. They are less than exp (-28) of the
     // others, but tested on their own.
-        auto
+        constexpr auto
     virial_b_non_analytical (auto const& tau) noexcept
     {
             using std::exp, std::pow;
@@ -1822,7 +1822,7 @@ detail
             * exp (-C - D * pow (tau - 1., 2))
         );
     }
-        auto
+        constexpr auto
     virial_c_non_analytical (auto const& tau) noexcept
     {
             using std::exp, std::pow;
@@ -1839,7 +1839,7 @@ detail
     }
 } // namespace detail
 
-    auto
+    constexpr auto
 second_virial_coefficient_t (auto const& temperature) noexcept
 {
         using std::pow;
@@ -1859,7 +1859,7 @@ second_virial_coefficient_t (auto const& temperature) noexcept
     return (polynomial + virial_b_non_analytical (tau)) / critical_density;
 }
 
-    auto
+    constexpr auto
 third_virial_coefficient_t (auto const& temperature) noexcept
 {
         using std::pow;

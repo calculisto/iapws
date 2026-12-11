@@ -1994,6 +1994,17 @@ TEST_CASE("r7.hpp")
         CHECK(region_pt (50e6, 1070.) == 2);
         CHECK(region_pt (50e6, 630.) == 3);
         CHECK(region_pt (10e6, 1100.) == 5);
+        // The constants of the saturation pressure, exactly: printed with
+        // 17 digits from the same computation, whose only function is
+        // sqrt, correctly rounded.
+        CHECK(
+               detail::p_s_623_15
+            == saturation_pressure_t (opaque <double> (623.15))
+        );
+        CHECK(
+               detail::p_s_273_15
+            == saturation_pressure_t (opaque <double> (273.15))
+        );
     }
     SUBCASE("saturation line at (p T)")
     {

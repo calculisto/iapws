@@ -17,30 +17,30 @@ r14_08_2011
 {
 // The triple points of the ices that coexist with the liquid (Table 1), in K
 // and Pa: the ends of the melting curves.
-    constexpr auto
+    inline constexpr auto
 ice_ih_ice_iii_liquid_triple_point_temperature = 251.165;
-    constexpr auto
+    inline constexpr auto
 ice_ih_ice_iii_liquid_triple_point_pressure = 208.566e6;
-    constexpr auto
+    inline constexpr auto
 ice_iii_ice_v_liquid_triple_point_temperature = 256.164;
-    constexpr auto
+    inline constexpr auto
 ice_iii_ice_v_liquid_triple_point_pressure = 350.1e6;
-    constexpr auto
+    inline constexpr auto
 ice_v_ice_vi_liquid_triple_point_temperature = 273.31;
-    constexpr auto
+    inline constexpr auto
 ice_v_ice_vi_liquid_triple_point_pressure = 632.4e6;
-    constexpr auto
+    inline constexpr auto
 ice_vi_ice_vii_liquid_triple_point_temperature = 355.;
-    constexpr auto
+    inline constexpr auto
 ice_vi_ice_vii_liquid_triple_point_pressure = 2216e6;
 
     namespace
 detail
 {
 // The triple point solid-liquid-gas, the reducing point of Eqs. (1) and (6).
-    constexpr auto
+    inline constexpr auto
 triple_point_temperature = 273.16;
-    constexpr auto
+    inline constexpr auto
 triple_point_pressure = 611.657;
 } // namespace detail
 
@@ -51,36 +51,36 @@ ice_ih
 detail
 {
 // The coefficients and exponents of Eq. (1).
-    constexpr auto
+    inline constexpr auto
 melting_a1 = 0.119539337e7;
-    constexpr auto
+    inline constexpr auto
 melting_a2 = 0.808183159e5;
-    constexpr auto
+    inline constexpr auto
 melting_a3 = 0.333826860e4;
-    constexpr auto
+    inline constexpr auto
 melting_b1 = 0.300000e1;
-    constexpr auto
+    inline constexpr auto
 melting_b2 = 0.257500e2;
-    constexpr auto
+    inline constexpr auto
 melting_b3 = 0.103750e3;
 
 // The coefficients and exponents of Eq. (6).
-    constexpr auto
+    inline constexpr auto
 sublimation_a1 = -0.212144006e2;
-    constexpr auto
+    inline constexpr auto
 sublimation_a2 = 0.273203819e2;
-    constexpr auto
+    inline constexpr auto
 sublimation_a3 = -0.610598130e1;
-    constexpr auto
+    inline constexpr auto
 sublimation_b1 = 0.333333333e-2;
-    constexpr auto
+    inline constexpr auto
 sublimation_b2 = 0.120666667e1;
-    constexpr auto
+    inline constexpr auto
 sublimation_b3 = 0.170333333e1;
 
 // The reduced melting pressure pi of Eq. (1), and its derivative in
 // temperature, in 1/K.
-    auto
+    constexpr auto
 reduced_melting_pressure_t (auto const& temperature) noexcept
 {
         using std::pow;
@@ -93,7 +93,7 @@ reduced_melting_pressure_t (auto const& temperature) noexcept
         + melting_a3 * (1. - pow (theta, melting_b3))
     ;
 }
-    auto
+    constexpr auto
 d_reduced_melting_pressure_d_temperature_t (
     auto const& temperature
 ) noexcept {
@@ -109,7 +109,7 @@ d_reduced_melting_pressure_d_temperature_t (
 
 // The logarithm of the reduced sublimation pressure, ln pi of Eq. (6), and
 // its derivative in temperature, in 1/K.
-    auto
+    constexpr auto
 log_reduced_sublimation_pressure_t (auto const& temperature) noexcept
 {
         using std::pow;
@@ -121,7 +121,7 @@ log_reduced_sublimation_pressure_t (auto const& temperature) noexcept
         + sublimation_a3 * pow (theta, sublimation_b3)
     );
 }
-    auto
+    constexpr auto
 d_log_reduced_sublimation_pressure_d_temperature_t (
     auto const& temperature
 ) noexcept {
@@ -140,7 +140,7 @@ d_log_reduced_sublimation_pressure_d_temperature_t (
 } // namespace detail
 
 // The melting pressure of ice Ih, Eq. (1), from 251.165 K to 273.16 K.
-    auto
+    constexpr auto
 melting_pressure_t (auto const& temperature) noexcept
 {
     return detail::reduced_melting_pressure_t (temperature)
@@ -148,7 +148,7 @@ melting_pressure_t (auto const& temperature) noexcept
 }
 
 // The sublimation pressure of ice Ih, Eq. (6), from 50 K to 273.16 K.
-    auto
+    constexpr auto
 sublimation_pressure_t (auto const& temperature) noexcept
 {
         using std::exp;
@@ -164,14 +164,14 @@ ice_iii
 detail
 {
 // The coefficient and exponent of Eq. (2).
-    constexpr auto
+    inline constexpr auto
 a = 0.299948;
-    constexpr auto
+    inline constexpr auto
 b = 60.;
 } // namespace detail
 
 // The melting pressure of ice III, Eq. (2), from 251.165 K to 256.164 K.
-    auto
+    constexpr auto
 melting_pressure_t (auto const& temperature) noexcept
 {
         using std::pow;
@@ -183,7 +183,7 @@ melting_pressure_t (auto const& temperature) noexcept
 
 // The melting temperature of ice III, Eq. (2) solved for it, with the
 // exponent 1 / b in the type of the computation.
-    auto
+    constexpr auto
 melting_temperature_p (auto const& pressure) noexcept
 {
         using std::pow;
@@ -203,14 +203,14 @@ ice_v
 detail
 {
 // The coefficient and exponent of Eq. (3).
-    constexpr auto
+    inline constexpr auto
 a = 1.18721;
-    constexpr auto
+    inline constexpr auto
 b = 8.;
 } // namespace detail
 
 // The melting pressure of ice V, Eq. (3), from 256.164 K to 273.31 K.
-    auto
+    constexpr auto
 melting_pressure_t (auto const& temperature) noexcept
 {
         using std::pow;
@@ -222,7 +222,7 @@ melting_pressure_t (auto const& temperature) noexcept
 
 // The melting temperature of ice V, Eq. (3) solved for it, with the
 // exponent 1 / b in the type of the computation.
-    auto
+    constexpr auto
 melting_temperature_p (auto const& pressure) noexcept
 {
         using std::pow;
@@ -242,14 +242,14 @@ ice_vi
 detail
 {
 // The coefficient and exponent of Eq. (4).
-    constexpr auto
+    inline constexpr auto
 a = 1.07476;
-    constexpr auto
+    inline constexpr auto
 b = 4.6;
 } // namespace detail
 
 // The melting pressure of ice VI, Eq. (4), from 273.31 K to 355 K.
-    auto
+    constexpr auto
 melting_pressure_t (auto const& temperature) noexcept
 {
         using std::pow;
@@ -261,7 +261,7 @@ melting_pressure_t (auto const& temperature) noexcept
 
 // The melting temperature of ice VI, Eq. (4) solved for it, with the
 // exponent 1 / b in the type of the computation.
-    auto
+    constexpr auto
 melting_temperature_p (auto const& pressure) noexcept
 {
         using std::pow;
@@ -281,22 +281,22 @@ ice_vii
 detail
 {
 // The coefficients and exponents of Eq. (5).
-    constexpr auto
+    inline constexpr auto
 a1 = 0.173683e1;
-    constexpr auto
+    inline constexpr auto
 a2 = -0.544606e-1;
-    constexpr auto
+    inline constexpr auto
 a3 = 0.806106e-7;
-    constexpr auto
+    inline constexpr auto
 b1 = -1.;
-    constexpr auto
+    inline constexpr auto
 b2 = 5.;
-    constexpr auto
+    inline constexpr auto
 b3 = 22.;
 
 // The logarithm of the reduced melting pressure, ln pi of Eq. (5), and its
 // derivative in temperature, in 1/K.
-    auto
+    constexpr auto
 log_reduced_melting_pressure_t (auto const& temperature) noexcept
 {
         using std::pow;
@@ -308,7 +308,7 @@ log_reduced_melting_pressure_t (auto const& temperature) noexcept
         + a3 * (1. - pow (theta, b3))
     ;
 }
-    auto
+    constexpr auto
 d_log_reduced_melting_pressure_d_temperature_t (
     auto const& temperature
 ) noexcept {
@@ -325,7 +325,7 @@ d_log_reduced_melting_pressure_d_temperature_t (
 
 // The melting pressure of ice VII, Eq. (5), from 355 K to 715 K, the highest
 // temperature measured, not the end of the curve.
-    auto
+    constexpr auto
 melting_pressure_t (auto const& temperature) noexcept
 {
         using std::exp;
@@ -336,7 +336,7 @@ melting_pressure_t (auto const& temperature) noexcept
 
 // The sublimation pressure, that of ice Ih, the only ice in equilibrium with
 // the gas.
-    auto
+    constexpr auto
 sublimation_pressure_t (auto const& temperature) noexcept
 {
     return ice_ih::sublimation_pressure_t (temperature);

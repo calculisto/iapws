@@ -17,59 +17,59 @@ r10_06_2009
 detail
 {
 // Table 1.
-    constexpr auto
+    inline constexpr auto
 triple_point_pressure = 611.657;
-    constexpr auto
+    inline constexpr auto
 normal_pressure = 101325.;
-    constexpr auto
+    inline constexpr auto
 triple_point_temperature = 273.16;
 
 // Table 2.
-    constexpr auto
+    inline constexpr auto
 g00 = -0.632020233335886e6;
-    constexpr auto
+    inline constexpr auto
 g01 =  0.655022213658955;
-    constexpr auto
+    inline constexpr auto
 g02 = -0.189369929326131e-7;
-    constexpr auto
+    inline constexpr auto
 g03 =  0.339746123271053e-14;
-    constexpr auto
+    inline constexpr auto
 g04 = -0.556464869058991e-21;
 
 // The residual entropy: its absolute value, and the value consistent with
 // IAPWS-95 (R6), which the functions use, as the check values of Table 6 do.
-    constexpr auto
+    inline constexpr auto
 s0_abs = 0.18913e3;
-    constexpr auto
+    inline constexpr auto
 s0 = -0.332733756492168e4;
 
 // The complex coefficients of Table 2, in the type of the computation: a
 // std::complex of double doesn't combine with a long double.
     template <class T>
-    constexpr auto
+    inline constexpr auto
 t1 = std::complex <T> { 0.368017112855051e-1, 0.510878114959572e-1 };
     template <class T>
-    constexpr auto
+    inline constexpr auto
 r1 = std::complex <T> { 0.447050716285388e2, 0.656876847463481e2 };
     template <class T>
-    constexpr auto
+    inline constexpr auto
 t2 = std::complex <T> { 0.337315741065416, 0.335449415919309 };
     template <class T>
-    constexpr auto
+    inline constexpr auto
 r20 = std::complex <T> { -0.725974574329220e2, -0.781008427112870e2 };
     template <class T>
-    constexpr auto
+    inline constexpr auto
 r21 = std::complex <T> { -0.557107698030123e-4, 0.464578634580806e-4 };
     template <class T>
-    constexpr auto
+    inline constexpr auto
 r22 = std::complex <T> { 0.234801409215913e-10, -0.285651142904972e-10 };
 
 // The reduced normal pressure p0 / pt, and g0 (p) of Eq. (1) and its
 // derivatives in pressure (Table 4).
-    constexpr auto
+    inline constexpr auto
 pi0 = 101325. / 611.657;
 
-    auto
+    constexpr auto
 g0 (auto const& pi) noexcept
 {
         using std::pow;
@@ -82,7 +82,7 @@ g0 (auto const& pi) noexcept
     ;
 }
 
-    auto
+    constexpr auto
 g0_p (auto const& pi) noexcept
 {
         using std::pow;
@@ -94,7 +94,7 @@ g0_p (auto const& pi) noexcept
     ;
 }
 
-    auto
+    constexpr auto
 g0_pp (auto const& pi) noexcept
 {
         using std::pow;
@@ -109,7 +109,7 @@ g0_pp (auto const& pi) noexcept
 
 // r2 (p) of Eq. (1) and its derivatives in pressure (Table 4).
     template <class T>
-    auto
+    constexpr auto
 r2 (T const& pi) noexcept
 {
         using std::pow;
@@ -121,7 +121,7 @@ r2 (T const& pi) noexcept
 }
 
     template <class T>
-    auto
+    constexpr auto
 r2_p (T const& pi) noexcept
 {
         using std::pow;
@@ -138,7 +138,7 @@ r2_p (T const& pi) noexcept
 // libstdc++ multiplies and divides a complex number by a real one at compile
 // time.
     template <class T>
-    constexpr auto
+    inline constexpr auto
 r2_pp = std::complex <T> {
       r22 <T>.real () * 2. / triple_point_pressure / triple_point_pressure
     , r22 <T>.imag () * 2. / triple_point_pressure / triple_point_pressure
@@ -154,7 +154,7 @@ value_t = decltype (
 
 // The bracket of Eq. (1) for t_k, and its derivatives in tau (Table 4).
     template <class T>
-    auto
+    constexpr auto
 bracket (std::complex <T> const& t, T const& tau) noexcept
 {
         using std::log;
@@ -167,7 +167,7 @@ bracket (std::complex <T> const& t, T const& tau) noexcept
 }
 
     template <class T>
-    auto
+    constexpr auto
 d_bracket_d_tau (std::complex <T> const& t, T const& tau) noexcept
 {
         using std::log;
@@ -175,14 +175,14 @@ d_bracket_d_tau (std::complex <T> const& t, T const& tau) noexcept
 }
 
     template <class T>
-    auto
+    constexpr auto
 d2_bracket_d_tau2 (std::complex <T> const& t, T const& tau) noexcept
 {
     return T (1.) / (t - tau) + T (1.) / (t + tau) - T (2.) / t;
 }
 
 // The Gibbs energy, Eq. (1), and its derivatives (Table 4).
-    auto
+    constexpr auto
 g (auto const& pressure, auto const& temperature) noexcept
 {
         using
@@ -198,7 +198,7 @@ g (auto const& pressure, auto const& temperature) noexcept
     );
 }
 
-    auto
+    constexpr auto
 g_t (auto const& pressure, auto const& temperature) noexcept
 {
         using
@@ -214,7 +214,7 @@ g_t (auto const& pressure, auto const& temperature) noexcept
     );
 }
 
-    auto
+    constexpr auto
 g_p (auto const& pressure, auto const& temperature) noexcept
 {
         using
@@ -229,7 +229,7 @@ g_p (auto const& pressure, auto const& temperature) noexcept
     );
 }
 
-    auto
+    constexpr auto
 g_tt (auto const& pressure, auto const& temperature) noexcept
 {
         using
@@ -245,7 +245,7 @@ g_tt (auto const& pressure, auto const& temperature) noexcept
     );
 }
 
-    auto
+    constexpr auto
 g_tp (auto const& pressure, auto const& temperature) noexcept
 {
         using
@@ -258,7 +258,7 @@ g_tp (auto const& pressure, auto const& temperature) noexcept
     return real (r2_p (pi) * d_bracket_d_tau (t2 <value_t>, tau));
 }
 
-    auto
+    constexpr auto
 g_pp (auto const& pressure, auto const& temperature) noexcept
 {
         using
@@ -276,77 +276,77 @@ g_pp (auto const& pressure, auto const& temperature) noexcept
 
 // The properties (Table 3), in (p, T) and in (T, p).
 
-    auto
+    constexpr auto
 massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return detail::g_p (pressure, temperature);
 }
-    auto
+    constexpr auto
 massic_volume_tp (auto const& temperature, auto const& pressure) noexcept
 {
     return massic_volume_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 density_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return 1 / massic_volume_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 density_tp (auto const& temperature, auto const& pressure) noexcept
 {
     return density_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 massic_gibbs_free_energy_pt (
       auto const& pressure
     , auto const& temperature
 ) noexcept {
     return detail::g (pressure, temperature);
 }
-    auto
+    constexpr auto
 massic_gibbs_free_energy_tp (
       auto const& temperature
     , auto const& pressure
 ) noexcept {
     return massic_gibbs_free_energy_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return -detail::g_t (pressure, temperature);
 }
-    auto
+    constexpr auto
 massic_entropy_tp (auto const& temperature, auto const& pressure) noexcept
 {
     return massic_entropy_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 massic_isobaric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
 ) noexcept {
     return -detail::g_tt (pressure, temperature) * temperature;
 }
-    auto
+    constexpr auto
 massic_isobaric_heat_capacity_tp (
       auto const& temperature
     , auto const& pressure
 ) noexcept {
     return massic_isobaric_heat_capacity_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return detail::g (pressure, temperature)
         - temperature * detail::g_t (pressure, temperature)
     ;
 }
-    auto
+    constexpr auto
 massic_enthalpy_tp (auto const& temperature, auto const& pressure) noexcept
 {
     return massic_enthalpy_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 massic_internal_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -356,14 +356,14 @@ massic_internal_energy_pt (
         - pressure * detail::g_p (pressure, temperature)
     ;
 }
-    auto
+    constexpr auto
 massic_internal_energy_tp (
       auto const& temperature
     , auto const& pressure
 ) noexcept {
     return massic_internal_energy_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 massic_helmholtz_free_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -372,14 +372,14 @@ massic_helmholtz_free_energy_pt (
         - pressure * detail::g_p (pressure, temperature)
     ;
 }
-    auto
+    constexpr auto
 massic_helmholtz_free_energy_tp (
       auto const& temperature
     , auto const& pressure
 ) noexcept {
     return massic_helmholtz_free_energy_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 isobaric_cubic_expansion_coefficient_pt (
       auto const& pressure
     , auto const& temperature
@@ -388,26 +388,26 @@ isobaric_cubic_expansion_coefficient_pt (
         / detail::g_p (pressure, temperature)
     ;
 }
-    auto
+    constexpr auto
 isobaric_cubic_expansion_coefficient_tp (
       auto const& temperature
     , auto const& pressure
 ) noexcept {
     return isobaric_cubic_expansion_coefficient_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 pressure_coefficient_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return -detail::g_tp (pressure, temperature)
         / detail::g_pp (pressure, temperature)
     ;
 }
-    auto
+    constexpr auto
 pressure_coefficient_tp (auto const& temperature, auto const& pressure) noexcept
 {
     return pressure_coefficient_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 isothermal_compressibility_pt (
       auto const& pressure
     , auto const& temperature
@@ -416,14 +416,14 @@ isothermal_compressibility_pt (
         / detail::g_p (pressure, temperature)
     ;
 }
-    auto
+    constexpr auto
 isothermal_compressibility_tp (
       auto const& temperature
     , auto const& pressure
 ) noexcept {
     return isothermal_compressibility_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 isentropic_compressibility_pt (
       auto const& pressure
     , auto const& temperature
@@ -438,7 +438,7 @@ isentropic_compressibility_pt (
         * detail::g_tt (pressure, temperature)
     );
 }
-    auto
+    constexpr auto
 isentropic_compressibility_tp (
       auto const& temperature
     , auto const& pressure

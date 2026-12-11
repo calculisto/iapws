@@ -13,7 +13,7 @@ r8_97
     namespace
 detail
 {
-        constexpr auto
+        inline constexpr auto
     N = array_t
     {
            0.978224486826
@@ -29,10 +29,10 @@ detail
         , -0.123179218720e-9
     };
 
-        constexpr auto
+        inline constexpr auto
     N_12 = 0.196096504426e-2;
 
-        constexpr auto
+        inline constexpr auto
     i = array_t
     {
           1.
@@ -48,7 +48,7 @@ detail
         , 10.
     };
 
-        constexpr auto
+        inline constexpr auto
     j = array_t
     {
           0.25
@@ -64,29 +64,29 @@ detail
         , 10.
     };
 
-        constexpr auto
+        inline constexpr auto
     permittivity_of_free_space =
         1. / (4e-7 * std::numbers::pi * 299792458 * 299792458);
 
-        constexpr auto
+        inline constexpr auto
     mean_molecular_polarizability = 1.636e-40;
 
-        constexpr auto
+        inline constexpr auto
     molecular_dipole_moment = 6.138e-30;
 
     // As Table 1 of R8-97 gives them: the CODATA 1986 values, not the
     // current ones.
-        constexpr auto
+        inline constexpr auto
     boltzmann_constant = 1.380658e-23;
 
-        constexpr auto
+        inline constexpr auto
     avogadro_number = 6.0221367e23;
 
     // The reducing density of g (Table 2 of R8-97), mol/m3.
-        constexpr auto
+        inline constexpr auto
     critical_molar_density = 322 / molar_mass;
 
-        auto
+        constexpr auto
     g (auto const& molar_density, auto const& temperature) noexcept
     {
             using std::pow;
@@ -100,7 +100,7 @@ detail
             + N_12 * rho * pow (temperature / 228 - 1, -1.2)
         ;
     }
-        auto
+        constexpr auto
     dgdt (auto const& molar_density, auto const& temperature) noexcept
     {
             using std::pow;
@@ -115,7 +115,7 @@ detail
             - 1.2 / 228 * N_12 * rho * pow (temperature / 228 - 1, -2.2)
         ;
     }
-        auto
+        constexpr auto
     dgdtt (auto const& molar_density, auto const& temperature) noexcept
     {
             using std::pow;
@@ -131,7 +131,7 @@ detail
             + 2.64 / 51984 * N_12 * rho * pow (temperature / 228 - 1, -3.2)
         ;
     }
-        auto
+        constexpr auto
     dgdr (auto const& molar_density, auto const& temperature) noexcept
     {
             using std::pow;
@@ -146,7 +146,7 @@ detail
             + N_12 / critical_molar_density * pow (temperature / 228 - 1, -1.2)
         ;
     }
-        auto
+        constexpr auto
     dgdrr (auto const& molar_density, auto const& temperature) noexcept
     {
             using std::pow;
@@ -162,7 +162,7 @@ detail
               )
         ;
     }
-        auto
+        constexpr auto
     dgdtr (auto const& molar_density, auto const& temperature) noexcept
     {
             using std::pow;
@@ -422,7 +422,7 @@ detail
     ) noexcept {
         return dAdtr + half_dCdtr / sqrtC - half_dCdt * half_dCdr / C / sqrtC;
     }
-        auto
+        constexpr auto
     e (auto const& molar_density, auto const& temperature) noexcept
     {
             auto const
@@ -438,7 +438,7 @@ detail
         D = d (A, B, sqrtC);
         return D / 4 / (1 - B);
     }
-        auto
+        constexpr auto
     dedt (auto const& molar_density, auto const& temperature) noexcept
     {
             auto const
@@ -460,7 +460,7 @@ detail
         dDdt = dddt (dAdt, half_dCdt, sqrtC);
         return dDdt / 4 / (1 - B);
     }
-        auto
+        constexpr auto
     dedr (auto const& molar_density, auto const& temperature) noexcept
     {
             auto const
@@ -486,7 +486,7 @@ detail
         dDdr = dddr (dAdr, dBdr, half_dCdr, sqrtC);
         return (dDdr + D * dBdr / (1 - B)) / 4 / (1 - B);
     }
-        auto
+        constexpr auto
     dedtt (auto const& molar_density, auto const& temperature) noexcept
     {
             auto const
@@ -516,7 +516,7 @@ detail
         dDdtt = dddtt (dAdtt, half_dCdt, half_dCdtt, C, sqrtC);
         return dDdtt / 4 / (1 - B);
     }
-        auto
+        constexpr auto
     dedtr (auto const& molar_density, auto const& temperature) noexcept
     {
             auto const
@@ -556,7 +556,7 @@ detail
         dDdtr = dddtr (dAdtr, half_dCdt, half_dCdr, half_dCdtr, C, sqrtC);
         return (dDdtr + dBdr * dDdt / (1 - B)) / 4 / (1 - B);
     }
-        auto
+        constexpr auto
     dedrr (auto const& molar_density, auto const& temperature) noexcept
     {
             auto const
@@ -600,14 +600,14 @@ detail
     }
 } // namespace detail
 
-    auto
+    constexpr auto
 relative_permittivity_dt (auto const& density, auto const& temperature) noexcept
 {
         auto const
     molar_density = density / molar_mass;
     return detail::e (molar_density, temperature);
 }
-    auto
+    constexpr auto
 relative_permittivity_td (
       auto const& temperature
     , auto const& density
@@ -615,7 +615,7 @@ relative_permittivity_td (
     return relative_permittivity_dt (density, temperature);
 }
 
-    auto
+    constexpr auto
 d_relative_permittivity_d_density_at_temperature_dt (
       auto const& density
     , auto const& temperature
@@ -624,7 +624,7 @@ d_relative_permittivity_d_density_at_temperature_dt (
     molar_density = density / molar_mass;
     return detail::dedr (molar_density, temperature) / molar_mass;
 }
-    auto
+    constexpr auto
 d_relative_permittivity_d_density_at_temperature_td (
       auto const& temperature
     , auto const& density
@@ -634,7 +634,7 @@ d_relative_permittivity_d_density_at_temperature_td (
         , temperature
     );
 }
-    auto
+    constexpr auto
 d2_relative_permittivity_d_density2_at_temperature_dt (
       auto const& density
     , auto const& temperature
@@ -643,7 +643,7 @@ d2_relative_permittivity_d_density2_at_temperature_dt (
     molar_density = density / molar_mass;
     return detail::dedrr (molar_density, temperature) / molar_mass / molar_mass;
 }
-    auto
+    constexpr auto
 d2_relative_permittivity_d_density2_at_temperature_td (
       auto const& temperature
     , auto const& density
@@ -653,7 +653,7 @@ d2_relative_permittivity_d_density2_at_temperature_td (
         , temperature
     );
 }
-    auto
+    constexpr auto
 d_relative_permittivity_d_temperature_at_density_dt (
       auto const& density
     , auto const& temperature
@@ -662,7 +662,7 @@ d_relative_permittivity_d_temperature_at_density_dt (
     molar_density = density / molar_mass;
     return detail::dedt (molar_density, temperature);
 }
-    auto
+    constexpr auto
 d_relative_permittivity_d_temperature_at_density_td (
       auto const& temperature
     , auto const& density
@@ -672,7 +672,7 @@ d_relative_permittivity_d_temperature_at_density_td (
         , temperature
     );
 }
-    auto
+    constexpr auto
 d2_relative_permittivity_d_temperature2_at_density_dt (
       auto const& density
     , auto const& temperature
@@ -681,7 +681,7 @@ d2_relative_permittivity_d_temperature2_at_density_dt (
     molar_density = density / molar_mass;
     return detail::dedtt (molar_density, temperature);
 }
-    auto
+    constexpr auto
 d2_relative_permittivity_d_temperature2_at_density_td (
       auto const& temperature
     , auto const& density
@@ -691,7 +691,7 @@ d2_relative_permittivity_d_temperature2_at_density_td (
         , temperature
     );
 }
-    auto
+    constexpr auto
 d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_dt (
       auto const& density
     , auto const& temperature
@@ -700,7 +700,7 @@ d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_dt (
     molar_density = density / molar_mass;
     return detail::dedtr (molar_density, temperature) / molar_mass;
 }
-    auto
+    constexpr auto
 d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_td (
       auto const& temperature
     , auto const& density
@@ -710,7 +710,7 @@ d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_td (
         , temperature
     );
 }
-    auto
+    constexpr auto
 d_relative_permittivity_d_pressure_at_temperature_dt (
       auto const& density
     , auto const& temperature
@@ -724,7 +724,7 @@ d_relative_permittivity_d_pressure_at_temperature_dt (
           )
     ;
 }
-    auto
+    constexpr auto
 d_relative_permittivity_d_pressure_at_temperature_td (
       auto const& temperature
     , auto const& density
@@ -736,7 +736,7 @@ d_relative_permittivity_d_pressure_at_temperature_td (
         , d_density_d_pressure_at_temperature
     );
 }
-    auto
+    constexpr auto
 d_relative_permittivity_d_temperature_at_pressure_dt (
       auto const& density
     , auto const& temperature
@@ -754,7 +754,7 @@ d_relative_permittivity_d_temperature_at_pressure_dt (
         * d_density_d_temperature_at_pressure
     ;
 }
-    auto
+    constexpr auto
 d_relative_permittivity_d_temperature_at_pressure_td (
       auto const& temperature
     , auto const& density
@@ -766,7 +766,7 @@ d_relative_permittivity_d_temperature_at_pressure_td (
         , d_density_d_temperature_at_pressure
     );
 }
-    auto
+    constexpr auto
 d2_relative_permittivity_d_temperature2_at_pressure_dt (
       auto const& density
     , auto const& temperature
@@ -814,7 +814,7 @@ d2_relative_permittivity_d_temperature2_at_pressure_dt (
         * d_density_d_temperature_at_pressure_d_density_at_temperature
     ;
 }
-    auto
+    constexpr auto
 d2_relative_permittivity_d_temperature2_at_pressure_td (
       auto const& temperature
     , auto const& density
@@ -833,7 +833,7 @@ d2_relative_permittivity_d_temperature2_at_pressure_td (
 
 // The derivatives at constant pressure, with the derivatives of the density
 // from R6 (IAPWS-95), as R8-97 prescribes for the density.
-    auto
+    constexpr auto
 d_relative_permittivity_d_pressure_at_temperature_dt (
       auto const& density
     , auto const& temperature
@@ -844,7 +844,7 @@ d_relative_permittivity_d_pressure_at_temperature_dt (
         , 1 / r6::d_pressure_d_density_at_temperature_dt (density, temperature)
     );
 }
-    auto
+    constexpr auto
 d_relative_permittivity_d_pressure_at_temperature_td (
       auto const& temperature
     , auto const& density
@@ -854,7 +854,7 @@ d_relative_permittivity_d_pressure_at_temperature_td (
         , temperature
     );
 }
-    auto
+    constexpr auto
 d_relative_permittivity_d_temperature_at_pressure_dt (
       auto const& density
     , auto const& temperature
@@ -865,7 +865,7 @@ d_relative_permittivity_d_temperature_at_pressure_dt (
         , r6::d_density_d_temperature_at_pressure_dt (density, temperature)
     );
 }
-    auto
+    constexpr auto
 d_relative_permittivity_d_temperature_at_pressure_td (
       auto const& temperature
     , auto const& density
@@ -875,7 +875,7 @@ d_relative_permittivity_d_temperature_at_pressure_td (
         , temperature
     );
 }
-    auto
+    constexpr auto
 d2_relative_permittivity_d_temperature2_at_pressure_dt (
       auto const& density
     , auto const& temperature
@@ -894,7 +894,7 @@ d2_relative_permittivity_d_temperature2_at_pressure_dt (
           )
     );
 }
-    auto
+    constexpr auto
 d2_relative_permittivity_d_temperature2_at_pressure_td (
       auto const& temperature
     , auto const& density

@@ -14,12 +14,12 @@ detail
 {
 // The reference viscosity, Eq. (4) of R12-08, in Pa s. The reference
 // temperature, density and pressure, Eqs. (1) to (3), are the critical ones.
-    constexpr auto
+    inline constexpr auto
 reference_viscosity = 1e-6;
 
 // The viscosity in the dilute-gas limit, Eq. (11), with the coefficients of
 // Table 1, at the reduced temperature t.
-    auto
+    constexpr auto
 mu_0 (auto const& t) noexcept
 {
         using std::sqrt;
@@ -33,7 +33,7 @@ mu_0 (auto const& t) noexcept
 
 // The contribution of the finite density, Eq. (12), with the coefficients of
 // Table 2, at the reduced temperature t and density d.
-    auto
+    constexpr auto
 mu_1 (auto t, auto d) noexcept
 {
         constexpr auto
@@ -111,7 +111,7 @@ mu_1 (auto t, auto d) noexcept
 
 // The correlation length, Eqs. (20) and (21), with the constants of Table 3,
 // in m.
-    auto
+    constexpr auto
 xi (auto const& temperature, auto const& density) noexcept
 {
         using std::pow;
@@ -140,7 +140,7 @@ xi (auto const& temperature, auto const& density) noexcept
 }
 
 // The critical enhancement, Eqs. (14) to (19), with the constants of Table 3.
-    auto
+    constexpr auto
 mu_2 (auto const& temperature, auto const& density) noexcept
 {
         using
@@ -191,7 +191,7 @@ mu_2 (auto const& temperature, auto const& density) noexcept
 } // namespace detail
 
 // The viscosity, Eq. (10) of R12-08, in Pa s.
-    auto
+    constexpr auto
 viscosity_td (auto const& temperature, auto const& density) noexcept
 {
         auto const
@@ -204,7 +204,7 @@ viscosity_td (auto const& temperature, auto const& density) noexcept
         * detail::mu_2 (temperature, density)
     ) * detail::reference_viscosity;
 }
-    auto
+    constexpr auto
 viscosity_dt (auto const& density, auto const& temperature) noexcept
 {
     return viscosity_td (temperature, density);
@@ -219,7 +219,7 @@ viscosity_dt (auto const& density, auto const& temperature) noexcept
     namespace
 industrial
 {
-    auto
+    constexpr auto
 viscosity_td (auto const& temperature, auto const& density) noexcept
 {
         auto const
@@ -229,17 +229,17 @@ viscosity_td (auto const& temperature, auto const& density) noexcept
     return (detail::mu_0 (t) * detail::mu_1 (t, d))
         * detail::reference_viscosity;
 }
-    auto
+    constexpr auto
 viscosity_dt (auto const& density, auto const& temperature) noexcept
 {
     return viscosity_td (temperature, density);
 }
-    auto
+    constexpr auto
 viscosity_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return viscosity_td (temperature, r7::density_pt (pressure, temperature));
 }
-    auto
+    constexpr auto
 viscosity_tp (auto const& temperature, auto const& pressure) noexcept
 {
     return viscosity_pt (pressure, temperature);

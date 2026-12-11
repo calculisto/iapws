@@ -15,7 +15,7 @@ r7_97_2012
 // Eq. (1) of R7-97(2012): the specific gas constant of IAPWS-IF97, in
 // J/(kg K). It differs from that of IAPWS-95 (iapws::massic_gas_constant,
 // 461.518 05), and the check values of the release are computed with it.
-    constexpr auto
+    inline constexpr auto
 massic_gas_constant = 0.461526e3;
 
 // §5  Equations for Region 1.
@@ -25,7 +25,7 @@ r1
     namespace
 detail
 {
-    constexpr array_t
+    inline constexpr array_t
 I
 {
       0.0  // 1
@@ -64,7 +64,7 @@ I
     , 32.0 // 34
 };
 
-    constexpr array_t
+    inline constexpr array_t
 J
 {
       -2.0   // 1
@@ -103,7 +103,7 @@ J
     , -41.0  // 34
 };
 
-    constexpr array_t
+    inline constexpr array_t
 n
 {
        0.14632971213167      // 1
@@ -143,7 +143,7 @@ n
 };
 
 // low-level dimensionless
-    auto
+    constexpr auto
 gamma (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -153,7 +153,7 @@ gamma (auto const& pi, auto const& tau) noexcept
         * pow (tau - 1.222, J)
     );
 }
-    auto
+    constexpr auto
 gamma_p (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -163,7 +163,7 @@ gamma_p (auto const& pi, auto const& tau) noexcept
         * pow (tau - 1.222, J)
     );
 }
-    auto
+    constexpr auto
 gamma_t (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -174,7 +174,7 @@ gamma_t (auto const& pi, auto const& tau) noexcept
     );
 }
 
-    auto
+    constexpr auto
 gamma_pp (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -184,7 +184,7 @@ gamma_pp (auto const& pi, auto const& tau) noexcept
         * pow (tau - 1.222, J)
     );
 }
-    auto
+    constexpr auto
 gamma_tt (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -194,7 +194,7 @@ gamma_tt (auto const& pi, auto const& tau) noexcept
         * J * (J - 1.) * pow (tau - 1.222, J - 2.)
     );
 }
-    auto
+    constexpr auto
 gamma_pt (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -206,7 +206,7 @@ gamma_pt (auto const& pi, auto const& tau) noexcept
 }
 } // namespace detail
 
-    auto
+    constexpr auto
 massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
@@ -217,7 +217,7 @@ massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
           pi * detail::gamma_p (pi, tau) * massic_gas_constant * temperature
         / pressure;
 }
-    auto
+    constexpr auto
 massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
@@ -226,7 +226,7 @@ massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
     tau = 1386. * (1) / temperature;
     return tau * detail::gamma_t (pi, tau) * massic_gas_constant * temperature;
 }
-    auto
+    constexpr auto
 massic_internal_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -238,7 +238,7 @@ massic_internal_energy_pt (
     return (tau * detail::gamma_t (pi, tau) - pi * detail::gamma_p (pi, tau))
         * massic_gas_constant * temperature;
 }
-    auto
+    constexpr auto
 massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
@@ -249,7 +249,7 @@ massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
           (tau * detail::gamma_t (pi, tau) - detail::gamma (pi, tau))
         * massic_gas_constant;
 }
-    auto
+    constexpr auto
 massic_isobaric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
@@ -260,7 +260,7 @@ massic_isobaric_heat_capacity_pt (
     tau = 1386. * (1) / temperature;
     return - tau * tau * detail::gamma_tt (pi, tau) * massic_gas_constant;
 }
-    auto
+    constexpr auto
 massic_isochoric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
@@ -278,7 +278,7 @@ massic_isochoric_heat_capacity_pt (
           ) / detail::gamma_pp (pi, tau)
     ) * massic_gas_constant;
 }
-    auto
+    constexpr auto
 speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
 {
         using std::pow, std::sqrt;
@@ -298,12 +298,12 @@ speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
           ) * massic_gas_constant * temperature
     );
 }
-    auto
+    constexpr auto
 density_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return 1 / (massic_volume_pt (pressure, temperature));
 }
-    auto
+    constexpr auto
 isobaric_cubic_expansion_coefficient_pt (
       auto const& pressure
     , auto const& temperature
@@ -316,7 +316,7 @@ isobaric_cubic_expansion_coefficient_pt (
           (1. - tau * detail::gamma_pt (pi, tau) / detail::gamma_p (pi, tau))
         / temperature;
 }
-    auto
+    constexpr auto
 isothermal_compressibility_pt (
       auto const& pressure
     , auto const& temperature
@@ -329,7 +329,7 @@ isothermal_compressibility_pt (
           (-pi * detail::gamma_pp (pi, tau) / detail::gamma_p (pi, tau))
         / pressure;
 }
-    auto
+    constexpr auto
 relative_pressure_coefficient_pt (
       auto const& pressure
     , auto const& temperature
@@ -337,7 +337,7 @@ relative_pressure_coefficient_pt (
     return isobaric_cubic_expansion_coefficient_pt (pressure, temperature)
         / pressure / isothermal_compressibility_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 isothermal_stress_coefficient_pt (
       auto const& pressure
     , auto const& temperature
@@ -345,7 +345,7 @@ isothermal_stress_coefficient_pt (
     return 1. / pressure / massic_volume_pt (pressure, temperature)
         / isothermal_compressibility_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 massic_gibbs_free_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -356,7 +356,7 @@ massic_gibbs_free_energy_pt (
     tau = (1386. * (1)) / temperature;
     return detail::gamma (pi, tau) * massic_gas_constant * temperature;
 }
-    auto
+    constexpr auto
 massic_helmholtz_free_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -364,7 +364,7 @@ massic_helmholtz_free_energy_pt (
     return massic_internal_energy_pt (pressure, temperature)
         - temperature * massic_entropy_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 temperature_ph (auto const& pressure, auto const& enthalpy) noexcept
 {
         constexpr auto
@@ -445,7 +445,7 @@ temperature_ph (auto const& pressure, auto const& enthalpy) noexcept
     eta = enthalpy / (2500e3);
     return sum (n_ * pow (pi, I_) * pow (eta + 1., J_)) * (1);
 }
-    auto
+    constexpr auto
 temperature_ps (auto const& pressure, auto const& entropy) noexcept
 {
         constexpr auto
@@ -526,7 +526,7 @@ temperature_ps (auto const& pressure, auto const& entropy) noexcept
     sigma = entropy / (1e3);
     return sum (n_ * pow (pi, I_) * pow (sigma + 2., J_)) * (1);
 }
-    auto
+    constexpr auto
 pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
         using std::pow;
@@ -605,7 +605,7 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
     sigma = massic_entropy / (7.6e3);
     return sum (n_ * pow (eta + 0.05, I_) * pow (sigma + 0.05, J_)) * (100e6);
 }
-    auto
+    constexpr auto
 temperature_hs (
       auto const& massic_enthalpy
     , auto const& massic_entropy
@@ -623,7 +623,7 @@ r2
     namespace
 detail
 {
-    constexpr array_t
+    inline constexpr array_t
 J_0
 {
        0.0 // 1
@@ -636,7 +636,7 @@ J_0
     ,  2.0 // 8
     ,  3.0 // 9
 };
-    constexpr array_t
+    inline constexpr array_t
 n_0
 {
       -0.96927686500217e1   // 1
@@ -649,7 +649,7 @@ n_0
     , -0.28408632460772     // 8
     ,  0.21268463753307e-1  // 9
 };
-    constexpr array_t
+    inline constexpr array_t
 I_r
 {
        1.0 // 1
@@ -696,7 +696,7 @@ I_r
     , 24.0 // 42
     , 24.0 // 43
 };
-    constexpr array_t
+    inline constexpr array_t
 J_r
 {
         0.0  // 1
@@ -743,7 +743,7 @@ J_r
      , 40.0  // 42
      , 58.0  // 43
 };
-    constexpr array_t
+    inline constexpr array_t
 n_r
 {
       -0.17731742473213e-2     // 1
@@ -793,7 +793,7 @@ n_r
 
 
 // low-level dimensionless
-    auto
+    constexpr auto
 gamma_0 (auto const& pi, auto const& tau) noexcept
 {
         using std::pow, std::log;
@@ -812,7 +812,7 @@ gamma_0_pp (auto const& pi, auto const& /*tau*/) noexcept
 {
     return - 1 / pi / pi;
 }
-    auto
+    constexpr auto
 gamma_0_t (auto const& /*pi*/, auto const& tau) noexcept
 {
         using std::pow;
@@ -822,7 +822,7 @@ gamma_0_t (auto const& /*pi*/, auto const& tau) noexcept
         * pow (tau, J_0 - 1.)
     );
 }
-    auto
+    constexpr auto
 gamma_0_tt (auto const& /*pi*/, auto const& tau) noexcept
 {
         using std::pow;
@@ -833,7 +833,7 @@ gamma_0_tt (auto const& /*pi*/, auto const& tau) noexcept
         * pow (tau, J_0 - 2.)
     );
 }
-    auto
+    constexpr auto
 gamma_r (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -843,7 +843,7 @@ gamma_r (auto const& pi, auto const& tau) noexcept
         * pow (tau - 0.5, J_r)
     );
 }
-    auto
+    constexpr auto
 gamma_r_p (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -854,7 +854,7 @@ gamma_r_p (auto const& pi, auto const& tau) noexcept
         * pow (tau - 0.5, J_r)
     );
 }
-    auto
+    constexpr auto
 gamma_r_pp (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -866,7 +866,7 @@ gamma_r_pp (auto const& pi, auto const& tau) noexcept
         * pow (tau - 0.5, J_r)
     );
 }
-    auto
+    constexpr auto
 gamma_r_t (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -877,7 +877,7 @@ gamma_r_t (auto const& pi, auto const& tau) noexcept
         * pow (tau - 0.5, J_r - 1.)
     );
 }
-    auto
+    constexpr auto
 gamma_r_tt (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -889,7 +889,7 @@ gamma_r_tt (auto const& pi, auto const& tau) noexcept
         * pow (tau - 0.5, J_r - 2.)
     );
 }
-    auto
+    constexpr auto
 gamma_r_pt (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -902,38 +902,38 @@ gamma_r_pt (auto const& pi, auto const& tau) noexcept
     );
 }
 
-    auto
+    constexpr auto
 gamma (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0 (pi, tau) + gamma_r (pi, tau);
 }
-    auto
+    constexpr auto
 gamma_p (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_p (pi, tau) + gamma_r_p (pi, tau);
 }
-    auto
+    constexpr auto
 gamma_t (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_t (pi, tau) + gamma_r_t (pi, tau);
 }
-    auto
+    constexpr auto
 gamma_pp (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_pp (pi, tau) + gamma_r_pp (pi, tau);
 }
-    auto
+    constexpr auto
 gamma_tt (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_tt (pi, tau) + gamma_r_tt (pi, tau);
 }
-    auto
+    constexpr auto
 gamma_pt (auto const& pi, auto const& tau) noexcept
 {
     return /*gamma_0_pt (pi, tau) +*/ gamma_r_pt (pi, tau);
 }
 } // namespace detail
-    auto
+    constexpr auto
 massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
@@ -944,7 +944,7 @@ massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
           pi * detail::gamma_p (pi, tau) * massic_gas_constant * temperature
         / pressure;
 }
-    auto
+    constexpr auto
 massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
@@ -953,7 +953,7 @@ massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
     tau = 540 * (1) / temperature;
     return tau * detail::gamma_t (pi, tau) * massic_gas_constant * temperature;
 }
-    auto
+    constexpr auto
 massic_internal_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -965,7 +965,7 @@ massic_internal_energy_pt (
     return (tau * detail::gamma_t (pi, tau) - pi * detail::gamma_p (pi, tau))
         * massic_gas_constant * temperature;
 }
-    auto
+    constexpr auto
 massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
@@ -976,7 +976,7 @@ massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
           (tau * detail::gamma_t (pi, tau) - detail::gamma (pi, tau))
         * massic_gas_constant;
 }
-    auto
+    constexpr auto
 massic_isobaric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
@@ -987,7 +987,7 @@ massic_isobaric_heat_capacity_pt (
     tau = 540 * (1) / temperature;
     return - tau * tau * detail::gamma_tt (pi, tau) * massic_gas_constant;
 }
-    auto
+    constexpr auto
 massic_isochoric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
@@ -1005,7 +1005,7 @@ massic_isochoric_heat_capacity_pt (
           ) / detail::gamma_pp (pi, tau)
     ) * massic_gas_constant;
 }
-    auto
+    constexpr auto
 speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
 {
         using std::pow, std::sqrt;
@@ -1026,12 +1026,12 @@ speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
           ) * massic_gas_constant * temperature
     );
 }
-    auto
+    constexpr auto
 density_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return 1 / massic_volume_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 isobaric_cubic_expansion_coefficient_pt (
       auto const& pressure
     , auto const& temperature
@@ -1044,7 +1044,7 @@ isobaric_cubic_expansion_coefficient_pt (
           (1. - tau * detail::gamma_pt (pi, tau) / detail::gamma_p (pi, tau))
         / temperature;
 }
-    auto
+    constexpr auto
 isothermal_compressibility_pt (
       auto const& pressure
     , auto const& temperature
@@ -1057,7 +1057,7 @@ isothermal_compressibility_pt (
           (-pi * detail::gamma_pp (pi, tau) / detail::gamma_p (pi, tau))
         / pressure;
 }
-    auto
+    constexpr auto
 relative_pressure_coefficient_pt (
       auto const& pressure
     , auto const& temperature
@@ -1065,7 +1065,7 @@ relative_pressure_coefficient_pt (
     return isobaric_cubic_expansion_coefficient_pt (pressure, temperature)
         / pressure / isothermal_compressibility_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 isothermal_stress_coefficient_pt (
       auto const& pressure
     , auto const& temperature
@@ -1073,7 +1073,7 @@ isothermal_stress_coefficient_pt (
     return 1. / pressure / massic_volume_pt (pressure, temperature)
         / isothermal_compressibility_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 massic_gibbs_free_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -1084,7 +1084,7 @@ massic_gibbs_free_energy_pt (
     tau = (540.) / temperature;
     return detail::gamma (pi, tau) * massic_gas_constant * temperature;
 }
-    auto
+    constexpr auto
 massic_helmholtz_free_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -1106,7 +1106,7 @@ b2bc_h (auto const& massic_enthalpy) noexcept
         + 0.12809002730136e-3 * eta * eta
     ) * 1e6;
 }
-    auto
+    constexpr auto
 b2bc_p (auto const& pressure) noexcept
 {
         using std::sqrt;
@@ -1137,7 +1137,7 @@ t_ph
     namespace
 a
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       0.
@@ -1175,7 +1175,7 @@ I = array_t
     , 6.
     , 7.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        0.
@@ -1213,7 +1213,7 @@ J = array_t
     , 44.
     , 28.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.10898952318288e4
@@ -1255,7 +1255,7 @@ n = array_t
     namespace
 b
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       0.
@@ -1297,7 +1297,7 @@ I = array_t
     , 9.
     , 9.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        0.
@@ -1339,7 +1339,7 @@ J = array_t
     ,  1.
     , 40.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.14895041079516e4
@@ -1385,7 +1385,7 @@ n = array_t
     namespace
 c
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -7.
@@ -1412,7 +1412,7 @@ I = array_t
     ,  6.
     ,  6.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        0.
@@ -1439,7 +1439,7 @@ J = array_t
     , 20.
     , 22.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
       -0.32368398555242e13
@@ -1474,7 +1474,7 @@ t_ps
     namespace
 a
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -1.5
@@ -1524,7 +1524,7 @@ I = array_t
     ,  1.5
     ,  1.5
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
       -24.
@@ -1574,7 +1574,7 @@ J = array_t
     ,   5.
     ,  18.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
       -0.39235983861984e6
@@ -1628,7 +1628,7 @@ n = array_t
     namespace
 b
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -6.
@@ -1676,7 +1676,7 @@ I = array_t
     ,  5.
     ,  5.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
         0.
@@ -1724,7 +1724,7 @@ J = array_t
     ,   1.
     ,   2.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
         0.31687665083497e6
@@ -1776,7 +1776,7 @@ n = array_t
     namespace
 c
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -2.
@@ -1810,7 +1810,7 @@ I = array_t
     ,  7.
     ,  7.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
       0.
@@ -1844,7 +1844,7 @@ J = array_t
     , 4.
     , 5.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.90968501005365e3
@@ -1882,7 +1882,7 @@ n = array_t
 } // namespace s
 } // namespace detail
 
-    auto
+    constexpr auto
 temperature_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
 {
         auto const
@@ -1900,7 +1900,7 @@ temperature_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
             return sum (c::n * pow (pi + 25., c::I) * pow (eta - 1.8, c::J));
     }
 }
-    auto
+    constexpr auto
 temperature_ps (auto const& pressure, auto const& massic_entropy) noexcept
 {
         auto const
@@ -1957,7 +1957,7 @@ p_hs
     namespace
 a
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       0.
@@ -1991,7 +1991,7 @@ I = array_t
     , 7.
 };
 
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        1.
@@ -2025,7 +2025,7 @@ J = array_t
     ,  1.
 };
 
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
       -0.182575361923032e-1
@@ -2062,7 +2062,7 @@ n = array_t
     namespace
 b
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
        0.
@@ -2100,7 +2100,7 @@ I = array_t
     , 14.
 };
 
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        0.
@@ -2138,7 +2138,7 @@ J = array_t
     , 16.
 };
 
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.801496989929495e-1
@@ -2179,7 +2179,7 @@ n = array_t
     namespace
 c
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
        0.
@@ -2215,7 +2215,7 @@ I = array_t
     , 16.
 };
 
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        0.
@@ -2251,7 +2251,7 @@ J = array_t
     , 10.
 };
 
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.112225607199012
@@ -2290,7 +2290,7 @@ n = array_t
 } // namespace p_hs
 // The pressure of subregion 2c, which region_hs compares with the B23
 // boundary.
-    auto
+    constexpr auto
 pressure_c_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
         using std::pow;
@@ -2304,7 +2304,7 @@ pressure_c_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
         * (100e6);
 }
 } // namespace detail
-    auto
+    constexpr auto
 pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
         using std::pow;
@@ -2345,7 +2345,7 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
         }
     }
 }
-    auto
+    constexpr auto
 temperature_hs (
       auto const& massic_enthalpy
     , auto const& massic_entropy
@@ -2363,7 +2363,7 @@ r2_metastable_vapor
     namespace
 detail
 {
-    constexpr array_t
+    inline constexpr array_t
 n_0
 {
       -0.96937268393049e1   // 1
@@ -2376,7 +2376,7 @@ n_0
     , -0.28408632460772     // 8
     ,  0.21268463753307e-1  // 9
 };
-    constexpr array_t
+    inline constexpr array_t
 I_r
 {
       1.
@@ -2393,7 +2393,7 @@ I_r
     , 5.
     , 5.
 };
-    constexpr array_t
+    inline constexpr array_t
 J_r
 {
        0.
@@ -2410,7 +2410,7 @@ J_r
     ,  9.
     , 10.
 };
-    constexpr array_t
+    inline constexpr array_t
 n_r
 {
       -0.73362260186506e-2
@@ -2430,7 +2430,7 @@ n_r
 // low-level dimensionless
 
     using r2::detail::J_0;
-    auto
+    constexpr auto
 gamma_0 (auto const& pi, auto const& tau) noexcept
 {
         using std::pow, std::log;
@@ -2449,7 +2449,7 @@ gamma_0_pp (auto const& pi, auto const& /*tau*/) noexcept
 {
     return - 1 / pi / pi;
 }
-    auto
+    constexpr auto
 gamma_0_t (auto const& /*pi*/, auto const& tau) noexcept
 {
         using std::pow;
@@ -2459,7 +2459,7 @@ gamma_0_t (auto const& /*pi*/, auto const& tau) noexcept
         * pow (tau, J_0 - 1.)
     );
 }
-    auto
+    constexpr auto
 gamma_0_tt (auto const& /*pi*/, auto const& tau) noexcept
 {
         using std::pow;
@@ -2470,7 +2470,7 @@ gamma_0_tt (auto const& /*pi*/, auto const& tau) noexcept
         * pow (tau, J_0 - 2.)
     );
 }
-    auto
+    constexpr auto
 gamma_r (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -2480,7 +2480,7 @@ gamma_r (auto const& pi, auto const& tau) noexcept
         * pow (tau - 0.5, J_r)
     );
 }
-    auto
+    constexpr auto
 gamma_r_p (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -2491,7 +2491,7 @@ gamma_r_p (auto const& pi, auto const& tau) noexcept
         * pow (tau - 0.5, J_r)
     );
 }
-    auto
+    constexpr auto
 gamma_r_pp (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -2503,7 +2503,7 @@ gamma_r_pp (auto const& pi, auto const& tau) noexcept
         * pow (tau - 0.5, J_r)
     );
 }
-    auto
+    constexpr auto
 gamma_r_t (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -2514,7 +2514,7 @@ gamma_r_t (auto const& pi, auto const& tau) noexcept
         * pow (tau - 0.5, J_r - 1.)
     );
 }
-    auto
+    constexpr auto
 gamma_r_tt (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -2526,7 +2526,7 @@ gamma_r_tt (auto const& pi, auto const& tau) noexcept
         * pow (tau - 0.5, J_r - 2.)
     );
 }
-    auto
+    constexpr auto
 gamma_r_pt (auto const& pi, auto const& tau) noexcept
 {
         using std::pow;
@@ -2539,38 +2539,38 @@ gamma_r_pt (auto const& pi, auto const& tau) noexcept
     );
 }
 
-    auto
+    constexpr auto
 gamma (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0 (pi, tau) + gamma_r (pi, tau);
 }
-    auto
+    constexpr auto
 gamma_p (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_p (pi, tau) + gamma_r_p (pi, tau);
 }
-    auto
+    constexpr auto
 gamma_t (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_t (pi, tau) + gamma_r_t (pi, tau);
 }
-    auto
+    constexpr auto
 gamma_pp (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_pp (pi, tau) + gamma_r_pp (pi, tau);
 }
-    auto
+    constexpr auto
 gamma_tt (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_tt (pi, tau) + gamma_r_tt (pi, tau);
 }
-    auto
+    constexpr auto
 gamma_pt (auto const& pi, auto const& tau) noexcept
 {
     return /*gamma_0_pt (pi, tau) +*/ gamma_r_pt (pi, tau);
 }
 } // namespace detail
-    auto
+    constexpr auto
 massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
@@ -2581,7 +2581,7 @@ massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
           pi * detail::gamma_p (pi, tau) * massic_gas_constant * temperature
         / pressure;
 }
-    auto
+    constexpr auto
 massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
@@ -2590,7 +2590,7 @@ massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
     tau = 540 * (1) / temperature;
     return tau * detail::gamma_t (pi, tau) * massic_gas_constant * temperature;
 }
-    auto
+    constexpr auto
 massic_internal_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -2603,7 +2603,7 @@ massic_internal_energy_pt (
           (tau * detail::gamma_t (pi, tau) - pi * detail::gamma_p (pi, tau))
         * massic_gas_constant * temperature;
 }
-    auto
+    constexpr auto
 massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
@@ -2614,7 +2614,7 @@ massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
           (tau * detail::gamma_t (pi, tau) - detail::gamma (pi, tau))
         * massic_gas_constant;
 }
-    auto
+    constexpr auto
 massic_isobaric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
@@ -2625,7 +2625,7 @@ massic_isobaric_heat_capacity_pt (
     tau = 540 * (1) / temperature;
     return - tau * tau * detail::gamma_tt (pi, tau) * massic_gas_constant;
 }
-    auto
+    constexpr auto
 massic_isochoric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
@@ -2643,7 +2643,7 @@ massic_isochoric_heat_capacity_pt (
           ) / detail::gamma_pp (pi, tau)
     ) * massic_gas_constant;
 }
-    auto
+    constexpr auto
 speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
 {
         using std::pow, std::sqrt;
@@ -2664,12 +2664,12 @@ speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
           ) * massic_gas_constant * temperature
     );
 }
-    auto
+    constexpr auto
 density_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return 1 / massic_volume_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 isobaric_cubic_expansion_coefficient_pt (
       auto const& pressure
     , auto const& temperature
@@ -2682,7 +2682,7 @@ isobaric_cubic_expansion_coefficient_pt (
           (1. - tau * detail::gamma_pt (pi, tau) / detail::gamma_p (pi, tau))
         / temperature;
 }
-    auto
+    constexpr auto
 isothermal_compressibility_pt (
       auto const& pressure
     , auto const& temperature
@@ -2695,7 +2695,7 @@ isothermal_compressibility_pt (
           (-pi * detail::gamma_pp (pi, tau) / detail::gamma_p (pi, tau))
         / pressure;
 }
-    auto
+    constexpr auto
 relative_pressure_coefficient_pt (
       auto const& pressure
     , auto const& temperature
@@ -2703,7 +2703,7 @@ relative_pressure_coefficient_pt (
     return isobaric_cubic_expansion_coefficient_pt (pressure, temperature)
         / pressure / isothermal_compressibility_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 isothermal_stress_coefficient_pt (
       auto const& pressure
     , auto const& temperature
@@ -2711,7 +2711,7 @@ isothermal_stress_coefficient_pt (
     return 1. / pressure / massic_volume_pt (pressure, temperature)
         / isothermal_compressibility_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 massic_gibbs_free_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -2722,7 +2722,7 @@ massic_gibbs_free_energy_pt (
     tau = 540 * (1) / temperature;
     return detail::gamma (pi, tau) * massic_gas_constant * temperature;
 }
-    auto
+    constexpr auto
 massic_helmholtz_free_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -2739,7 +2739,7 @@ detail
     namespace
 pt_sat
 {
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.11670521452767e4
@@ -2755,7 +2755,7 @@ n = array_t
 };
 } // namespace pt_sat
 } // namespace detail
-    auto
+    constexpr auto
 saturation_pressure_t (auto const& temperature) noexcept
 {
         using std::pow, std::sqrt;
@@ -2773,7 +2773,7 @@ saturation_pressure_t (auto const& temperature) noexcept
     return pow (2. * C / (-B + sqrt (B * B - 4. * A * C)), 4) * 1e6;
 }
 
-    auto
+    constexpr auto
 saturation_temperature_p (auto const& pressure) noexcept
 {
         using std::pow, std::sqrt;
@@ -2796,7 +2796,7 @@ detail
     namespace
 t_sat_hs
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
         0.
@@ -2837,7 +2837,7 @@ I = array_t
     ,  28.
 };
 
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        0.
@@ -2878,7 +2878,7 @@ J = array_t
     , 36.
 };
 
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.179882673606601
@@ -2920,7 +2920,7 @@ n = array_t
 };
 } // namespace t_sat_hs
 } // namespace detail
-    auto
+    constexpr auto
 saturation_temperature_hs (
       auto const& massic_enthalpy
     , auto const& massic_entropy
@@ -2938,7 +2938,7 @@ detail
     namespace
 p_sat_h
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
        0.
@@ -2956,7 +2956,7 @@ I = array_t
     , 28.
     , 36.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        0.
@@ -2974,7 +2974,7 @@ J = array_t
     ,  8.
     , 24.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.600073641753024
@@ -2994,7 +2994,7 @@ n = array_t
 };
 } // namespace p_sat_h
 } // namespace detail
-    auto
+    constexpr auto
 saturation_pressure_h (auto const& massic_enthalpy) noexcept
 {
         using namespace detail::p_sat_h;
@@ -3008,7 +3008,7 @@ detail
     namespace
 p_sat_s
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
        0.
@@ -3022,7 +3022,7 @@ I = array_t
     , 28.
     , 32.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        0.
@@ -3036,7 +3036,7 @@ J = array_t
     ,  0.
     , 18.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.639767553612785
@@ -3052,7 +3052,7 @@ n = array_t
 };
 } //namespace p_sat_s
 } // namespace detail
-    auto
+    constexpr auto
 saturation_pressure_s (auto const& massic_entropy) noexcept
 {
         using namespace detail::p_sat_s;
@@ -3071,7 +3071,7 @@ detail
     namespace
 direct
 {
-    constexpr array_t
+    inline constexpr array_t
 I
 {
        0.0 //  2 XXX WARNING starts at 2 XXX
@@ -3114,7 +3114,7 @@ I
     , 10.0 // 39
     , 11.0 // 40
 };
-    constexpr array_t
+    inline constexpr array_t
 J
 {
        0.0  //  2 XXX WARNING XXX
@@ -3158,10 +3158,10 @@ J
     , 26.0  // 40
 };
 
-    constexpr double
+    inline constexpr double
 n1 = 0.10658070028513e1; //  1 XXX WARNING XXX
 
-    constexpr array_t
+    inline constexpr array_t
 n
 {
       -0.15732845290239e2   //  2 XXX WARNING XXX -0.15732845290239e2
@@ -3206,7 +3206,7 @@ n
 };
 } // namespace direct
 // low-level dimensionless
-    auto
+    constexpr auto
 phi (auto const& delta, auto const& tau) noexcept
 {
         using namespace direct;
@@ -3221,7 +3221,7 @@ phi (auto const& delta, auto const& tau) noexcept
           )
     ;
 }
-    auto
+    constexpr auto
 phi_d (auto const& delta, auto const& tau) noexcept
 {
         using namespace direct;
@@ -3237,7 +3237,7 @@ phi_d (auto const& delta, auto const& tau) noexcept
           )
     ;
 }
-    auto
+    constexpr auto
 phi_dd (auto const& delta, auto const& tau) noexcept
 {
         using namespace direct;
@@ -3255,7 +3255,7 @@ phi_dd (auto const& delta, auto const& tau) noexcept
           )
     ;
 }
-    auto
+    constexpr auto
 phi_t (auto const& delta, auto const& tau) noexcept
 {
         using namespace direct;
@@ -3269,7 +3269,7 @@ phi_t (auto const& delta, auto const& tau) noexcept
           )
     ;
 }
-    auto
+    constexpr auto
 phi_tt (auto const& delta, auto const& tau) noexcept
 {
         using namespace direct;
@@ -3284,7 +3284,7 @@ phi_tt (auto const& delta, auto const& tau) noexcept
           )
     ;
 }
-    auto
+    constexpr auto
 phi_dt (auto const& delta, auto const& tau) noexcept
 {
         using namespace direct;
@@ -3300,7 +3300,7 @@ phi_dt (auto const& delta, auto const& tau) noexcept
     ;
 }
 } // namespace detail
-    auto
+    constexpr auto
 pressure_dt (auto const& density, auto const& temperature) noexcept
 {
         auto const
@@ -3311,7 +3311,7 @@ pressure_dt (auto const& density, auto const& temperature) noexcept
           (delta * detail::phi_d (delta, tau)) * density * massic_gas_constant
         * temperature;
 }
-    auto
+    constexpr auto
 massic_internal_energy_dt (
       auto const& density
     , auto const& temperature
@@ -3324,7 +3324,7 @@ massic_internal_energy_dt (
           (tau * detail::phi_t (delta, tau)) * massic_gas_constant
         * temperature;
 }
-    auto
+    constexpr auto
 massic_entropy_dt (auto const& density, auto const& temperature) noexcept
 {
         auto const
@@ -3335,7 +3335,7 @@ massic_entropy_dt (auto const& density, auto const& temperature) noexcept
           (tau * detail::phi_t (delta, tau) - detail::phi (delta, tau))
         * massic_gas_constant;
 }
-    auto
+    constexpr auto
 massic_enthalpy_dt (auto const& density, auto const& temperature) noexcept
 {
         auto const
@@ -3347,7 +3347,7 @@ massic_enthalpy_dt (auto const& density, auto const& temperature) noexcept
         + delta * detail::phi_d (delta, tau)
     ) * massic_gas_constant * temperature;
 }
-    auto
+    constexpr auto
 massic_isochoric_heat_capacity_dt (
       auto const& density
     , auto const& temperature
@@ -3358,7 +3358,7 @@ massic_isochoric_heat_capacity_dt (
     tau = critical_temperature / temperature;
     return (- tau * tau * detail::phi_tt (delta, tau)) * massic_gas_constant;
 }
-    auto
+    constexpr auto
 massic_isobaric_heat_capacity_dt (
       auto const& density
     , auto const& temperature
@@ -3381,7 +3381,7 @@ massic_isobaric_heat_capacity_dt (
           )
     ) * massic_gas_constant;
 }
-    auto
+    constexpr auto
 speed_of_sound_dt (auto const& density, auto const& temperature) noexcept
 {
         using std::pow, std::sqrt;
@@ -3401,7 +3401,7 @@ speed_of_sound_dt (auto const& density, auto const& temperature) noexcept
           ) * massic_gas_constant * temperature
     );
 }
-    auto
+    constexpr auto
 isobaric_cubic_expansion_coefficient_dt (
       auto const& density
     , auto const& temperature
@@ -3418,7 +3418,7 @@ isobaric_cubic_expansion_coefficient_dt (
           )
     ) / temperature;
 }
-    auto
+    constexpr auto
 isothermal_compressibility_dt (
       auto const& density
     , auto const& temperature
@@ -3435,7 +3435,7 @@ isothermal_compressibility_dt (
           )
     ) / density / massic_gas_constant / temperature;
 }
-    auto
+    constexpr auto
 relative_pressure_coefficient_dt (
       auto const& density
     , auto const& temperature
@@ -3448,7 +3448,7 @@ relative_pressure_coefficient_dt (
           (1. - tau * detail::phi_dt (delta, tau) / detail::phi_d (delta, tau))
         / temperature;
 }
-    auto
+    constexpr auto
 isothermal_stress_coefficient_dt (
       auto const& density
     , auto const& temperature
@@ -3462,7 +3462,7 @@ isothermal_stress_coefficient_dt (
         + delta * detail::phi_dd (delta, tau) / detail::phi_d (delta, tau)
     ) * density;
 }
-    auto
+    constexpr auto
 massic_helmholtz_free_energy_dt (
       auto const& density
     , auto const& temperature
@@ -3473,7 +3473,7 @@ massic_helmholtz_free_energy_dt (
     tau = critical_temperature / temperature;
     return detail::phi (delta, tau) * massic_gas_constant * temperature;
 }
-    auto
+    constexpr auto
 massic_gibbs_free_energy_dt (
       auto const& density
     , auto const& temperature
@@ -3502,7 +3502,7 @@ t_ph
     namespace
 a
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -3537,7 +3537,7 @@ I = array_t
     ,  10.
     ,  12.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        0.
@@ -3572,7 +3572,7 @@ J = array_t
     ,  4.
     ,  5.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
       -0.133645667811215e-6
@@ -3611,7 +3611,7 @@ n = array_t
     namespace
 b
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -3648,7 +3648,7 @@ I = array_t
     ,   6.
     ,   8.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        0.
@@ -3685,7 +3685,7 @@ J = array_t
     ,  1.
     ,  1.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.323254573644920e-4
@@ -3725,7 +3725,7 @@ n = array_t
 } // namespace b
 } // namespace t_ph
 } // namespace detail
-    auto
+    constexpr auto
 temperature_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
 {
         using namespace detail::t_ph;
@@ -3753,7 +3753,7 @@ v_ph
     namespace
 a
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -3789,7 +3789,7 @@ I = array_t
     ,   5.
     ,   8.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        6.
@@ -3825,7 +3825,7 @@ J = array_t
     ,  2.
     ,  2.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.529944062966028e-2
@@ -3865,7 +3865,7 @@ n = array_t
     namespace
 b
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -3899,7 +3899,7 @@ I = array_t
     ,   2.
     ,   2.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        0.
@@ -3933,7 +3933,7 @@ J = array_t
     ,  2.
     ,  6.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
       -0.225196934336318e-8
@@ -3970,7 +3970,7 @@ n = array_t
 } // namespace b
 } //namespace v_ph
 } // namespace detail
-    auto
+    constexpr auto
 massic_volume_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
 {
         using namespace detail::v_ph;
@@ -3999,7 +3999,7 @@ t_ps
     namespace
 a
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -4036,7 +4036,7 @@ I = array_t
     ,   8.
     ,  10.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
       28.
@@ -4073,7 +4073,7 @@ J = array_t
     ,  1.
     ,  2.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.150042008263875e10
@@ -4114,7 +4114,7 @@ n = array_t
     namespace
 b
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -4146,7 +4146,7 @@ I = array_t
     ,  12.
     ,  14.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        1.
@@ -4178,7 +4178,7 @@ J = array_t
     ,  1.
     ,  2.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.527111701601660
@@ -4213,7 +4213,7 @@ n = array_t
 } // namespace b
 } // namespace t_ps
 } // namespace detail
-    auto
+    constexpr auto
 temperature_ps (auto const& pressure, auto const& massic_entropy) noexcept
 {
         using namespace detail::t_ps;
@@ -4242,7 +4242,7 @@ v_ps
     namespace
 a
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -4274,7 +4274,7 @@ I = array_t
     ,   5.
     ,   6.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
       10.
@@ -4306,7 +4306,7 @@ J = array_t
     ,  2.
     ,  0.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.795544074093975e2
@@ -4342,7 +4342,7 @@ n = array_t
     namespace
 b
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -4377,7 +4377,7 @@ I = array_t
     ,   1.
     ,   2.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        0.
@@ -4412,7 +4412,7 @@ J = array_t
     ,  2.
     ,  2.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.591599780322238e-4
@@ -4450,7 +4450,7 @@ n = array_t
 } // namespace b
 } // namespace v_ps
 } // namespace detail
-    auto
+    constexpr auto
 massic_volume_ps (auto const& pressure, auto const& massic_entropy) noexcept
 {
         using namespace detail::v_ps;
@@ -4479,7 +4479,7 @@ p_hs
     namespace
 a
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
         0.
@@ -4516,7 +4516,7 @@ I = array_t
     ,  32.
     ,  32.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        0.
@@ -4554,7 +4554,7 @@ J = array_t
     , 28.
 };
 
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.770889828326934e1
@@ -4595,7 +4595,7 @@ n = array_t
     namespace
 b
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -4635,7 +4635,7 @@ I = array_t
     ,  14.
 };
 
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        2.
@@ -4675,7 +4675,7 @@ J = array_t
     ,  7.
 };
 
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.125244360717979e-12
@@ -4717,7 +4717,7 @@ n = array_t
 } // namespace b
 } // namespace p_hs
 } // namespace detail
-    auto
+    constexpr auto
 pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
         using namespace detail::p_hs;
@@ -4739,7 +4739,7 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
           (16.6e6)
         / sum (b::n * pow (eta - 0.681, b::I) * pow (sigma - 0.792, b::J));
 }
-    auto
+    constexpr auto
 temperature_hs (
       auto const& massic_enthalpy
     , auto const& massic_entropy
@@ -4749,7 +4749,7 @@ temperature_hs (
         , massic_enthalpy
     );
 }
-    auto
+    constexpr auto
 massic_volume_hs (
       auto const& massic_enthalpy
     , auto const& massic_entropy
@@ -4763,7 +4763,7 @@ massic_volume_hs (
 detail
 {
 #define CALCULISTO_IAPWS_R7_GEN_T3_1(X)    \
-    auto                                   \
+    constexpr auto                         \
 t_3##X##_p (auto const& pressure) noexcept \
 {                                          \
         using namespace t_3##X;            \
@@ -4773,7 +4773,7 @@ t_3##X##_p (auto const& pressure) noexcept \
     return sum (n * pow (pi, I)) * (1);    \
 }
 #define CALCULISTO_IAPWS_R7_GEN_T3_2(X)       \
-    auto                                      \
+    constexpr auto                            \
 t_3##X##_p (auto const& pressure) noexcept    \
 {                                             \
         using namespace t_3##X;               \
@@ -4785,7 +4785,7 @@ t_3##X##_p (auto const& pressure) noexcept    \
     namespace
 t_3ab
 {
-        constexpr auto
+        inline constexpr auto
     I = array_t
     {
            0.
@@ -4794,7 +4794,7 @@ t_3ab
         , -1.
         , -2.
     };
-        constexpr auto
+        inline constexpr auto
     n = array_t
     {
            0.154793642129415e4
@@ -4808,7 +4808,7 @@ CALCULISTO_IAPWS_R7_GEN_T3_2(ab);
     namespace
 t_3cd
 {
-        constexpr auto
+        inline constexpr auto
     I = array_t
     {
            0.
@@ -4816,7 +4816,7 @@ t_3cd
         ,  2.
         ,  3.
     };
-        constexpr auto
+        inline constexpr auto
     n = array_t
     {
            0.585276966696349e3
@@ -4836,7 +4836,7 @@ t_3ef_p (auto const& pressure) noexcept
     namespace
 t_3gh
 {
-        constexpr auto
+        inline constexpr auto
     I = array_t
     {
            0.
@@ -4845,7 +4845,7 @@ t_3gh
         ,  3.
         ,  4.
     };
-        constexpr auto
+        inline constexpr auto
     n = array_t
     {
           -0.249284240900418e5
@@ -4859,7 +4859,7 @@ CALCULISTO_IAPWS_R7_GEN_T3_1(gh);
     namespace
 t_3ij
 {
-        constexpr auto
+        inline constexpr auto
     I = array_t
     {
            0.
@@ -4868,7 +4868,7 @@ t_3ij
         ,  3.
         ,  4.
     };
-        constexpr auto
+        inline constexpr auto
     n = array_t
     {
            0.584814781649163e3
@@ -4882,7 +4882,7 @@ CALCULISTO_IAPWS_R7_GEN_T3_1(ij);
     namespace
 t_3jk
 {
-        constexpr auto
+        inline constexpr auto
     I = array_t
     {
            0.
@@ -4891,7 +4891,7 @@ t_3jk
         ,  3.
         ,  4.
     };
-        constexpr auto
+        inline constexpr auto
     n = array_t
     {
            0.617229772068439e3
@@ -4905,7 +4905,7 @@ CALCULISTO_IAPWS_R7_GEN_T3_1(jk);
     namespace
 t_3mn
 {
-        constexpr auto
+        inline constexpr auto
     I = array_t
     {
            0.
@@ -4913,7 +4913,7 @@ t_3mn
         ,  2.
         ,  3.
     };
-        constexpr auto
+        inline constexpr auto
     n = array_t
     {
            0.535339483742384e3
@@ -4926,7 +4926,7 @@ CALCULISTO_IAPWS_R7_GEN_T3_1(mn);
     namespace
 t_3op
 {
-        constexpr auto
+        inline constexpr auto
     I = array_t
     {
            0.
@@ -4935,7 +4935,7 @@ t_3op
         , -1.
         , -2.
     };
-        constexpr auto
+        inline constexpr auto
     n = array_t
     {
            0.969461372400213e3
@@ -4949,7 +4949,7 @@ CALCULISTO_IAPWS_R7_GEN_T3_2(op);
     namespace
 t_3qu
 {
-        constexpr auto
+        inline constexpr auto
     I = array_t
     {
            0.
@@ -4957,7 +4957,7 @@ t_3qu
         ,  2.
         ,  3.
     };
-        constexpr auto
+        inline constexpr auto
     n = array_t
     {
            0.565603648239126e3
@@ -4970,7 +4970,7 @@ CALCULISTO_IAPWS_R7_GEN_T3_1(qu);
     namespace
 t_3rx
 {
-        constexpr auto
+        inline constexpr auto
     I = array_t
     {
            0.
@@ -4978,7 +4978,7 @@ t_3rx
         ,  2.
         ,  3.
     };
-        constexpr auto
+        inline constexpr auto
     n = array_t
     {
            0.584561202520006e3
@@ -4991,7 +4991,7 @@ CALCULISTO_IAPWS_R7_GEN_T3_1(rx);
     namespace
 t_3uv
 {
-        constexpr auto
+        inline constexpr auto
     I = array_t
     {
           0.
@@ -4999,7 +4999,7 @@ t_3uv
         , 2.
         , 3.
     };
-        constexpr auto
+        inline constexpr auto
     n = array_t
     {
            0.528199646263062e3
@@ -5012,7 +5012,7 @@ CALCULISTO_IAPWS_R7_GEN_T3_1(uv);
     namespace
 t_3wx
 {
-        constexpr auto
+        inline constexpr auto
     I = array_t
     {
            0.
@@ -5021,7 +5021,7 @@ t_3wx
         , -1.
         , -2.
     };
-        constexpr auto
+        inline constexpr auto
     n = array_t
     {
           0.728052609145380e1
@@ -5038,7 +5038,7 @@ CALCULISTO_IAPWS_R7_GEN_T3_2(wx);
     namespace
 v_3a
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -5072,7 +5072,7 @@ I = array_t
     ,  2.
     ,  2.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        5.
@@ -5106,7 +5106,7 @@ J = array_t
     ,  0.
     ,  2.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.110879558823853e-2
@@ -5140,20 +5140,20 @@ n = array_t
     ,  0.633828037528420e-2
     ,  0.797441793901017e-1
 };
-    constexpr auto v_s = 0.0024;
-    constexpr auto p_s = 100e6 ;
-    constexpr auto t_s = 760.  ;
-    constexpr auto N   = 30.;
-    constexpr auto a   = 0.085;
-    constexpr auto b   = 0.817;
-    constexpr auto c   = 1.0;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 1.0;
+    inline constexpr auto v_s = 0.0024;
+    inline constexpr auto p_s = 100e6 ;
+    inline constexpr auto t_s = 760.  ;
+    inline constexpr auto N   = 30.;
+    inline constexpr auto a   = 0.085;
+    inline constexpr auto b   = 0.817;
+    inline constexpr auto c   = 1.0;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 1.0;
 } // namespace v_3a
     namespace
 v_3b
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -5189,7 +5189,7 @@ I = array_t
     ,  4.
     ,  4.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        10.
@@ -5225,7 +5225,7 @@ J = array_t
     ,  0.
     ,  1.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
       -0.827670470003621e-1
@@ -5261,20 +5261,20 @@ n = array_t
     , -0.269798180310075e-1
     ,  0.128369435967012
 };
-    constexpr auto v_s = 0.0041;
-    constexpr auto p_s = 100e6 ;
-    constexpr auto t_s = 860.  ;
-    constexpr auto N   = 32.;
-    constexpr auto a   = 0.280;
-    constexpr auto b   = 0.779;
-    constexpr auto c   = 1.0;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 1.0;
+    inline constexpr auto v_s = 0.0041;
+    inline constexpr auto p_s = 100e6 ;
+    inline constexpr auto t_s = 860.  ;
+    inline constexpr auto N   = 32.;
+    inline constexpr auto a   = 0.280;
+    inline constexpr auto b   = 0.779;
+    inline constexpr auto c   = 1.0;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 1.0;
 } // namespace v_3b
     namespace
 v_3c
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -5313,7 +5313,7 @@ I = array_t
     ,  3.
     ,  8.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        6.
@@ -5352,7 +5352,7 @@ J = array_t
     ,  7.
     ,  1.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.311967788763030e1
@@ -5391,20 +5391,20 @@ n = array_t
     , -0.107077716660869e7
     ,  0.438319858566475e-1
 };
-    constexpr auto v_s = 0.0022;
-    constexpr auto p_s = 40e6  ;
-    constexpr auto t_s = 690.  ;
-    constexpr auto N   = 35.;
-    constexpr auto a   = 0.259;
-    constexpr auto b   = 0.903;
-    constexpr auto c   = 1.0;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 1.0;
+    inline constexpr auto v_s = 0.0022;
+    inline constexpr auto p_s = 40e6  ;
+    inline constexpr auto t_s = 690.  ;
+    inline constexpr auto N   = 35.;
+    inline constexpr auto a   = 0.259;
+    inline constexpr auto b   = 0.903;
+    inline constexpr auto c   = 1.0;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 1.0;
 } // namespace v_3c
     namespace
 v_3d
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -5446,7 +5446,7 @@ I = array_t
     ,  1.
     ,  3.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        4.
@@ -5488,7 +5488,7 @@ J = array_t
     ,  6.
     ,  0.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
       -0.452484847171645e-9
@@ -5530,20 +5530,20 @@ n = array_t
     ,  0.498044171727877e4
     ,  0.551478022765087e-2
 };
-    constexpr auto v_s = 0.0029;
-    constexpr auto p_s = 40e6  ;
-    constexpr auto t_s = 690.  ;
-    constexpr auto N   = 38.;
-    constexpr auto a   = 0.559;
-    constexpr auto b   = 0.939;
-    constexpr auto c   = 1.0;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 4.0;
+    inline constexpr auto v_s = 0.0029;
+    inline constexpr auto p_s = 40e6  ;
+    inline constexpr auto t_s = 690.  ;
+    inline constexpr auto N   = 38.;
+    inline constexpr auto a   = 0.559;
+    inline constexpr auto b   = 0.939;
+    inline constexpr auto c   = 1.0;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 4.0;
 } // namespace v_3d
     namespace
 v_3e
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -5576,7 +5576,7 @@ I = array_t
     ,  2.
     ,  2.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        14.
@@ -5609,7 +5609,7 @@ J = array_t
     ,  0.
     ,  2.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.715815808404721e9
@@ -5642,20 +5642,20 @@ n = array_t
     ,  0.413197481515899
     , -0.341931835910405e2
 };
-    constexpr auto v_s = 0.0032;
-    constexpr auto p_s = 40e6  ;
-    constexpr auto t_s = 710.  ;
-    constexpr auto N   = 29.;
-    constexpr auto a   = 0.587;
-    constexpr auto b   = 0.918;
-    constexpr auto c   = 1.0;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 1.0;
+    inline constexpr auto v_s = 0.0032;
+    inline constexpr auto p_s = 40e6  ;
+    inline constexpr auto t_s = 710.  ;
+    inline constexpr auto N   = 29.;
+    inline constexpr auto a   = 0.587;
+    inline constexpr auto b   = 0.918;
+    inline constexpr auto c   = 1.0;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 1.0;
 } // namespace v_3e
     namespace
 v_3f
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
        0.
@@ -5701,7 +5701,7 @@ I = array_t
     ,  28.
     ,  32.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
       -3.
@@ -5747,7 +5747,7 @@ J = array_t
     , -12.
     , -12.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
       -0.251756547792325e-7
@@ -5793,20 +5793,20 @@ n = array_t
     ,  0.189424143498011e-9
     , -0.486632965074563e-9
 };
-    constexpr auto v_s = 0.0064;
-    constexpr auto p_s = 40e6  ;
-    constexpr auto t_s = 730.  ;
-    constexpr auto N   = 42.;
-    constexpr auto a   = 0.587;
-    constexpr auto b   = 0.891;
-    constexpr auto c   = 0.5;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 4.0;
+    inline constexpr auto v_s = 0.0064;
+    inline constexpr auto p_s = 40e6  ;
+    inline constexpr auto t_s = 730.  ;
+    inline constexpr auto N   = 42.;
+    inline constexpr auto a   = 0.587;
+    inline constexpr auto b   = 0.891;
+    inline constexpr auto c   = 0.5;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 4.0;
 } // namespace v_3f
     namespace
 v_3g
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -5848,7 +5848,7 @@ I = array_t
     ,  10.
     ,  10.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        7.
@@ -5890,7 +5890,7 @@ J = array_t
     ,  0.
     ,  6.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.412209020652996e-4
@@ -5932,20 +5932,20 @@ n = array_t
     , -0.367279669545448e5
     , -0.837513931798655e16
 };
-    constexpr auto v_s = 0.0027;
-    constexpr auto p_s = 25e6  ;
-    constexpr auto t_s = 660.  ;
-    constexpr auto N   = 38.;
-    constexpr auto a   = 0.872;
-    constexpr auto b   = 0.971;
-    constexpr auto c   = 1.0;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 4.0;
+    inline constexpr auto v_s = 0.0027;
+    inline constexpr auto p_s = 25e6  ;
+    inline constexpr auto t_s = 660.  ;
+    inline constexpr auto N   = 38.;
+    inline constexpr auto a   = 0.872;
+    inline constexpr auto b   = 0.971;
+    inline constexpr auto c   = 1.0;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 4.0;
 } // namespace v_3g
     namespace
 v_3h
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -5978,7 +5978,7 @@ I = array_t
     ,  1.
     ,  1.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        8.
@@ -6011,7 +6011,7 @@ J = array_t
     ,  0.
     ,  2.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.561379678887577e-1
@@ -6044,20 +6044,20 @@ n = array_t
     , -0.211346402240858
     ,  0.249971752957491e2
 };
-    constexpr auto v_s = 0.0032;
-    constexpr auto p_s = 25e6  ;
-    constexpr auto t_s = 660.  ;
-    constexpr auto N   = 29.;
-    constexpr auto a   = 0.898;
-    constexpr auto b   = 0.983;
-    constexpr auto c   = 1.0;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 4.0;
+    inline constexpr auto v_s = 0.0032;
+    inline constexpr auto p_s = 25e6  ;
+    inline constexpr auto t_s = 660.  ;
+    inline constexpr auto N   = 29.;
+    inline constexpr auto a   = 0.898;
+    inline constexpr auto b   = 0.983;
+    inline constexpr auto c   = 1.0;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 4.0;
 } // namespace v_3h
     namespace
 v_3i
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
        0.
@@ -6103,7 +6103,7 @@ I = array_t
     ,  36.
     ,  36.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        0.
@@ -6149,7 +6149,7 @@ J = array_t
     , -10.
     , -8.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.106905684359136e1
@@ -6195,20 +6195,20 @@ n = array_t
     , -0.247690616026922e-1
     ,  0.658110546759474e2
 };
-    constexpr auto v_s = 0.0041;
-    constexpr auto p_s = 25e6  ;
-    constexpr auto t_s = 660.  ;
-    constexpr auto N   = 42.;
-    constexpr auto a   = 0.910;
-    constexpr auto b   = 0.984;
-    constexpr auto c   = 0.5;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 4.0;
+    inline constexpr auto v_s = 0.0041;
+    inline constexpr auto p_s = 25e6  ;
+    inline constexpr auto t_s = 660.  ;
+    inline constexpr auto N   = 42.;
+    inline constexpr auto a   = 0.910;
+    inline constexpr auto b   = 0.984;
+    inline constexpr auto c   = 0.5;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 4.0;
 } // namespace v_3i
     namespace
 v_3j
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
        0.
@@ -6241,7 +6241,7 @@ I = array_t
     ,  28.
     ,  28.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
       -1.
@@ -6274,7 +6274,7 @@ J = array_t
     , -12.
     , -5.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
       -0.111371317395540e-3
@@ -6307,20 +6307,20 @@ n = array_t
     ,  0.283911742354706e-10
     ,  0.270929002720228e1
 };
-    constexpr auto v_s = 0.0054;
-    constexpr auto p_s = 25e6  ;
-    constexpr auto t_s = 670.  ;
-    constexpr auto N   = 29.;
-    constexpr auto a   = 0.875;
-    constexpr auto b   = 0.964;
-    constexpr auto c   = 0.5;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 4.0;
+    inline constexpr auto v_s = 0.0054;
+    inline constexpr auto p_s = 25e6  ;
+    inline constexpr auto t_s = 670.  ;
+    inline constexpr auto N   = 29.;
+    inline constexpr auto a   = 0.875;
+    inline constexpr auto b   = 0.964;
+    inline constexpr auto c   = 0.5;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 4.0;
 } // namespace v_3j
     namespace
 v_3k
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -2.
@@ -6358,7 +6358,7 @@ I = array_t
     ,  10.
     ,  12.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        10.
@@ -6396,7 +6396,7 @@ J = array_t
     , -12.
     , -10.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
       -0.401215699576099e9
@@ -6434,20 +6434,20 @@ n = array_t
     , -0.149095328506000e-11
     ,  0.541449377329581e-8
 };
-    constexpr auto v_s = 0.0077;
-    constexpr auto p_s = 25e6  ;
-    constexpr auto t_s = 680.  ;
-    constexpr auto N   = 34.;
-    constexpr auto a   = 0.802;
-    constexpr auto b   = 0.935;
-    constexpr auto c   = 1.0;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 1.0;
+    inline constexpr auto v_s = 0.0077;
+    inline constexpr auto p_s = 25e6  ;
+    inline constexpr auto t_s = 680.  ;
+    inline constexpr auto N   = 34.;
+    inline constexpr auto a   = 0.802;
+    inline constexpr auto b   = 0.935;
+    inline constexpr auto c   = 1.0;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 1.0;
 } // namespace v_3k
     namespace
 v_3l
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -6494,7 +6494,7 @@ I = array_t
     ,  10.
     ,  14.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        14.
@@ -6541,7 +6541,7 @@ J = array_t
     ,  12.
     ,  10.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.260702058647537e10
@@ -6588,20 +6588,20 @@ n = array_t
     , -0.445703369196945e33
     ,  0.642794932373694e33
 };
-    constexpr auto v_s = 0.0026;
-    constexpr auto p_s = 24e6  ;
-    constexpr auto t_s = 650.  ;
-    constexpr auto N   = 43.;
-    constexpr auto a   = 0.908;
-    constexpr auto b   = 0.989;
-    constexpr auto c   = 1.0;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 4.0;
+    inline constexpr auto v_s = 0.0026;
+    inline constexpr auto p_s = 24e6  ;
+    inline constexpr auto t_s = 650.  ;
+    inline constexpr auto N   = 43.;
+    inline constexpr auto a   = 0.908;
+    inline constexpr auto b   = 0.989;
+    inline constexpr auto c   = 1.0;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 4.0;
 } // namespace v_3l
     namespace
 v_3m
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
        0.
@@ -6645,7 +6645,7 @@ I = array_t
     ,  14.
     ,  24.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        0.
@@ -6689,7 +6689,7 @@ J = array_t
     ,  36.
     ,  36.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.811384363481847
@@ -6733,20 +6733,20 @@ n = array_t
     , -0.128617899887675e49
     ,  0.479817895699239e65
 };
-    constexpr auto v_s = 0.0028;
-    constexpr auto p_s = 23e6  ;
-    constexpr auto t_s = 650.  ;
-    constexpr auto N   = 40.;
-    constexpr auto a   = 1.0;
-    constexpr auto b   = 0.997;
-    constexpr auto c   = 1.0;
-    constexpr auto d   = 0.25;
-    constexpr auto e   = 1.;
+    inline constexpr auto v_s = 0.0028;
+    inline constexpr auto p_s = 23e6  ;
+    inline constexpr auto t_s = 650.  ;
+    inline constexpr auto N   = 40.;
+    inline constexpr auto a   = 1.0;
+    inline constexpr auto b   = 0.997;
+    inline constexpr auto c   = 1.0;
+    inline constexpr auto d   = 0.25;
+    inline constexpr auto e   = 1.;
 } // namespace v_3m
     namespace
 v_3n
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
        0.
@@ -6789,7 +6789,7 @@ I = array_t
     ,  0.
     ,  1.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
       -12.
@@ -6832,7 +6832,7 @@ J = array_t
     ,  5.
     ,  6.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.280967799943151e-38
@@ -6875,17 +6875,17 @@ n = array_t
     ,  0.354542769185671e12
     ,  0.400849240129329e15
 };
-    constexpr auto v_s = 0.0031;
-    constexpr auto p_s = 23e6  ;
-    constexpr auto t_s = 650.  ;
-    constexpr auto N   = 39.;
-    constexpr auto a   = 0.976;
-    constexpr auto b   = 0.997;
+    inline constexpr auto v_s = 0.0031;
+    inline constexpr auto p_s = 23e6  ;
+    inline constexpr auto t_s = 650.  ;
+    inline constexpr auto N   = 39.;
+    inline constexpr auto a   = 0.976;
+    inline constexpr auto b   = 0.997;
 } // namespace v_3n
     namespace
 v_3o
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
        0.
@@ -6913,7 +6913,7 @@ I = array_t
     ,  20.
     ,  24.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
       -12.
@@ -6941,7 +6941,7 @@ J = array_t
     , -10.
     , -12.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.128746023979718e-34
@@ -6969,20 +6969,20 @@ n = array_t
     ,  0.377682649089149e-8
     , -0.516720236575302e-10
 };
-    constexpr auto v_s = 0.0034;
-    constexpr auto p_s = 23e6  ;
-    constexpr auto t_s = 650.  ;
-    constexpr auto N   = 24.;
-    constexpr auto a   = 0.974;
-    constexpr auto b   = 0.996;
-    constexpr auto c   = 0.5;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 1.0;
+    inline constexpr auto v_s = 0.0034;
+    inline constexpr auto p_s = 23e6  ;
+    inline constexpr auto t_s = 650.  ;
+    inline constexpr auto N   = 24.;
+    inline constexpr auto a   = 0.974;
+    inline constexpr auto b   = 0.996;
+    inline constexpr auto c   = 0.5;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 1.0;
 } // namespace v_3o
     namespace
 v_3p
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
        0.
@@ -7013,7 +7013,7 @@ I = array_t
     ,  24.
     ,  36.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
       -1.
@@ -7044,7 +7044,7 @@ J = array_t
     , -8.
     , -12.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
       -0.982825342010366e-4
@@ -7075,20 +7075,20 @@ n = array_t
     ,  0.179946628317437e-2
     , -0.345042834640005e-3
 };
-    constexpr auto v_s = 0.0041;
-    constexpr auto p_s = 23e6  ;
-    constexpr auto t_s = 650.  ;
-    constexpr auto N   = 27.;
-    constexpr auto a   = 0.972;
-    constexpr auto b   = 0.997;
-    constexpr auto c   = 0.5;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 1.0;
+    inline constexpr auto v_s = 0.0041;
+    inline constexpr auto p_s = 23e6  ;
+    inline constexpr auto t_s = 650.  ;
+    inline constexpr auto N   = 27.;
+    inline constexpr auto a   = 0.972;
+    inline constexpr auto b   = 0.997;
+    inline constexpr auto c   = 0.5;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 1.0;
 } // namespace v_3p
     namespace
 v_3q
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -7116,7 +7116,7 @@ I = array_t
     ,  1.
     ,  1.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        10.
@@ -7144,7 +7144,7 @@ J = array_t
     ,  1.
     ,  3.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
       -0.820433843259950e5
@@ -7172,20 +7172,20 @@ n = array_t
     ,  0.247795908411492e1
     , -0.319114969006533e4
 };
-    constexpr auto v_s = 0.0022;
-    constexpr auto p_s = 23e6  ;
-    constexpr auto t_s = 650.  ;
-    constexpr auto N   = 24.;
-    constexpr auto a   = 0.848;
-    constexpr auto b   = 0.983;
-    constexpr auto c   = 1.0;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 4.0;
+    inline constexpr auto v_s = 0.0022;
+    inline constexpr auto p_s = 23e6  ;
+    inline constexpr auto t_s = 650.  ;
+    inline constexpr auto N   = 24.;
+    inline constexpr auto a   = 0.848;
+    inline constexpr auto b   = 0.983;
+    inline constexpr auto c   = 1.0;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 4.0;
 } // namespace v_3q
     namespace
 v_3r
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -8.
@@ -7216,7 +7216,7 @@ I = array_t
     ,  12.
     ,  14.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        6.
@@ -7247,7 +7247,7 @@ J = array_t
     , -12.
     , -12.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.144165955660863e-2
@@ -7278,20 +7278,20 @@ n = array_t
     , -0.337209709340105e-9
     ,  0.377501980025469e-8
 };
-    constexpr auto v_s = 0.0054;
-    constexpr auto p_s = 23e6  ;
-    constexpr auto t_s = 650.  ;
-    constexpr auto N   = 27.;
-    constexpr auto a   = 0.874;
-    constexpr auto b   = 0.982;
-    constexpr auto c   = 1.0;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 1.0;
+    inline constexpr auto v_s = 0.0054;
+    inline constexpr auto p_s = 23e6  ;
+    inline constexpr auto t_s = 650.  ;
+    inline constexpr auto N   = 27.;
+    inline constexpr auto a   = 0.874;
+    inline constexpr auto b   = 0.982;
+    inline constexpr auto c   = 1.0;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 1.0;
 } // namespace v_3r
     namespace
 v_3s
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -7324,7 +7324,7 @@ I = array_t
     ,  5.
     ,  14.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        20.
@@ -7357,7 +7357,7 @@ J = array_t
     ,  4.
     ,  24.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
       -0.532466612140254e23
@@ -7390,20 +7390,20 @@ n = array_t
     ,  0.193568768917797e10
     ,  0.950898170425042e54
 };
-    constexpr auto v_s = 0.0022;
-    constexpr auto p_s = 21e6  ;
-    constexpr auto t_s = 640.  ;
-    constexpr auto N   = 29.;
-    constexpr auto a   = 0.886;
-    constexpr auto b   = 0.990;
-    constexpr auto c   = 1.0;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 4.0;
+    inline constexpr auto v_s = 0.0022;
+    inline constexpr auto p_s = 21e6  ;
+    inline constexpr auto t_s = 640.  ;
+    inline constexpr auto N   = 29.;
+    inline constexpr auto a   = 0.886;
+    inline constexpr auto b   = 0.990;
+    inline constexpr auto c   = 1.0;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 4.0;
 } // namespace v_3s
     namespace
 v_3t
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
        0.
@@ -7440,7 +7440,7 @@ I = array_t
     ,  32.
     ,  36.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        0.
@@ -7477,7 +7477,7 @@ J = array_t
     ,  36.
     ,  36.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.155287249586268e1
@@ -7514,20 +7514,20 @@ n = array_t
     , -0.444227367758304e72
     , -0.281396013562745e77
 };
-    constexpr auto v_s = 0.0088;
-    constexpr auto p_s = 20e6  ;
-    constexpr auto t_s = 650.  ;
-    constexpr auto N   = 33.;
-    constexpr auto a   = 0.803;
-    constexpr auto b   = 1.020;
-    constexpr auto c   = 1.0;
-    constexpr auto d   = 1.0;
-    constexpr auto e   = 1.0;
+    inline constexpr auto v_s = 0.0088;
+    inline constexpr auto p_s = 20e6  ;
+    inline constexpr auto t_s = 650.  ;
+    inline constexpr auto N   = 33.;
+    inline constexpr auto a   = 0.803;
+    inline constexpr auto b   = 1.020;
+    inline constexpr auto c   = 1.0;
+    inline constexpr auto d   = 1.0;
+    inline constexpr auto e   = 1.0;
 } // namespace v_3t
     namespace
 v_3u
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -7569,7 +7569,7 @@ I = array_t
     ,  14.
     ,  14.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        14.
@@ -7611,7 +7611,7 @@ J = array_t
     , -6.
     ,  6.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.122088349258355e18
@@ -7653,20 +7653,20 @@ n = array_t
     , -0.227700464643920e5
     , -0.781754507698846e28
 };
-    constexpr auto v_s = 0.0026;
-    constexpr auto p_s = 23e6  ;
-    constexpr auto t_s = 650.  ;
-    constexpr auto N   = 38.;
-    constexpr auto a   = 0.902;
-    constexpr auto b   = 0.988;
-    constexpr auto c   = 1.;
-    constexpr auto d   = 1.;
-    constexpr auto e   = 1.;
+    inline constexpr auto v_s = 0.0026;
+    inline constexpr auto p_s = 23e6  ;
+    inline constexpr auto t_s = 650.  ;
+    inline constexpr auto N   = 38.;
+    inline constexpr auto a   = 0.902;
+    inline constexpr auto b   = 0.988;
+    inline constexpr auto c   = 1.;
+    inline constexpr auto d   = 1.;
+    inline constexpr auto e   = 1.;
 } // namespace v_3u
     namespace
 v_3v
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -10.
@@ -7709,7 +7709,7 @@ I = array_t
     ,  12.
     ,  14.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
       -8.
@@ -7752,7 +7752,7 @@ J = array_t
     , -3.
     ,  1.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
       -0.415652812061591e-54
@@ -7795,20 +7795,20 @@ n = array_t
     , -0.100375333864186e15
     ,  0.247761392329058e27
 };
-    constexpr auto v_s = 0.0031;
-    constexpr auto p_s = 23e6  ;
-    constexpr auto t_s = 650.  ;
-    constexpr auto N   = 39.;
-    constexpr auto a   = 0.960;
-    constexpr auto b   = 0.995;
-    constexpr auto c   = 1.;
-    constexpr auto d   = 1.;
-    constexpr auto e   = 1.;
+    inline constexpr auto v_s = 0.0031;
+    inline constexpr auto p_s = 23e6  ;
+    inline constexpr auto t_s = 650.  ;
+    inline constexpr auto N   = 39.;
+    inline constexpr auto a   = 0.960;
+    inline constexpr auto b   = 0.995;
+    inline constexpr auto c   = 1.;
+    inline constexpr auto d   = 1.;
+    inline constexpr auto e   = 1.;
 } // namespace v_3v
     namespace
 v_3w
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -7847,7 +7847,7 @@ I = array_t
     ,  10.
     ,  10.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        8.
@@ -7886,7 +7886,7 @@ J = array_t
     , -12.
     , -8.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
       -0.586219133817016e-7
@@ -7925,20 +7925,20 @@ n = array_t
     ,  0.266170454405981e-13
     ,  0.858133791857099e-5
 };
-    constexpr auto v_s = 0.0039;
-    constexpr auto p_s = 23e6  ;
-    constexpr auto t_s = 650.  ;
-    constexpr auto N   = 35.;
-    constexpr auto a   = 0.959;
-    constexpr auto b   = 0.995;
-    constexpr auto c   = 1.;
-    constexpr auto d   = 1.;
-    constexpr auto e   = 4.;
+    inline constexpr auto v_s = 0.0039;
+    inline constexpr auto p_s = 23e6  ;
+    inline constexpr auto t_s = 650.  ;
+    inline constexpr auto N   = 35.;
+    inline constexpr auto a   = 0.959;
+    inline constexpr auto b   = 0.995;
+    inline constexpr auto c   = 1.;
+    inline constexpr auto d   = 1.;
+    inline constexpr auto e   = 4.;
 } // namespace v_3w
     namespace
 v_3x
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -8.
@@ -7978,7 +7978,7 @@ I = array_t
     ,  14.
     ,  14.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        14.
@@ -8018,7 +8018,7 @@ J = array_t
     , -8.
     , -6.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.377373741298151e19
@@ -8058,20 +8058,20 @@ n = array_t
     , -0.119228759669889e4
     ,  0.430867658061468e7
 };
-    constexpr auto v_s = 0.0049;
-    constexpr auto p_s = 23e6  ;
-    constexpr auto t_s = 650.  ;
-    constexpr auto N   = 36.;
-    constexpr auto a   = 0.910;
-    constexpr auto b   = 0.988;
-    constexpr auto c   = 1.;
-    constexpr auto d   = 1.;
-    constexpr auto e   = 1.;
+    inline constexpr auto v_s = 0.0049;
+    inline constexpr auto p_s = 23e6  ;
+    inline constexpr auto t_s = 650.  ;
+    inline constexpr auto N   = 36.;
+    inline constexpr auto a   = 0.910;
+    inline constexpr auto b   = 0.988;
+    inline constexpr auto c   = 1.;
+    inline constexpr auto d   = 1.;
+    inline constexpr auto e   = 1.;
 } // namespace v_3x
     namespace
 v_3y
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
        0.
@@ -8095,7 +8095,7 @@ I = array_t
     ,  10.
     ,  12.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
       -3.
@@ -8119,7 +8119,7 @@ J = array_t
     , -5.
     , -8.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
       -0.525597995024633e-9
@@ -8143,20 +8143,20 @@ n = array_t
     ,  0.514411468376383e10
     , -0.828198594040141e5
 };
-    constexpr auto v_s = 0.0031;
-    constexpr auto p_s = 22e6  ;
-    constexpr auto t_s = 650.  ;
-    constexpr auto N   = 20.;
-    constexpr auto a   = 0.996;
-    constexpr auto b   = 0.994;
-    constexpr auto c   = 1.;
-    constexpr auto d   = 1.;
-    constexpr auto e   = 4.;
+    inline constexpr auto v_s = 0.0031;
+    inline constexpr auto p_s = 22e6  ;
+    inline constexpr auto t_s = 650.  ;
+    inline constexpr auto N   = 20.;
+    inline constexpr auto a   = 0.996;
+    inline constexpr auto b   = 0.994;
+    inline constexpr auto c   = 1.;
+    inline constexpr auto d   = 1.;
+    inline constexpr auto e   = 4.;
 } // namespace v_3y
     namespace
 v_3z
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -8.
@@ -8183,7 +8183,7 @@ I = array_t
     ,  8.
     ,  8.
 };
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        3.
@@ -8210,7 +8210,7 @@ J = array_t
     , -8.
     , -4.
 };
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.244007892290650e-10
@@ -8237,50 +8237,50 @@ n = array_t
     , -0.248488015614543e-3
     ,  0.394536049497068e7
 };
-    constexpr auto v_s = 0.0038;
-    constexpr auto p_s = 22e6  ;
-    constexpr auto t_s = 650.  ;
-    constexpr auto N   = 23.;
-    constexpr auto a   = 0.993;
-    constexpr auto b   = 0.994;
-    constexpr auto c   = 1.;
-    constexpr auto d   = 1.;
-    constexpr auto e   = 4.;
+    inline constexpr auto v_s = 0.0038;
+    inline constexpr auto p_s = 22e6  ;
+    inline constexpr auto t_s = 650.  ;
+    inline constexpr auto N   = 23.;
+    inline constexpr auto a   = 0.993;
+    inline constexpr auto b   = 0.994;
+    inline constexpr auto c   = 1.;
+    inline constexpr auto d   = 1.;
+    inline constexpr auto e   = 4.;
 } //namespace v_3z
 
     // The subregions, as numbered by subregion_pt.
         namespace
     subregion
     {
-        constexpr auto a = 1;
-        constexpr auto b = 2;
-        constexpr auto c = 3;
-        constexpr auto d = 4;
-        constexpr auto e = 5;
-        constexpr auto f = 6;
-        constexpr auto g = 7;
-        constexpr auto h = 8;
-        constexpr auto i = 9;
-        constexpr auto j = 10;
-        constexpr auto k = 11;
-        constexpr auto l = 12;
-        constexpr auto m = 13;
-        constexpr auto n = 14;
-        constexpr auto o = 15;
-        constexpr auto p = 16;
-        constexpr auto q = 17;
-        constexpr auto r = 18;
-        constexpr auto s = 19;
-        constexpr auto t = 20;
-        constexpr auto u = 21;
-        constexpr auto v = 22;
-        constexpr auto w = 23;
-        constexpr auto x = 24;
-        constexpr auto y = 25;
-        constexpr auto z = 26;
+        inline constexpr auto a = 1;
+        inline constexpr auto b = 2;
+        inline constexpr auto c = 3;
+        inline constexpr auto d = 4;
+        inline constexpr auto e = 5;
+        inline constexpr auto f = 6;
+        inline constexpr auto g = 7;
+        inline constexpr auto h = 8;
+        inline constexpr auto i = 9;
+        inline constexpr auto j = 10;
+        inline constexpr auto k = 11;
+        inline constexpr auto l = 12;
+        inline constexpr auto m = 13;
+        inline constexpr auto n = 14;
+        inline constexpr auto o = 15;
+        inline constexpr auto p = 16;
+        inline constexpr auto q = 17;
+        inline constexpr auto r = 18;
+        inline constexpr auto s = 19;
+        inline constexpr auto t = 20;
+        inline constexpr auto u = 21;
+        inline constexpr auto v = 22;
+        inline constexpr auto w = 23;
+        inline constexpr auto x = 24;
+        inline constexpr auto y = 25;
+        inline constexpr auto z = 26;
     } // namespace subregion
 
-        auto
+        constexpr auto
     subregion_pt (auto const& pressure, auto const& temperature) noexcept
     {
             using namespace subregion;
@@ -8401,7 +8401,7 @@ n = array_t
 
 } // namespace detail
 
-    auto
+    constexpr auto
 massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
 {
         using std::pow;
@@ -8461,12 +8461,12 @@ massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
     }
 }
 
-    auto
+    constexpr auto
 density_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return 1 / massic_volume_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 massic_internal_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -8476,17 +8476,17 @@ massic_internal_energy_pt (
         , temperature
     );
 }
-    auto
+    constexpr auto
 massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return massic_entropy_dt (density_pt (pressure, temperature), temperature);
 }
-    auto
+    constexpr auto
 massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return massic_enthalpy_dt (density_pt (pressure, temperature), temperature);
 }
-    auto
+    constexpr auto
 massic_isochoric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
@@ -8496,7 +8496,7 @@ massic_isochoric_heat_capacity_pt (
         , temperature
     );
 }
-    auto
+    constexpr auto
 massic_isobaric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
@@ -8506,12 +8506,12 @@ massic_isobaric_heat_capacity_pt (
         , temperature
     );
 }
-    auto
+    constexpr auto
 speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return speed_of_sound_dt (density_pt (pressure, temperature), temperature);
 }
-    auto
+    constexpr auto
 isobaric_cubic_expansion_coefficient_pt (
       auto const& pressure
     , auto const& temperature
@@ -8521,7 +8521,7 @@ isobaric_cubic_expansion_coefficient_pt (
         , temperature
     );
 }
-    auto
+    constexpr auto
 isothermal_compressibility_pt (
       auto const& pressure
     , auto const& temperature
@@ -8531,7 +8531,7 @@ isothermal_compressibility_pt (
         , temperature
     );
 }
-    auto
+    constexpr auto
 relative_pressure_coefficient_pt (
       auto const& pressure
     , auto const& temperature
@@ -8541,7 +8541,7 @@ relative_pressure_coefficient_pt (
         , temperature
     );
 }
-    auto
+    constexpr auto
 isothermal_stress_coefficient_pt (
       auto const& pressure
     , auto const& temperature
@@ -8551,7 +8551,7 @@ isothermal_stress_coefficient_pt (
         , temperature
     );
 }
-    auto
+    constexpr auto
 massic_helmholtz_free_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -8561,7 +8561,7 @@ massic_helmholtz_free_energy_pt (
         , temperature
     );
 }
-    auto
+    constexpr auto
 massic_gibbs_free_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -8578,7 +8578,7 @@ r5
     namespace
 detail
 {
-    constexpr auto
+    inline constexpr auto
 J_0 = array_t
 {
        0.
@@ -8588,7 +8588,7 @@ J_0 = array_t
     , -1.
     ,  2.
 };
-    constexpr auto
+    inline constexpr auto
 n_0 = array_t
 {
       -0.13179983674201e2
@@ -8598,7 +8598,7 @@ n_0 = array_t
     , -0.31161318213925e1
     , -0.32961626538917
 };
-    constexpr auto
+    inline constexpr auto
 I_r = array_t
 {
       1.
@@ -8608,7 +8608,7 @@ I_r = array_t
     , 2.
     , 3.
 };
-    constexpr auto
+    inline constexpr auto
 J_r = array_t
 {
       1.
@@ -8618,7 +8618,7 @@ J_r = array_t
     , 9.
     , 7.
 };
-    constexpr auto
+    inline constexpr auto
 n_r = array_t
 {
        0.15736404855259e-2
@@ -8630,7 +8630,7 @@ n_r = array_t
 };
 
 // low-level dimensionless
-    auto
+    constexpr auto
 gamma_0 (auto const& pi, auto const& tau) noexcept
 {
         using std::log;
@@ -8646,72 +8646,72 @@ gamma_0_pp (auto const& pi, auto const& /* tau */) noexcept
 {
     return - 1 / pi / pi;
 }
-    auto
+    constexpr auto
 gamma_0_t (auto const& /* pi */, auto const& tau) noexcept
 {
     return sum (n_0 * J_0 * pow (tau, J_0 - 1.));
 }
-    auto
+    constexpr auto
 gamma_0_tt (auto const& /* pi */, auto const& tau) noexcept
 {
     return sum (n_0 * J_0 * (J_0 - 1.) * pow (tau, J_0 - 2.));
 }
-    auto
+    constexpr auto
 gamma_r (auto const& pi, auto const& tau) noexcept
 {
     return sum (n_r * pow (pi, I_r) * pow (tau, J_r));
 }
-    auto
+    constexpr auto
 gamma_r_p (auto const& pi, auto const& tau) noexcept
 {
     return sum (n_r * I_r * pow (pi, I_r - 1.) * pow (tau, J_r));
 }
-    auto
+    constexpr auto
 gamma_r_pp (auto const& pi, auto const& tau) noexcept
 {
     return sum (n_r * I_r * (I_r - 1.) * pow (pi, I_r - 2.) * pow (tau, J_r));
 }
-    auto
+    constexpr auto
 gamma_r_t (auto const& pi, auto const& tau) noexcept
 {
     return sum (n_r * pow (pi, I_r) * J_r * pow (tau, J_r - 1.));
 }
-    auto
+    constexpr auto
 gamma_r_tt (auto const& pi, auto const& tau) noexcept
 {
     return sum (n_r * pow (pi, I_r) * J_r * (J_r - 1.) * pow (tau, J_r - 2.));
 }
-    auto
+    constexpr auto
 gamma_r_pt (auto const& pi, auto const& tau) noexcept
 {
     return sum (n_r * I_r * pow (pi, I_r - 1.) * J_r * pow (tau, J_r - 1.));
 }
-    auto
+    constexpr auto
 gamma (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0 (pi, tau) + gamma_r (pi, tau);
 }
-    auto
+    constexpr auto
 gamma_p (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_p (pi, tau) + gamma_r_p (pi, tau);
 }
-    auto
+    constexpr auto
 gamma_t (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_t (pi, tau) + gamma_r_t (pi, tau);
 }
-    auto
+    constexpr auto
 gamma_pp (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_pp (pi, tau) + gamma_r_pp (pi, tau);
 }
-    auto
+    constexpr auto
 gamma_tt (auto const& pi, auto const& tau) noexcept
 {
     return gamma_0_tt (pi, tau) + gamma_r_tt (pi, tau);
 }
-    auto
+    constexpr auto
 gamma_pt (auto const& pi, auto const& tau) noexcept
 {
     return /*gamma_0_pt (pi, tau) +*/ gamma_r_pt (pi, tau);
@@ -8719,7 +8719,7 @@ gamma_pt (auto const& pi, auto const& tau) noexcept
 } // namespace detail
 
 
-    auto
+    constexpr auto
 massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
@@ -8730,7 +8730,7 @@ massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
           pi * detail::gamma_p (pi, tau) * massic_gas_constant * temperature
         / pressure;
 }
-    auto
+    constexpr auto
 massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
@@ -8739,7 +8739,7 @@ massic_enthalpy_pt (auto const& pressure, auto const& temperature) noexcept
     tau = 1000. * (1) / temperature;
     return tau * detail::gamma_t (pi, tau) * massic_gas_constant * temperature;
 }
-    auto
+    constexpr auto
 massic_internal_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -8752,7 +8752,7 @@ massic_internal_energy_pt (
           (tau * detail::gamma_t (pi, tau) - pi * detail::gamma_p (pi, tau))
         * massic_gas_constant * temperature;
 }
-    auto
+    constexpr auto
 massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
 {
         auto const
@@ -8763,7 +8763,7 @@ massic_entropy_pt (auto const& pressure, auto const& temperature) noexcept
           (tau * detail::gamma_t (pi, tau) - detail::gamma (pi, tau))
         * massic_gas_constant;
 }
-    auto
+    constexpr auto
 massic_isobaric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
@@ -8774,7 +8774,7 @@ massic_isobaric_heat_capacity_pt (
     tau = 1000. * (1) / temperature;
     return - tau * tau * detail::gamma_tt (pi, tau) * massic_gas_constant;
 }
-    auto
+    constexpr auto
 massic_isochoric_heat_capacity_pt (
       auto const& pressure
     , auto const& temperature
@@ -8792,7 +8792,7 @@ massic_isochoric_heat_capacity_pt (
           ) / detail::gamma_pp (pi, tau)
     ) * massic_gas_constant;
 }
-    auto
+    constexpr auto
 speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
 {
         using std::pow, std::sqrt;
@@ -8813,12 +8813,12 @@ speed_of_sound_pt (auto const& pressure, auto const& temperature) noexcept
           ) * massic_gas_constant * temperature
     );
 }
-    auto
+    constexpr auto
 density_pt (auto const& pressure, auto const& temperature) noexcept
 {
     return 1 / massic_volume_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 isobaric_cubic_expansion_coefficient_pt (
       auto const& pressure
     , auto const& temperature
@@ -8835,7 +8835,7 @@ isobaric_cubic_expansion_coefficient_pt (
           ) / (1. + pi * detail::gamma_r_p (pi, tau))
     ) / temperature;
 }
-    auto
+    constexpr auto
 isothermal_compressibility_pt (
       auto const& pressure
     , auto const& temperature
@@ -8849,7 +8849,7 @@ isothermal_compressibility_pt (
         / (1. + pi * detail::gamma_r_p (pi, tau))
     ) / pressure;
 }
-    auto
+    constexpr auto
 relative_pressure_coefficient_pt (
       auto const& pressure
     , auto const& temperature
@@ -8860,7 +8860,7 @@ relative_pressure_coefficient_pt (
         , temperature
     );
 }
-    auto
+    constexpr auto
 isothermal_stress_coefficient_pt (
       auto const& pressure
     , auto const& temperature
@@ -8869,7 +8869,7 @@ isothermal_stress_coefficient_pt (
           1. / pressure / massic_volume_pt (pressure, temperature)
         / isothermal_compressibility_pt (pressure, temperature);
 }
-    auto
+    constexpr auto
 massic_gibbs_free_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -8880,7 +8880,7 @@ massic_gibbs_free_energy_pt (
     tau = (1386. * (1)) / temperature;
     return detail::gamma (pi, tau) * massic_gas_constant * temperature;
 }
-    auto
+    constexpr auto
 massic_helmholtz_free_energy_pt (
       auto const& pressure
     , auto const& temperature
@@ -8906,7 +8906,7 @@ boundary_23_pressure_t (auto const& temperature) noexcept
     return (n1 + n2 * t + n3 * t * t) * 1e6;
 }
 
-    /*constexpr*/ auto // Someday, std::sqrt might be constexpr.
+    constexpr auto
 boundary_23_temperature_p (auto const& pressure)
 {
         using std::sqrt;
@@ -8926,7 +8926,7 @@ detail
 {
     // Whether (p, T) is in the range of IF97: 0 < p <= 100 MPa from 273.15 K
     // to 1073.15 K, 0 < p <= 50 MPa up to 2273.15 K. False if p or T is NaN.
-        bool
+        constexpr bool
     in_range_pt (auto const& pressure, auto const& temperature) noexcept
     {
         return
@@ -8943,7 +8943,7 @@ detail
 // The region of (p, T), or 0 outside the range of IF97 or if p or T is NaN.
 // On the saturation line, p = p_sat(T), which both regions 1 and 2 include,
 // it is region 1, the liquid.
-    int
+    constexpr int
 region_pt (auto const& pressure, auto const& temperature) noexcept
 {
     if (not detail::in_range_pt (pressure, temperature)) return 0;
@@ -8967,7 +8967,7 @@ detail
     namespace
 h_p_1
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
         0.
@@ -8999,7 +8999,7 @@ I = array_t
     ,  32.
 };
 
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
       14.
@@ -9031,7 +9031,7 @@ J = array_t
     ,  8.
 };
 
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.332171191705237
@@ -9063,7 +9063,7 @@ n = array_t
     ,  0.655444787064505e2
 };
 } // namespace h_p_1
-    auto
+    constexpr auto
 h_p_1_s (auto const& massic_entropy) noexcept
 {
         auto const
@@ -9076,7 +9076,7 @@ h_p_1_s (auto const& massic_entropy) noexcept
     namespace
 h_p_3a
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
         0.
@@ -9100,7 +9100,7 @@ I = array_t
     ,  32.
 };
 
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        1.
@@ -9124,7 +9124,7 @@ J = array_t
     ,  6.
 };
 
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.822673364673336
@@ -9148,7 +9148,7 @@ n = array_t
     ,  0.631052532240980
 };
 } // namespace h_p_3a
-    auto
+    constexpr auto
 h_p_3a_s (auto const& massic_entropy) noexcept
 {
         auto const
@@ -9161,7 +9161,7 @@ h_p_3a_s (auto const& massic_entropy) noexcept
     namespace
 h_pp_2ab
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
         1.
@@ -9196,7 +9196,7 @@ I = array_t
     ,  36.
 };
 
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        8.
@@ -9231,7 +9231,7 @@ J = array_t
     , 28.
 };
 
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
       -0.524581170928788e3
@@ -9266,7 +9266,7 @@ n = array_t
     , -0.710971318427851e39
 };
 } // namespace h_pp_2ab
-    auto
+    constexpr auto
 h_pp_2ab_s (auto const& massic_entropy) noexcept
 {
         using std::exp;
@@ -9286,7 +9286,7 @@ h_pp_2ab_s (auto const& massic_entropy) noexcept
 h_pp_2c3b
 {
 
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
         0.
@@ -9307,7 +9307,7 @@ I = array_t
     ,  36.
 };
 
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        0.
@@ -9328,7 +9328,7 @@ J = array_t
     , 20.
 };
 
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.104351280732769e1
@@ -9349,7 +9349,7 @@ n = array_t
     , -0.116994334851995e41
 };
 } // namespace h_pp_2c3b
-    auto
+    constexpr auto
 h_pp_2c3b_s (auto const& massic_entropy) noexcept
 {
         using std::pow;
@@ -9363,7 +9363,7 @@ h_pp_2c3b_s (auto const& massic_entropy) noexcept
     namespace
 h_b13
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
         0.
@@ -9374,7 +9374,7 @@ I = array_t
     ,   6.
 };
 
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
         0.
@@ -9385,7 +9385,7 @@ J = array_t
     ,  -3.
 };
 
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.913965547600543
@@ -9396,7 +9396,7 @@ n = array_t
     , -0.690815545851641e2
 };
 } // namespace h_b13
-    auto
+    constexpr auto
 h_b13_s (auto const& massic_entropy) noexcept
 {
         using namespace h_b13;
@@ -9407,7 +9407,7 @@ h_b13_s (auto const& massic_entropy) noexcept
     namespace
 t_b23
 {
-    constexpr auto
+    inline constexpr auto
 I = array_t
 {
       -12.
@@ -9437,7 +9437,7 @@ I = array_t
     ,  14.
 };
 
-    constexpr auto
+    inline constexpr auto
 J = array_t
 {
        10.
@@ -9467,7 +9467,7 @@ J = array_t
     ,   1.
 };
 
-    constexpr auto
+    inline constexpr auto
 n = array_t
 {
        0.629096260829810e-3
@@ -9497,7 +9497,7 @@ n = array_t
     ,  0.783237062349385e7
 };
 } // namespace t_b23
-    auto
+    constexpr auto
 t_b23_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
         using namespace t_b23;
@@ -9510,7 +9510,7 @@ t_b23_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 
     // The region of (h, s) from the boundaries of SR4-04(2014), whether
     // (h, s) is in range or not.
-        int
+        constexpr int
     region_hs_boundaries (
           auto const& massic_enthalpy
         , auto const& massic_entropy
@@ -9572,7 +9572,7 @@ t_b23_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 // above, isn't covered), and in the two-phase region below s''(623.15 K) =
 // 5.210887825 kJ/(kg K), where T_sat(h, s) doesn't hold (finding it would
 // take an iteration).
-    int
+    constexpr int
 region_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
         auto const&
@@ -9615,15 +9615,17 @@ region_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
     namespace
 detail
 {
-        auto const
-    p_s_623_15 = saturation_pressure_t (623.15);
-        auto const
-    p_s_273_15 = saturation_pressure_t (273.15);
+    // saturation_pressure_t (623.15) and saturation_pressure_t (273.15),
+    // which can't be computed in a constant expression (they call sqrt).
+        inline constexpr double
+    p_s_623_15 = 16529164.252604477;
+        inline constexpr double
+    p_s_273_15 = 611.21267744434499;
 
     // Whether (p, h) is in the range of the backward equations: 0 < p <= 100
     // MPa, between the isotherms 273.15 K and 1073.15 K. False if p or h is
     // NaN.
-        bool
+        constexpr bool
     in_range_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
     {
         if (not (pressure > 0 and pressure <= 100e6)) return false;
@@ -9637,7 +9639,7 @@ detail
     }
 
     // The same for (p, s).
-        bool
+        constexpr bool
     in_range_ps (auto const& pressure, auto const& massic_entropy) noexcept
     {
         if (not (pressure > 0 and pressure <= 100e6)) return false;
@@ -9653,7 +9655,7 @@ detail
 
 // The region of (p, h), or of (p, s), or 0 outside the range of the backward
 // equations or if an argument is NaN.
-    int
+    constexpr int
 region_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
 {
     if (not detail::in_range_ph (pressure, massic_enthalpy)) return 0;
@@ -9681,7 +9683,7 @@ region_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
     if (pressure <= saturation_pressure_h (massic_enthalpy)) return 4;
     return 3;
 }
-    int
+    constexpr int
 region_ps (auto const& pressure, auto const& massic_entropy) noexcept
 {
     if (not detail::in_range_ps (pressure, massic_entropy)) return 0;
@@ -9738,7 +9740,7 @@ detail
     // At a given pressure: T = T_sat(p) exactly, so that the backward
     // equations of region 3 give the liquid at T (their liquid subregions
     // end at T_sat(p)) and the vapour at the next temperature.
-        auto
+        constexpr auto
     saturation_p (auto const& pressure) noexcept
     {
         using std::nextafter, std::numeric_limits;
@@ -9777,7 +9779,7 @@ detail
     }
 
     // The density of the saturated liquid or vapour, in region 3.
-        auto
+        constexpr auto
     saturated_density (auto const& saturation, bool vapour) noexcept
     {
         return vapour ? saturation.vapour_density : saturation.liquid_density;
@@ -9786,7 +9788,7 @@ detail
     // A property of the saturated liquid or vapour, and of their mixture
     // with a vapour fraction x.
 #define CALCULISTO_IAPWS_R7_GEN_SATURATED(NAME)                     \
-        auto                                                        \
+        constexpr auto                                              \
     saturated_##NAME (auto const& saturation, bool vapour) noexcept \
     {                                                               \
         if (saturation.region_3)                                    \
@@ -9808,7 +9810,7 @@ detail
             , saturation.temperature                                \
         );                                                          \
     }                                                               \
-        auto                                                        \
+        constexpr auto                                              \
     mixture_##NAME (auto const& saturation, auto const& x) noexcept \
     {                                                               \
         return                                                      \
@@ -9821,7 +9823,7 @@ CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_entropy)
 CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_gibbs_free_energy)
 CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
 #undef CALCULISTO_IAPWS_R7_GEN_SATURATED
-        auto
+        constexpr auto
     saturated_massic_volume (auto const& saturation, bool vapour) noexcept
     {
         if (saturation.region_3)
@@ -9840,7 +9842,7 @@ CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
             , saturation.temperature
         );
     }
-        auto
+        constexpr auto
     mixture_massic_volume (auto const& saturation, auto const& x) noexcept
     {
         return
@@ -9849,7 +9851,7 @@ CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
     }
 
     // The vapour fraction of a mixture of given enthalpy, or entropy.
-        auto
+        constexpr auto
     vapour_fraction_h (
           auto const& saturation
         , auto const& massic_enthalpy
@@ -9860,7 +9862,7 @@ CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
               (massic_enthalpy - liquid)
             / (saturated_massic_enthalpy (saturation, true) - liquid);
     }
-        auto
+        constexpr auto
     vapour_fraction_s (
           auto const& saturation
         , auto const& massic_entropy
@@ -9875,7 +9877,7 @@ CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
     // The saturation of a mixture of given enthalpy and entropy, from the
     // backward equation T_sat(h, s) of SR4-04(2014), which holds from
     // s''(623.15 K) = 5.210887825 kJ/(kg K) up (region_hs is 4 there only).
-        auto
+        constexpr auto
     saturation_hs (
           auto const& massic_enthalpy
         , auto const& massic_entropy
@@ -9902,7 +9904,7 @@ CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
 // The general functions give NaN where the region is 0: outside the range
 // of IF97 or of the backward equations, or for NaN arguments.
 #define CALCULISTO_IAPWS_R7_GEN_PT(NAME)                                \
-    auto                                                                \
+    constexpr auto                                                      \
 NAME##_pt (auto const& pressure, auto const& temperature) noexcept      \
 {                                                                       \
     switch (region_pt (pressure, temperature))                          \
@@ -9917,7 +9919,7 @@ NAME##_pt (auto const& pressure, auto const& temperature) noexcept      \
             >::quiet_NaN ();                                            \
     }                                                                   \
 }                                                                       \
-    auto                                                                \
+    constexpr auto                                                      \
 NAME##_tp (auto const& temperature, auto const& pressure) noexcept      \
 {                                                                       \
     return NAME##_pt (pressure, temperature);                           \
@@ -9939,7 +9941,7 @@ CALCULISTO_IAPWS_R7_GEN_PT(massic_helmholtz_free_energy)
 #undef CALCULISTO_IAPWS_R7_GEN_PT
 
 // H-S
-    auto
+    constexpr auto
 pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
     switch (region_hs (massic_enthalpy, massic_entropy))
@@ -9958,12 +9960,12 @@ pressure_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
             >::quiet_NaN ();
     }
 }
-    auto
+    constexpr auto
 pressure_sh (auto const& massic_entropy, auto const& massic_enthalpy) noexcept
 {
     return pressure_hs (massic_enthalpy, massic_entropy);
 }
-    auto
+    constexpr auto
 temperature_hs (
       auto const& massic_enthalpy
     , auto const& massic_entropy
@@ -9984,7 +9986,7 @@ temperature_hs (
             >::quiet_NaN ();
     }
 }
-    auto
+    constexpr auto
 temperature_sh (
       auto const& massic_entropy
     , auto const& massic_enthalpy
@@ -9995,7 +9997,7 @@ temperature_sh (
 // pressure and temperature of its backward equations, and in region 3, at
 // the density and temperature of its backward equations.
 #define CALCULISTO_IAPWS_R7_GEN_HS(NAME, REGION_4)                           \
-    auto                                                                     \
+    constexpr auto                                                           \
 NAME##_hs (                                                                  \
       auto const& massic_enthalpy                                            \
     , auto const& massic_entropy                                             \
@@ -10034,7 +10036,7 @@ NAME##_hs (                                                                  \
             >::quiet_NaN ();                                                 \
     }                                                                        \
 }                                                                            \
-    auto                                                                     \
+    constexpr auto                                                           \
 NAME##_sh (                                                                  \
       auto const& massic_entropy                                             \
     , auto const& massic_enthalpy                                            \
@@ -10052,7 +10054,7 @@ CALCULISTO_IAPWS_R7_GEN_HS(isothermal_stress_coefficient, UNDEFINED)
 CALCULISTO_IAPWS_R7_GEN_HS(massic_gibbs_free_energy, MIXED)
 CALCULISTO_IAPWS_R7_GEN_HS(massic_helmholtz_free_energy, MIXED)
 #undef CALCULISTO_IAPWS_R7_GEN_HS
-    auto
+    constexpr auto
 massic_volume_hs (
       auto const& massic_enthalpy
     , auto const& massic_entropy
@@ -10087,26 +10089,26 @@ massic_volume_hs (
             return std::numeric_limits <decltype (h * s * 1.)>::quiet_NaN ();
     }
 }
-    auto
+    constexpr auto
 massic_volume_sh (
       auto const& massic_entropy
     , auto const& massic_enthalpy
 ) noexcept {
     return massic_volume_hs (massic_enthalpy, massic_entropy);
 }
-    auto
+    constexpr auto
 density_hs (auto const& massic_enthalpy, auto const& massic_entropy) noexcept
 {
     return 1 / massic_volume_hs (massic_enthalpy, massic_entropy);
 }
-    auto
+    constexpr auto
 density_sh (auto const& massic_entropy, auto const& massic_enthalpy) noexcept
 {
     return density_hs (massic_enthalpy, massic_entropy);
 }
 
 // P-H
-    auto
+    constexpr auto
 temperature_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
 {
     // The saturation temperature in the type of the other regions'.
@@ -10121,7 +10123,7 @@ temperature_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
         default: return std::numeric_limits <value_t>::quiet_NaN ();
     }
 }
-    auto
+    constexpr auto
 temperature_hp (auto const& massic_enthalpy, auto const& pressure) noexcept
 {
     return temperature_ph (pressure, massic_enthalpy);
@@ -10130,7 +10132,7 @@ temperature_hp (auto const& massic_enthalpy, auto const& pressure) noexcept
 // temperature of its backward equations, and in region 3, at the density
 // and temperature of its backward equations.
 #define CALCULISTO_IAPWS_R7_GEN_PH(NAME, REGION_4)                            \
-    auto                                                                      \
+    constexpr auto                                                            \
 NAME##_ph (auto const& pressure, auto const& massic_enthalpy) noexcept        \
 {                                                                             \
         auto const&                                                           \
@@ -10159,7 +10161,7 @@ NAME##_ph (auto const& pressure, auto const& massic_enthalpy) noexcept        \
             >::quiet_NaN ();                                                  \
     }                                                                         \
 }                                                                             \
-    auto                                                                      \
+    constexpr auto                                                            \
 NAME##_hp (auto const& massic_enthalpy, auto const& pressure) noexcept        \
 {                                                                             \
     return NAME##_ph (pressure, massic_enthalpy);                             \
@@ -10176,7 +10178,7 @@ CALCULISTO_IAPWS_R7_GEN_PH(isothermal_stress_coefficient, UNDEFINED)
 CALCULISTO_IAPWS_R7_GEN_PH(massic_gibbs_free_energy, MIXED)
 CALCULISTO_IAPWS_R7_GEN_PH(massic_helmholtz_free_energy, MIXED)
 #undef CALCULISTO_IAPWS_R7_GEN_PH
-    auto
+    constexpr auto
 massic_volume_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
 {
         auto const&
@@ -10201,24 +10203,24 @@ massic_volume_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
             return std::numeric_limits <decltype (p * h * 1.)>::quiet_NaN ();
     }
 }
-    auto
+    constexpr auto
 massic_volume_hp (auto const& massic_enthalpy, auto const& pressure) noexcept
 {
     return massic_volume_ph (pressure, massic_enthalpy);
 }
-    auto
+    constexpr auto
 density_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
 {
     return 1 / massic_volume_ph (pressure, massic_enthalpy);
 }
-    auto
+    constexpr auto
 density_hp (auto const& massic_enthalpy, auto const& pressure) noexcept
 {
     return density_ph (pressure, massic_enthalpy);
 }
 
 // P-S
-    auto
+    constexpr auto
 temperature_ps (auto const& pressure, auto const& massic_entropy) noexcept
 {
     // The saturation temperature in the type of the other regions'.
@@ -10233,7 +10235,7 @@ temperature_ps (auto const& pressure, auto const& massic_entropy) noexcept
         default: return std::numeric_limits <value_t>::quiet_NaN ();
     }
 }
-    auto
+    constexpr auto
 temperature_sp (auto const& massic_entropy, auto const& pressure) noexcept
 {
     return temperature_ps (pressure, massic_entropy);
@@ -10242,7 +10244,7 @@ temperature_sp (auto const& massic_entropy, auto const& pressure) noexcept
 // temperature of its backward equations, and in region 3, at the density
 // and temperature of its backward equations.
 #define CALCULISTO_IAPWS_R7_GEN_PS(NAME, REGION_4)                            \
-    auto                                                                      \
+    constexpr auto                                                            \
 NAME##_ps (auto const& pressure, auto const& massic_entropy) noexcept         \
 {                                                                             \
         auto const&                                                           \
@@ -10271,7 +10273,7 @@ NAME##_ps (auto const& pressure, auto const& massic_entropy) noexcept         \
             >::quiet_NaN ();                                                  \
     }                                                                         \
 }                                                                             \
-    auto                                                                      \
+    constexpr auto                                                            \
 NAME##_sp (auto const& massic_entropy, auto const& pressure) noexcept         \
 {                                                                             \
     return NAME##_ps (pressure, massic_entropy);                              \
@@ -10288,7 +10290,7 @@ CALCULISTO_IAPWS_R7_GEN_PS(isothermal_stress_coefficient, UNDEFINED)
 CALCULISTO_IAPWS_R7_GEN_PS(massic_gibbs_free_energy, MIXED)
 CALCULISTO_IAPWS_R7_GEN_PS(massic_helmholtz_free_energy, MIXED)
 #undef CALCULISTO_IAPWS_R7_GEN_PS
-    auto
+    constexpr auto
 massic_volume_ps (auto const& pressure, auto const& massic_entropy) noexcept
 {
         auto const&
@@ -10313,17 +10315,17 @@ massic_volume_ps (auto const& pressure, auto const& massic_entropy) noexcept
             return std::numeric_limits <decltype (p * s * 1.)>::quiet_NaN ();
     }
 }
-    auto
+    constexpr auto
 massic_volume_sp (auto const& massic_entropy, auto const& pressure) noexcept
 {
     return massic_volume_ps (pressure, massic_entropy);
 }
-    auto
+    constexpr auto
 density_ps (auto const& pressure, auto const& massic_entropy) noexcept
 {
     return 1 / massic_volume_ps (pressure, massic_entropy);
 }
-    auto
+    constexpr auto
 density_sp (auto const& massic_entropy, auto const& pressure) noexcept
 {
     return density_ps (pressure, massic_entropy);

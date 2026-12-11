@@ -13,26 +13,26 @@ g12_15
     namespace
 detail
 {
-        constexpr auto
+        inline constexpr auto
     omega_0 = 0.5212269;
-        constexpr auto
+        inline constexpr auto
     L_0 = 0.76317954;
-        constexpr auto
+        inline constexpr auto
     k_0 = 0.072158686;
-        constexpr auto
+        inline constexpr auto
     k_1 = -0.31569232;
-        constexpr auto
+        inline constexpr auto
     k_2 = 5.2992608;
-        constexpr auto
+        inline constexpr auto
     T_LL = 228.2;
-        constexpr auto
+        inline constexpr auto
     rho_0 = 1081.6482;
-        constexpr auto
+        inline constexpr auto
     R = 461.523087;
-        constexpr auto
+        inline constexpr auto
     pi_0 = 300e6 / rho_0 / R / T_LL;
 
-        constexpr auto
+        inline constexpr auto
     c = array_t
     {
           -8.1570681381655
@@ -57,7 +57,7 @@ detail
         , -3.2788213
     };
 
-        constexpr auto
+        inline constexpr auto
     a = array_t
     {
            0.
@@ -82,7 +82,7 @@ detail
         ,  1.2194
     };
 
-        constexpr auto
+        inline constexpr auto
     b = array_t
     {
            0.
@@ -107,7 +107,7 @@ detail
         ,  0.1298
     };
 
-        constexpr auto
+        inline constexpr auto
     d = array_t
     {
            0.
@@ -140,14 +140,14 @@ detail
 
 // K_2 of Eq. (5), in the type of the computation: std::sqrt isn't constexpr.
         template <class T>
-        auto
+        constexpr auto
     K_2 () noexcept
     {
             using std::sqrt;
         return sqrt (1. + T (k_2) * k_2);
     }
 
-        auto
+        constexpr auto
     K_1 (auto const& tau, auto const& pi) noexcept
     {
             using std::pow, std::sqrt;
@@ -157,7 +157,7 @@ detail
         );
     }
 
-        auto
+        constexpr auto
     L (auto const& tau, auto const& pi) noexcept
     {
         return L_0 * K_2 <decltype (tau + pi)> () / 2. / k_1 / k_2 * (
@@ -166,7 +166,7 @@ detail
         );
     }
 
-        auto
+        constexpr auto
     L_t (auto const& tau, auto const& pi) noexcept
     {
         return (L_0 * K_2 <decltype (tau + pi)> ()) / 2. * (1.
@@ -174,7 +174,7 @@ detail
         );
     }
 
-        auto
+        constexpr auto
     L_p (auto const& tau, auto const& pi) noexcept
     {
         return (L_0 * K_2 <decltype (tau + pi)> ()
@@ -182,7 +182,7 @@ detail
         ) / (2. * k_2 * K_1 (tau, pi));
     }
 
-        auto
+        constexpr auto
     L_tt (auto const& tau, auto const& pi) noexcept
     {
             using std::pow;
@@ -190,7 +190,7 @@ detail
             / pow (K_1 (tau, pi), 3.);
     }
 
-        auto
+        constexpr auto
     L_tp (auto const& tau, auto const& pi) noexcept
     {
             using std::pow;
@@ -198,7 +198,7 @@ detail
             / pow (K_1 (tau, pi), 3.);
     }
 
-        auto
+        constexpr auto
     L_pp (auto const& tau, auto const& pi) noexcept
     {
             using std::pow;
@@ -207,7 +207,7 @@ detail
     }
 
 // Psi_r of Eq. (3), and its derivatives of Table 3.
-        auto
+        constexpr auto
     Psi_r (auto const& tau, auto const& pi) noexcept
     {
             auto const
@@ -217,7 +217,7 @@ detail
         return sum (c * pow (tau_, a) * pow (pi_, b) * exp (-d * pi_));
     }
 
-        auto
+        constexpr auto
     Psi_r_t (auto const& tau, auto const& pi) noexcept
     {
             auto const
@@ -229,7 +229,7 @@ detail
         );
     }
 
-        auto
+        constexpr auto
     Psi_r_p (auto const& tau, auto const& pi) noexcept
     {
             auto const
@@ -242,7 +242,7 @@ detail
         );
     }
 
-        auto
+        constexpr auto
     Psi_r_tt (auto const& tau, auto const& pi) noexcept
     {
             auto const
@@ -255,7 +255,7 @@ detail
         );
     }
 
-        auto
+        constexpr auto
     Psi_r_tp (auto const& tau, auto const& pi) noexcept
     {
             auto const
@@ -268,7 +268,7 @@ detail
         );
     }
 
-        auto
+        constexpr auto
     Psi_r_pp (auto const& tau, auto const& pi) noexcept
     {
             auto const
@@ -285,7 +285,7 @@ detail
 // Table 4, or NaN where they don't contain it (below the homogeneous ice
 // nucleation curve).
         template <class T>
-        auto
+        constexpr auto
     get_x (T const& tau, T const& pi) noexcept
     {
             using std::log, std::exp, std::fmin;
@@ -345,7 +345,7 @@ detail
 // derivative; the temperature on it, Eq. (19), from the intersection to
 // 1500 MPa. The curve is V-shaped: the temperature decreases with the
 // pressure along Eq. (18), and increases along Eq. (19).
-        auto
+        constexpr auto
     homogeneous_ice_nucleation_pressure_t (auto const& temperature) noexcept
     {
             using std::pow;
@@ -358,7 +358,7 @@ detail
         ) * 1e6;
     }
 
-        auto
+        constexpr auto
     d_homogeneous_ice_nucleation_pressure_d_temperature_t (
         auto const& temperature
     ) noexcept {
@@ -388,7 +388,7 @@ detail
 // 181.4 K (Sec. 4): Eq. (18) applies below it, Eq. (19) above it. Computed
 // as the root of Eq. (18) at the temperature of Eq. (19), in long double,
 // and rounded to double.
-        constexpr auto
+        inline constexpr auto
     homogeneous_ice_nucleation_intersection_pressure = 198871388.77680943;
 
 // The state at a temperature and a pressure: those, the reduced temperature
@@ -403,7 +403,7 @@ detail
         temperature, pressure, tau, pi, x, phi, chi;
     };
 
-        auto
+        constexpr auto
     state_tp (auto const& temperature, auto const& pressure) noexcept
     {
         // The type of the computation: that of the arguments, at least
@@ -435,7 +435,7 @@ detail
 // properties of Eqs. (13) to (17), and those that follow from them by the
 // thermodynamic relations.
         template <class T>
-        auto
+        constexpr auto
     massic_gibbs_free_energy (state_t <T> const& state) noexcept
     {
             using std::log;
@@ -450,7 +450,7 @@ detail
     }
 
         template <class T>
-        auto
+        constexpr auto
     massic_volume (state_t <T> const& state) noexcept
     {
             auto const
@@ -463,14 +463,14 @@ detail
     }
 
         template <class T>
-        auto
+        constexpr auto
     density (state_t <T> const& state) noexcept
     {
         return 1. / massic_volume (state);
     }
 
         template <class T>
-        auto
+        constexpr auto
     massic_entropy (state_t <T> const& state) noexcept
     {
             using std::log;
@@ -485,7 +485,7 @@ detail
     }
 
         template <class T>
-        auto
+        constexpr auto
     isothermal_compressibility (state_t <T> const& state) noexcept
     {
             using std::pow;
@@ -500,7 +500,7 @@ detail
     }
 
         template <class T>
-        auto
+        constexpr auto
     isobaric_cubic_expansion_coefficient (state_t <T> const& state) noexcept
     {
             auto const
@@ -518,7 +518,7 @@ detail
     }
 
         template <class T>
-        auto
+        constexpr auto
     massic_isobaric_heat_capacity (state_t <T> const& state) noexcept
     {
             using std::pow;
@@ -535,7 +535,7 @@ detail
     }
 
         template <class T>
-        auto
+        constexpr auto
     massic_isochoric_heat_capacity (state_t <T> const& state) noexcept
     {
             using std::pow;
@@ -548,7 +548,7 @@ detail
     }
 
         template <class T>
-        auto
+        constexpr auto
     massic_enthalpy (state_t <T> const& state) noexcept
     {
         return massic_gibbs_free_energy (state)
@@ -557,7 +557,7 @@ detail
     }
 
         template <class T>
-        auto
+        constexpr auto
     massic_internal_energy (state_t <T> const& state) noexcept
     {
         return massic_gibbs_free_energy (state)
@@ -567,7 +567,7 @@ detail
     }
 
         template <class T>
-        auto
+        constexpr auto
     massic_helmholtz_free_energy (state_t <T> const& state) noexcept
     {
         return massic_gibbs_free_energy (state)
@@ -576,7 +576,7 @@ detail
     }
 
         template <class T>
-        auto
+        constexpr auto
     isentropic_compressibility (state_t <T> const& state) noexcept
     {
             using std::pow;
@@ -588,7 +588,7 @@ detail
     }
 
         template <class T>
-        auto
+        constexpr auto
     speed_of_sound (state_t <T> const& state) noexcept
     {
             using std::pow;
@@ -603,14 +603,14 @@ detail
 } // namespace detail
 
 #define CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(NAME)                        \
-    auto                                                                     \
+    constexpr auto                                                           \
 NAME##_tp (                                                                  \
       auto const& temperature                                                \
     , auto const& pressure                                                   \
 ) noexcept {                                                                 \
     return detail::NAME (detail::state_tp (temperature, pressure));          \
 }                                                                            \
-    auto                                                                     \
+    constexpr auto                                                           \
 NAME##_pt (                                                                  \
       auto const& pressure                                                   \
     , auto const& temperature                                                \

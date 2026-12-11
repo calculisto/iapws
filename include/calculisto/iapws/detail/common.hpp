@@ -8,24 +8,24 @@ calculisto::thermodynamics::h2o::iapws
         using
     calculisto::array::array_t;
 
-        constexpr auto
+        inline constexpr auto
     massic_gas_constant = 0.46151805e3;
 
-        constexpr auto
+        inline constexpr auto
     critical_temperature = 647.096;
 
-        constexpr auto
+        inline constexpr auto
     critical_pressure = 22.064e6;
 
-        constexpr auto
+        inline constexpr auto
     critical_density = 322.0;
 
-        constexpr auto
+        inline constexpr auto
     triple_point_temperature = 273.16;
 
-        constexpr auto
+        inline constexpr auto
     triple_point_pressure = 611.657;
 
-        constexpr auto
+        inline constexpr auto
     molar_mass = 0.018015268;
 }
