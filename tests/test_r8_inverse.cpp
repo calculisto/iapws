@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
+#include "no_convergence.hpp"
 #include "data_for_the_tests.hpp"
 #include <type_traits>
 #include <calculisto/iapws/r8_inverse.hpp>
@@ -273,4 +274,16 @@ TEST_CASE("r8_inverse.hpp")
         check_form (options, info::evaluations);
         check_form (guess, options, info::evaluations);
     }
+}
+TEST_CASE("r8_inverse.hpp: no convergence")
+{
+    // In one iteration, the methods can't converge: each function says so.
+    check_no_convergence ([] (auto const&... info)
+    {
+        return relative_permittivity_pt (1e5, 300., one_iteration, info...);
+    });
+    check_no_convergence ([] (auto const&... info)
+    {
+        return relative_permittivity_tp (300., 1e5, one_iteration, info...);
+    });
 }

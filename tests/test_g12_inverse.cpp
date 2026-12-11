@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
+#include "no_convergence.hpp"
 #include <cmath>
 #include <limits>
 #include <type_traits>
@@ -678,4 +679,20 @@ TEST_CASE("g12_inverse.hpp: pressure")
             );
         }
     }
+}
+TEST_CASE("g12_inverse.hpp: no convergence")
+{
+    // In one iteration, the methods can't converge: each function says so.
+    check_no_convergence ([] (auto const&... info)
+    {
+        return pressure_vt (1e-3, 250., one_iteration, info...);
+    });
+    check_no_convergence ([] (auto const&... info)
+    {
+        return homogeneous_ice_nucleation_temperature_p (
+              100e6
+            , one_iteration
+            , info...
+        );
+    });
 }

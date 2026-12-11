@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
+#include "no_convergence.hpp"
 #include "data_for_the_tests.hpp"
 #include <cmath>
 #include <limits>
@@ -491,4 +492,28 @@ TEST_CASE("r14_inverse.hpp")
             CHECK(found_info.evaluation_count == 0);
         }
     }
+}
+TEST_CASE("r14_inverse.hpp: no convergence")
+{
+    // In one iteration, the methods can't converge: each function says so.
+    check_no_convergence ([] (auto const&... info)
+    {
+        return ice_ih::melting_temperature_p (100e6, one_iteration, info...);
+    });
+    check_no_convergence ([] (auto const&... info)
+    {
+        return ice_ih::sublimation_temperature_p (100., one_iteration, info...);
+    });
+    check_no_convergence ([] (auto const&... info)
+    {
+        return ice_vii::melting_temperature_p (5e9, one_iteration, info...);
+    });
+    check_no_convergence ([] (auto const&... info)
+    {
+        return melting_temperature_p (100e6, one_iteration, info...);
+    });
+    check_no_convergence ([] (auto const&... info)
+    {
+        return sublimation_temperature_p (100., one_iteration, info...);
+    });
 }

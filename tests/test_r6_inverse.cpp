@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
+#include "no_convergence.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -1050,3 +1051,39 @@ TEST_CASE("r6_inverse.hpp")
         CHECK(initial_density_pt (60e6, 1500.) == 1000.);
     }
 } // TEST_CASE("r6_inverse.hpp")
+TEST_CASE("r6_inverse.hpp: no convergence")
+{
+    // In one iteration, the methods can't converge: each function says so.
+    check_no_convergence ([] (auto const&... info)
+    {
+        return density_pt (1e5, 300., one_iteration, info...);
+    });
+    check_no_convergence ([] (auto const&... info)
+    {
+        return density_tp (300., 1e5, one_iteration, info...);
+    });
+    check_no_convergence ([] (auto const&... info)
+    {
+        return temperature_pd (1e5, 1000., one_iteration, info...);
+    });
+    check_no_convergence ([] (auto const&... info)
+    {
+        return temperature_dp (1000., 1e5, one_iteration, info...);
+    });
+    check_no_convergence ([] (auto const&... info)
+    {
+        return saturation_pressure_t (
+              400.
+            , one_iteration_multidimensional
+            , info...
+        );
+    });
+    check_no_convergence ([] (auto const&... info)
+    {
+        return saturation_temperature_p (
+              1e5
+            , one_iteration_multidimensional
+            , info...
+        );
+    });
+}

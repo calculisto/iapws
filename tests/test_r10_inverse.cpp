@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
+#include "no_convergence.hpp"
 #include <cmath>
 #include <limits>
 #include <type_traits>
@@ -610,4 +611,16 @@ TEST_CASE("r10_inverse.hpp")
         check_form (options, info::evaluations);
         check_form (guess, options, info::evaluations);
     }
+}
+TEST_CASE("r10_inverse.hpp: no convergence")
+{
+    // In one iteration, the methods can't converge: each function says so.
+    check_no_convergence ([] (auto const&... info)
+    {
+        return pressure_vt (1.09e-3, 250., one_iteration, info...);
+    });
+    check_no_convergence ([] (auto const&... info)
+    {
+        return temperature_pv (1e5, 1.09e-3, one_iteration, info...);
+    });
 }
