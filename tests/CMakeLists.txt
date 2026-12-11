@@ -21,19 +21,19 @@ FetchContent_MakeAvailable (doctest calculisto_finite_difference)
 add_executable (tests
     tests.cpp
     test_iapws.cpp
-    test-g12.cpp
-    test-g12_inverse.cpp
-    test-r6.cpp
-    test-r6_inverse.cpp
-    test-r7.cpp
-    test-r8.cpp
-    test-r8_inverse.cpp
-    test-r10.cpp
-    test-r10_inverse.cpp
-    test-r12.cpp
-    test-r12_inverse.cpp
-    test-r14.cpp
-    test-r14_inverse.cpp
+    test_g12.cpp
+    test_g12_inverse.cpp
+    test_r6.cpp
+    test_r6_inverse.cpp
+    test_r7.cpp
+    test_r8.cpp
+    test_r8_inverse.cpp
+    test_r10.cpp
+    test_r10_inverse.cpp
+    test_r12.cpp
+    test_r12_inverse.cpp
+    test_r14.cpp
+    test_r14_inverse.cpp
 )
 target_link_libraries (tests PRIVATE
     calculisto::iapws

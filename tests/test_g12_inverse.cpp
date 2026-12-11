@@ -294,7 +294,7 @@ TEST_CASE("g12_inverse.hpp: pressure")
         // program verification of G12-15, within the half unit of the last
         // digit of the density, propagated: half_unit / (rho kappa_T)
         // (measured: 0.63 of it at worst). The properties there are G12's
-        // (see "Every function"), checked against the table in test-g12.cpp.
+        // (see "Every function"), checked against the table in test_g12.cpp.
             struct
         row_t
         {

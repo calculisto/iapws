@@ -599,7 +599,7 @@ SUBCASE("Derivatives needed by the Born functions")
         );
         // d_density_d_temperature_at_pressure_dt and
         // d2_density_d_temperature2_at_pressure_dt are tested in
-        // test-r6_inverse.cpp.
+        // test_r6_inverse.cpp.
         CHECK(
                d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
                   e.D
