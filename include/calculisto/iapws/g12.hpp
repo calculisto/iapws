@@ -5,7 +5,7 @@
 #include <limits>
 
     namespace
-calculisto::thermodynamics::iapws::g12
+calculisto::thermodynamics::h2o::iapws::g12
 {
     inline namespace
 g12_15
@@ -633,4 +633,4 @@ CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS(isentropic_compressibility)
 #undef CALCULISTO_IAPWS_G12_GENERATE_FUNCTIONS
 
 } // namespace g12_15
-} // namespace calculisto::thermodynamics::iapws::g12
+} // namespace calculisto::thermodynamics::h2o::iapws::g12

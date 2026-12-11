@@ -2,7 +2,7 @@
 #include <calculisto/iapws/r6_inverse.hpp>
 #include <cmath>
     namespace
-iapws = calculisto::thermodynamics::iapws;
+iapws = calculisto::thermodynamics::h2o::iapws;
 
     int
 main ()

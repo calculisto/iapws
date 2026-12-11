@@ -8,7 +8,7 @@
 #include <calculisto/iapws/g12.hpp>
 #include <calculisto/iapws/r6.hpp>
 #include <calculisto/iapws/r6_inverse.hpp>
-    using namespace calculisto::thermodynamics::iapws::g12;
+    using namespace calculisto::thermodynamics::h2o::iapws::g12;
     using calculisto::finite_difference::central_finite_difference;
 
 // Each function computes in the type of its arguments, at least double.
@@ -219,7 +219,7 @@ TEST_CASE("g12.hpp")
         // and those of c_1 and c_3 of Table 2 and of n_1^0 and n_2^0 of R6,
         // 3.27e-8 J/kg in g (measured: -3.17e-8, with R6's liquid).
             namespace
-        iapws = calculisto::thermodynamics::iapws;
+        iapws = calculisto::thermodynamics::h2o::iapws;
             auto const
         temperature = 273.16;
             auto const

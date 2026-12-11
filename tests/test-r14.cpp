@@ -4,7 +4,7 @@
 #include <limits>
 #include <type_traits>
 #include <calculisto/iapws/r14.hpp>
-    using namespace calculisto::thermodynamics::iapws::r14;
+    using namespace calculisto::thermodynamics::h2o::iapws::r14;
 
 // Each function computes in the type of its argument, at least double.
     namespace

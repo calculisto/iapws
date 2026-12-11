@@ -5,9 +5,9 @@
 #include <calculisto/finite_difference/finite_difference.hpp>
 #include <calculisto/iapws/r8.hpp>
 #include <calculisto/iapws/r6_inverse.hpp>
-    using namespace calculisto::thermodynamics::iapws;
-    using namespace calculisto::thermodynamics::iapws::r8;
-    using namespace calculisto::thermodynamics::iapws::r6;
+    using namespace calculisto::thermodynamics::h2o::iapws;
+    using namespace calculisto::thermodynamics::h2o::iapws::r8;
+    using namespace calculisto::thermodynamics::h2o::iapws::r6;
     using calculisto::finite_difference::central_finite_difference;
 
 TEST_CASE("r8.hpp")

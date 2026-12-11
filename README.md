@@ -5,7 +5,7 @@ International Association for the Properties of Water and Steam,
 
 ## Formulations
 Each formulation has its header in `include/calculisto/iapws` and its
-namespace in `calculisto::thermodynamics::iapws`:
+namespace in `calculisto::thermodynamics::h2o::iapws`:
 - `r6`: [R6-95(2018)][r6], IAPWS-95, the equation of state of ordinary water
   (liquid and vapour) for general and scientific use, in density and
   temperature.
@@ -45,7 +45,7 @@ method doesn't converge, they throw, or note it in the info.
 #include <calculisto/iapws/r7.hpp>
 #include <cstdio>
     namespace
-iapws = calculisto::thermodynamics::iapws;
+iapws = calculisto::thermodynamics::h2o::iapws;
 
     int
 main ()

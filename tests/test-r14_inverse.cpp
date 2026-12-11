@@ -5,8 +5,8 @@
 #include <utility>
 #include <type_traits>
 #include <calculisto/iapws/r14_inverse.hpp>
-    using namespace calculisto::thermodynamics::iapws;
-    using namespace calculisto::thermodynamics::iapws::r14_inverse;
+    using namespace calculisto::thermodynamics::h2o::iapws;
+    using namespace calculisto::thermodynamics::h2o::iapws::r14_inverse;
 
 // The common interface of the functions that find roots: after their
 // arguments, a guess, the options and the info, each of which may be omitted,

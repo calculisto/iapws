@@ -3,7 +3,7 @@
 #include <type_traits>
 #include <utility>
 #include <calculisto/iapws/r12.hpp>
-    using namespace calculisto::thermodynamics::iapws::r12;
+    using namespace calculisto::thermodynamics::h2o::iapws::r12;
 
 // Each function computes in the type of its arguments, at least double:
 // long double if one of them is a long double.
@@ -235,7 +235,7 @@ TEST_CASE("r12.hpp")
         {
             INFO("p = ", pressure, ", T = ", temperature);
                 auto const
-            density = calculisto::thermodynamics::iapws::r7::density_pt (
+            density = calculisto::thermodynamics::h2o::iapws::r7::density_pt (
                   pressure
                 , temperature
             );

@@ -2,7 +2,7 @@
 #include <cmath>
 #include <calculisto/iapws/iapws.hpp>
     namespace
-iapws = calculisto::thermodynamics::iapws;
+iapws = calculisto::thermodynamics::h2o::iapws;
 
 TEST_CASE("iapws.hpp")
 {

@@ -5,7 +5,7 @@
 #include <type_traits>
 #include <utility>
 #include <calculisto/iapws/g12_inverse.hpp>
-    using namespace calculisto::thermodynamics::iapws::g12_inverse;
+    using namespace calculisto::thermodynamics::h2o::iapws::g12_inverse;
 
 // The common interface of the functions that find roots: after their
 // arguments, a guess, the options and the info, each of which may be omitted,
@@ -14,7 +14,7 @@
 g12_optional_arguments_test
 {
         namespace
-    iapws = calculisto::thermodynamics::iapws;
+    iapws = calculisto::thermodynamics::h2o::iapws;
         namespace
     root_finding = calculisto::root_finding;
         using
@@ -122,7 +122,7 @@ static_assert (std::is_same_v <
 TEST_CASE("g12_inverse.hpp: homogeneous ice nucleation temperature")
 {
         namespace
-    iapws = calculisto::thermodynamics::iapws;
+    iapws = calculisto::thermodynamics::h2o::iapws;
         namespace
     g12 = iapws::g12;
         auto const
@@ -285,7 +285,7 @@ TEST_CASE("g12_inverse.hpp: homogeneous ice nucleation temperature")
 TEST_CASE("g12_inverse.hpp: pressure")
 {
         namespace
-    iapws = calculisto::thermodynamics::iapws;
+    iapws = calculisto::thermodynamics::h2o::iapws;
         namespace
     g12 = iapws::g12;
     SUBCASE("Table 5 of G12-15")

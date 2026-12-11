@@ -2,7 +2,7 @@
 #include <calculisto/array/array.hpp>
 
     namespace
-calculisto::thermodynamics::iapws
+calculisto::thermodynamics::h2o::iapws
 {
     // The type of the tables of coefficients of the formulations.
         using

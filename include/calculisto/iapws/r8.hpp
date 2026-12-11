@@ -4,10 +4,10 @@
 #include "r6.hpp"
 
     namespace
-calculisto::thermodynamics::iapws::r8
+calculisto::thermodynamics::h2o::iapws::r8
 {
     inline namespace
-r8_09_1997
+r8_97
 {
     namespace
 detail
@@ -904,5 +904,5 @@ d2_relative_permittivity_d_temperature2_at_pressure_td (
         , temperature
     );
 }
-} // namespace r8_09_1997
-} // namespace calculisto::thermodynamics::iapws::r8
+} // namespace r8_97
+} // namespace calculisto::thermodynamics::h2o::iapws::r8

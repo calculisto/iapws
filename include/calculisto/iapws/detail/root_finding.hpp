@@ -8,7 +8,7 @@
 // r6_inverse::density_pt (p, t, iapws::info::evaluations)). The methods
 // themselves are named with their namespace, root_finding::newton.
     namespace
-calculisto::thermodynamics::iapws
+calculisto::thermodynamics::h2o::iapws
 {
         using
     calculisto::root_finding::info_t;
@@ -153,4 +153,4 @@ detail
         }
     }
 } // namespace detail
-} // namespace calculisto::thermodynamics::iapws
+} // namespace calculisto::thermodynamics::h2o::iapws

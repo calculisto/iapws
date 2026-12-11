@@ -7,7 +7,7 @@
 // TODO long double coeffs ?
 
     namespace
-calculisto::thermodynamics::iapws::r7
+calculisto::thermodynamics::h2o::iapws::r7
 {
     inline namespace
 r7_97_2012
@@ -10219,5 +10219,5 @@ density_sp (auto const& massic_entropy, auto const& pressure)
 #undef CALCULISTO_IAPWS_R7_REGION_4_MIXED
 #undef CALCULISTO_IAPWS_R7_REGION_4_UNDEFINED
 } // inline namespace r7_97_2012
-} // namespace calculisto::thermodynamics::iapws::r7
+} // namespace calculisto::thermodynamics::h2o::iapws::r7
 // vim: foldmethod=marker

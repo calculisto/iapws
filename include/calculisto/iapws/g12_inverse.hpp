@@ -21,7 +21,7 @@
 // massic volume is that of two temperatures, one on each side of the
 // maximum, or of none.
     namespace
-calculisto::thermodynamics::iapws::g12_inverse
+calculisto::thermodynamics::h2o::iapws::g12_inverse
 {
     inline namespace
 g12_15
@@ -315,4 +315,4 @@ homogeneous_ice_nucleation_temperature_p (
     }
 }
 } // inline namespace g12_15
-} // namespace calculisto::thermodynamics::iapws::g12_inverse
+} // namespace calculisto::thermodynamics::h2o::iapws::g12_inverse

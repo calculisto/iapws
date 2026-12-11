@@ -8,7 +8,7 @@
 // valid for 0 K <= T <= 273.16 K and 0 <= p <= 210 MPa, and the properties
 // derived from it (Table 3).
     namespace
-calculisto::thermodynamics::iapws::r10
+calculisto::thermodynamics::h2o::iapws::r10
 {
     inline namespace
 r10_06_2009
@@ -446,4 +446,4 @@ isentropic_compressibility_tp (
     return isentropic_compressibility_pt (pressure, temperature);
 }
 } // namespace r10_06_2009
-} // namespace calculisto::thermodynamics::iapws::r10
+} // namespace calculisto::thermodynamics::h2o::iapws::r10

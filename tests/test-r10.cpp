@@ -3,7 +3,7 @@
 #include <type_traits>
 #include <utility>
 #include <calculisto/iapws/r10.hpp>
-    using namespace calculisto::thermodynamics::iapws::r10;
+    using namespace calculisto::thermodynamics::h2o::iapws::r10;
 
 // Each function computes in the type of its arguments, at least double:
 // long double if one of them is a long double.

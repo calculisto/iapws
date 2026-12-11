@@ -15,7 +15,7 @@
 // scale of 0.1 MPa: the convergence test is absolute below it, so that it is
 // met near 0 Pa, where the noise of the pressure exceeds the relative one.
     namespace
-calculisto::thermodynamics::iapws::r10_inverse
+calculisto::thermodynamics::h2o::iapws::r10_inverse
 {
     inline namespace
 r10_06_2009
@@ -365,4 +365,4 @@ CALCULISTO_IAPWS_R10_INVERSE_GEN(isothermal_compressibility)
 CALCULISTO_IAPWS_R10_INVERSE_GEN(isentropic_compressibility)
 #undef CALCULISTO_IAPWS_R10_INVERSE_GEN
 } // namespace r10_06_2009
-} // namespace calculisto::thermodynamics::iapws::r10_inverse
+} // namespace calculisto::thermodynamics::h2o::iapws::r10_inverse

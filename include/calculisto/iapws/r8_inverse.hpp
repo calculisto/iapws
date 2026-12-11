@@ -11,10 +11,10 @@
 // (root_finding::newton_options_t) and the info to return, each of which may
 // be omitted.
     namespace
-calculisto::thermodynamics::iapws::r8_inverse
+calculisto::thermodynamics::h2o::iapws::r8_inverse
 {
     inline namespace
-r8_09_1997
+r8_97
 {
 #define CALCULISTO_IAPWS_R8_INVERSE_GEN(NAME)                                \
     template <class Pressure, class Temperature, class... Optional>          \
@@ -78,5 +78,5 @@ CALCULISTO_IAPWS_R8_INVERSE_GEN(
     d2_relative_permittivity_d_temperature2_at_pressure
 )
 #undef CALCULISTO_IAPWS_R8_INVERSE_GEN
-} // namespace r8_09_1997
-} // namespace calculisto::thermodynamics::iapws::r8_inverse
+} // namespace r8_97
+} // namespace calculisto::thermodynamics::h2o::iapws::r8_inverse

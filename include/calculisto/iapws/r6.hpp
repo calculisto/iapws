@@ -2,10 +2,10 @@
 #include "detail/common.hpp"
 
     namespace
-calculisto::thermodynamics::iapws::r6
+calculisto::thermodynamics::h2o::iapws::r6
 {
     inline namespace
-r6_95_2016
+r6_95_2018
 {
     namespace
 detail
@@ -566,7 +566,7 @@ phi_2_r_ddt (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::iapws::r6::detail::gamma;
+        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
     return sum (
         n_3 
         * pow (delta, d_3) * exp (-alpha * pow (delta - epsilon, 2.0)) 
@@ -577,7 +577,7 @@ phi_3_r (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_d (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::iapws::r6::detail::gamma;
+        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
     return sum (
         n_3 
         * pow (delta, d_3 - 1) * exp (-alpha * pow (delta - epsilon, 2.0)) * (
@@ -589,7 +589,7 @@ phi_3_r_d (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_dd (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::iapws::r6::detail::gamma;
+        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
     return sum (
         n_3 
         * pow (delta, d_3 - 2) * exp (-alpha * pow (delta - epsilon, 2.0)) * (
@@ -604,7 +604,7 @@ phi_3_r_dd (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_ddd (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::iapws::r6::detail::gamma;
+        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
     return sum (
         n_3 
         * pow (delta, d_3 - 3) * exp (-alpha * pow (delta - epsilon, 2.0)) * (
@@ -625,7 +625,7 @@ phi_3_r_ddd (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_t (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::iapws::r6::detail::gamma;
+        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
     return sum (
         n_3 
         * pow (delta, d_3) * exp (-alpha * pow (delta - epsilon, 2.0)) 
@@ -637,7 +637,7 @@ phi_3_r_t (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_tt (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::iapws::r6::detail::gamma;
+        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
     return sum (
         n_3 
         * pow (delta, d_3) * exp (-alpha * pow (delta - epsilon, 2.0)) 
@@ -652,7 +652,7 @@ phi_3_r_tt (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_ttt (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::iapws::r6::detail::gamma;
+        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
     return sum (
         n_3 
         * pow (delta, d_3) * exp (-alpha * pow (delta - epsilon, 2.0)) 
@@ -673,7 +673,7 @@ phi_3_r_ttt (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_dt (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::iapws::r6::detail::gamma;
+        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
     return sum (
         n_3 
         * pow (delta, d_3 - 1) * exp (-alpha * pow (delta - epsilon, 2.0)) * (
@@ -687,7 +687,7 @@ phi_3_r_dt (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_dtt (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::iapws::r6::detail::gamma;
+        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
     return sum (
         n_3 
         * pow (delta, d_3 - 1) * exp (-alpha * pow (delta - epsilon, 2.0)) * (
@@ -704,7 +704,7 @@ phi_3_r_dtt (auto const& delta, auto const& tau) noexcept
     auto
 phi_3_r_ddt (auto const& delta, auto const& tau) noexcept
 {
-        using calculisto::thermodynamics::iapws::r6::detail::gamma;
+        using calculisto::thermodynamics::h2o::iapws::r6::detail::gamma;
     return sum (
         n_3 
         * pow (delta, d_3 - 2) * exp (-alpha * pow (delta - epsilon, 2.0)) * (
@@ -1850,6 +1850,6 @@ third_virial_coefficient_t (auto const& temperature) noexcept
     ;
 }
 
-} // inline namespace r6_95_2016
-} // namespace calculisto::thermodynamics::iapws::r6
+} // inline namespace r6_95_2018
+} // namespace calculisto::thermodynamics::h2o::iapws::r6
 // vim: foldmethod=marker

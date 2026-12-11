@@ -13,10 +13,10 @@
 // r12::industrial::viscosity_pt, needs no root finding: it takes the density
 // of IAPWS-IF97 (R7).
     namespace
-calculisto::thermodynamics::iapws::r12_inverse
+calculisto::thermodynamics::h2o::iapws::r12_inverse
 {
     inline namespace
-r12_08_2008
+r12_08
 {
     template <class Pressure, class Temperature, class... Optional>
     requires iapws::detail::newton_arguments <Optional...>
@@ -51,5 +51,5 @@ viscosity_tp (
 ){
     return viscosity_pt (pressure, temperature, optional...);
 }
-} // namespace r12_08_2008
-} // namespace calculisto::thermodynamics::iapws::r12_inverse
+} // namespace r12_08
+} // namespace calculisto::thermodynamics::h2o::iapws::r12_inverse

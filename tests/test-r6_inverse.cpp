@@ -7,9 +7,9 @@
 #include <type_traits>
 #include <utility>
 #include <calculisto/iapws/r6_inverse.hpp>
-    using namespace calculisto::thermodynamics::iapws::r6_inverse;
+    using namespace calculisto::thermodynamics::h2o::iapws::r6_inverse;
 #include <calculisto/iapws/detail/data_for_the_tests.hpp>
-    using namespace calculisto::thermodynamics::iapws::r6;
+    using namespace calculisto::thermodynamics::h2o::iapws::r6;
 #include <calculisto/finite_difference/finite_difference.hpp>
     using calculisto::finite_difference::central_finite_difference;
 
@@ -177,8 +177,8 @@ CALCULISTO_IAPWS_TEST_TYPES(saturation_temperature_p)
     namespace
 optional_arguments_test
 {
-        using namespace calculisto::thermodynamics::iapws;
-        using namespace calculisto::thermodynamics::iapws::r6_inverse;
+        using namespace calculisto::thermodynamics::h2o::iapws;
+        using namespace calculisto::thermodynamics::h2o::iapws::r6_inverse;
         namespace
     root_finding = calculisto::root_finding;
         using
@@ -298,7 +298,7 @@ CALCULISTO_IAPWS_TEST_FORMS(saturation_temperature_p_accepts)
 
 TEST_CASE("r6_inverse.hpp")
 {
-        using namespace calculisto::thermodynamics::iapws;
+        using namespace calculisto::thermodynamics::h2o::iapws;
     // The inversions at the states of Table 7 of R6-95(2018), with their
     // exact pressures (r6::pressure_dt; the pressures of the table are
     // rounded to 9 digits, which the inversion in the liquid amplifies),

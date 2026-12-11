@@ -7,7 +7,7 @@
 #include <calculisto/finite_difference/finite_difference.hpp>
 #include <calculisto/root_finding/root_finding.hpp>
 #include <calculisto/iapws/r7.hpp>
-    using namespace calculisto::thermodynamics::iapws::r7;
+    using namespace calculisto::thermodynamics::h2o::iapws::r7;
 #include <calculisto/iapws/detail/data_for_the_tests.hpp>
 
 // Each function computes in the type of its arguments, at least double:

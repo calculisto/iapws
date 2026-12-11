@@ -10,7 +10,7 @@
 // melts at 138 MPa and ice V at 480 MPa), so each is in the namespace of its
 // ice.
     namespace
-calculisto::thermodynamics::iapws::r14
+calculisto::thermodynamics::h2o::iapws::r14
 {
     inline namespace
 r14_08_2011
@@ -342,4 +342,4 @@ sublimation_pressure_t (auto const& temperature) noexcept
     return ice_ih::sublimation_pressure_t (temperature);
 }
 } // namespace r14_08_2011
-} // namespace calculisto::thermodynamics::iapws::r14
+} // namespace calculisto::thermodynamics::h2o::iapws::r14

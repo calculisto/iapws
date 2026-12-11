@@ -4,10 +4,10 @@
 #include <cmath>
 
     namespace
-calculisto::thermodynamics::iapws::r12
+calculisto::thermodynamics::h2o::iapws::r12
 {
     inline namespace
-r12_08_2008
+r12_08
 {
     namespace
 detail
@@ -245,5 +245,5 @@ viscosity_tp (auto const& temperature, auto const& pressure) noexcept
     return viscosity_pt (pressure, temperature);
 }
 } // namespace industrial
-} // namespace r12_08_2008
-} // namespace calculisto::thermodynamics::iapws::r12
+} // namespace r12_08
+} // namespace calculisto::thermodynamics::h2o::iapws::r12

@@ -14,10 +14,10 @@
 // root_finding::multidimensional_newton_options_t <3, T> for the saturation
 // line.
     namespace
-calculisto::thermodynamics::iapws::r6_inverse
+calculisto::thermodynamics::h2o::iapws::r6_inverse
 {
     inline namespace
-r6_95_2016
+r6_95_2018
 {
     auto
 initial_density_pt (
@@ -643,5 +643,5 @@ CALCULISTO_IAPWS_R6_INVERSE_GEN(
 )
 #undef CALCULISTO_IAPWS_R6_INVERSE_GEN
 
-} // inline namespace r6_95_2016
-} // namespace calculisto::thermodynamics::iapws::r6_inverse
+} // inline namespace r6_95_2018
+} // namespace calculisto::thermodynamics::h2o::iapws::r6_inverse

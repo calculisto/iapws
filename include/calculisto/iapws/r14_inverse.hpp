@@ -19,7 +19,7 @@
 // ices III, V and VI are in r14.hpp; melting_temperature_p gives that of the
 // ice in equilibrium with the liquid at any pressure.
     namespace
-calculisto::thermodynamics::iapws::r14_inverse
+calculisto::thermodynamics::h2o::iapws::r14_inverse
 {
     inline namespace
 r14_08_2011
@@ -333,4 +333,4 @@ sublimation_temperature_p (
     return ice_ih::sublimation_temperature_p (pressure, optional...);
 }
 } // namespace r14_08_2011
-} // namespace calculisto::thermodynamics::iapws::r14_inverse
+} // namespace calculisto::thermodynamics::h2o::iapws::r14_inverse
