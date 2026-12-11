@@ -27,7 +27,7 @@ r14_optional_arguments_test
         using
     evaluations_tag_t = decltype (info::evaluations);
 
-#define CALCULISTO_IAPWS_TEST_FORMS(NAME, ACCEPTS)                            \
+#define CALCULISTO_IAPWS_TEST_FORMS(NAME, ACCEPTS)                           \
         template <class... Arguments>                                        \
         concept                                                              \
     ACCEPTS = requires (Arguments const&... arguments)                       \

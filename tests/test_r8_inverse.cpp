@@ -43,7 +43,7 @@ r8_optional_arguments_test
         d2_relative_permittivity_d_temperature2_at_pressure_pt (arguments...);
     };
 
-#define CALCULISTO_IAPWS_TEST_FORMS(ACCEPTS)                                  \
+#define CALCULISTO_IAPWS_TEST_FORMS(ACCEPTS)                                 \
     static_assert (ACCEPTS <d, d>);                                          \
     static_assert (ACCEPTS <d, d, d>);                                       \
     static_assert (ACCEPTS <d, d, options_t>);                               \
@@ -57,7 +57,7 @@ r8_optional_arguments_test
     static_assert (not ACCEPTS <d, d, evaluations_tag_t, options_t>);        \
     static_assert (not ACCEPTS <d, d, d, d>);                                \
     static_assert (not ACCEPTS <d, d, int>);                                 \
-    static_assert (                                                           \
+    static_assert (                                                          \
         not ACCEPTS <d, d, d, options_t, evaluations_tag_t, evaluations_tag_t> \
     );
 CALCULISTO_IAPWS_TEST_FORMS(relative_permittivity_pt_accepts)
@@ -166,7 +166,7 @@ TEST_CASE("r8_inverse.hpp")
                 auto const
             density = r6_inverse::density_pt (pressure, temperature);
             INFO("p = ", pressure, ", T = ", temperature);
-#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                 \
             CHECK(                                                           \
                    NAME##_pt (pressure, temperature)                         \
                 == r8::NAME##_dt (density, temperature)                      \

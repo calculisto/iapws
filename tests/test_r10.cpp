@@ -15,9 +15,9 @@ r10_argument_types_test
     d = double;
         using
     ld = long double;
-#define CALCULISTO_IAPWS_TEST_TYPES(NAME)                                     \
+#define CALCULISTO_IAPWS_TEST_TYPES(NAME)                                    \
     static_assert (std::is_same_v <decltype (NAME##_pt (d {}, d {})), d>);   \
-    static_assert (std::is_same_v <decltype (NAME##_pt (ld {}, ld {})), ld>);\
+    static_assert (std::is_same_v <decltype (NAME##_pt (ld {}, ld {})), ld>); \
     static_assert (std::is_same_v <decltype (NAME##_pt (d {}, ld {})), ld>); \
     static_assert (std::is_same_v <decltype (NAME##_pt (ld {}, d {})), ld>); \
     static_assert (std::is_same_v <decltype (NAME##_tp (ld {}, d {})), ld>); \
@@ -250,7 +250,7 @@ TEST_CASE("r10.hpp")
         })
         {
             INFO("p = ", pressure, ", T = ", temperature);
-#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                 \
             CHECK(                                                           \
                    NAME##_tp (temperature, pressure)                         \
                 == NAME##_pt (pressure, temperature)                         \

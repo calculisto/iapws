@@ -23,7 +23,7 @@ r8_argument_types_test
         using
     ld = long double;
 #define CALCULISTO_IAPWS_TEST_TYPES(NAME, A, B)                              \
-    static_assert (std::is_same_v <decltype (NAME##_##A##B (d {}, d {})), d>);\
+    static_assert (std::is_same_v <decltype (NAME##_##A##B (d {}, d {})), d>); \
     static_assert (                                                          \
         std::is_same_v <decltype (NAME##_##A##B (ld {}, ld {})), ld>         \
     );                                                                       \

@@ -57,7 +57,7 @@ r10_optional_arguments_test
         massic_entropy_tv (arguments...);
     };
 
-#define CALCULISTO_IAPWS_TEST_FORMS(ACCEPTS)                                  \
+#define CALCULISTO_IAPWS_TEST_FORMS(ACCEPTS)                                 \
     static_assert (ACCEPTS <d, d>);                                          \
     static_assert (ACCEPTS <d, d, d>);                                       \
     static_assert (ACCEPTS <d, d, options_t>);                               \
@@ -71,7 +71,7 @@ r10_optional_arguments_test
     static_assert (not ACCEPTS <d, d, evaluations_tag_t, options_t>);        \
     static_assert (not ACCEPTS <d, d, d, d>);                                \
     static_assert (not ACCEPTS <d, d, int>);                                 \
-    static_assert (                                                           \
+    static_assert (                                                          \
         not ACCEPTS <d, d, d, options_t, evaluations_tag_t, evaluations_tag_t> \
     );
 CALCULISTO_IAPWS_TEST_FORMS(pressure_vt_accepts)
@@ -389,7 +389,7 @@ TEST_CASE("r10_inverse.hpp")
             CHECK(pressure_tv (temperature, massic_volume) == pressure);
             CHECK(pressure_dt (density, temperature) == pressure);
             CHECK(pressure_td (temperature, density) == pressure);
-#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                 \
             CHECK(                                                           \
                    NAME##_vt (massic_volume, temperature)                    \
                 == r10::NAME##_pt (pressure, temperature)                    \
@@ -441,7 +441,7 @@ TEST_CASE("r10_inverse.hpp")
             CHECK(temperature_vp (massic_volume, pressure) == temperature);
             CHECK(temperature_pd (pressure, density) == temperature);
             CHECK(temperature_dp (density, pressure) == temperature);
-#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                 \
             CHECK(                                                           \
                    NAME##_pv (pressure, massic_volume)                       \
                 == r10::NAME##_pt (pressure, temperature)                    \

@@ -52,7 +52,7 @@ g12_optional_arguments_test
         speed_of_sound_dt (arguments...);
     };
 
-#define CALCULISTO_IAPWS_TEST_FORMS(ACCEPTS)                                  \
+#define CALCULISTO_IAPWS_TEST_FORMS(ACCEPTS)                                 \
     static_assert (ACCEPTS <d, d>);                                          \
     static_assert (ACCEPTS <d, d, d>);                                       \
     static_assert (ACCEPTS <d, d, options_t>);                               \
@@ -66,7 +66,7 @@ g12_optional_arguments_test
     static_assert (not ACCEPTS <d, d, evaluations_tag_t, options_t>);        \
     static_assert (not ACCEPTS <d, d, d, d>);                                \
     static_assert (not ACCEPTS <d, d, int>);                                 \
-    static_assert (                                                           \
+    static_assert (                                                          \
         not ACCEPTS <d, d, d, options_t, evaluations_tag_t, evaluations_tag_t> \
     );
 CALCULISTO_IAPWS_TEST_FORMS(pressure_vt_accepts)
@@ -515,7 +515,7 @@ TEST_CASE("g12_inverse.hpp: pressure")
             CHECK(pressure_tv (temperature, massic_volume) == found);
             CHECK(pressure_dt (density, temperature) == found);
             CHECK(pressure_td (temperature, density) == found);
-#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                 \
             CHECK(                                                           \
                    NAME##_vt (massic_volume, temperature)                    \
                 == g12::NAME##_pt (found, temperature)                       \

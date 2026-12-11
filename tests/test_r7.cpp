@@ -23,7 +23,7 @@ r7_argument_types_test
     d = double;
         using
     ld = long double;
-#define CALCULISTO_IAPWS_TEST_TYPES(NAME, A, B)                               \
+#define CALCULISTO_IAPWS_TEST_TYPES(NAME, A, B)                              \
     static_assert (std::is_same_v <decltype (NAME##_##A##B (d {}, d {})), d>); \
     static_assert (                                                          \
         std::is_same_v <decltype (NAME##_##A##B (ld {}, ld {})), ld>         \
@@ -34,7 +34,7 @@ r7_argument_types_test
     static_assert (                                                          \
         std::is_same_v <decltype (NAME##_##A##B (ld {}, d {})), ld>          \
     );                                                                       \
-    static_assert (std::is_same_v <decltype (NAME##_##A##B (0, 0)), d>);    \
+    static_assert (std::is_same_v <decltype (NAME##_##A##B (0, 0)), d>);     \
     static_assert (noexcept (NAME##_##A##B (d {}, d {})));
 CALCULISTO_IAPWS_TEST_TYPES(saturation_temperature, h, s)
 CALCULISTO_IAPWS_TEST_TYPES(massic_volume, p, t)
@@ -150,10 +150,10 @@ CALCULISTO_IAPWS_TEST_TYPES(massic_volume, s, p)
 CALCULISTO_IAPWS_TEST_TYPES(density, p, s)
 CALCULISTO_IAPWS_TEST_TYPES(density, s, p)
 #undef CALCULISTO_IAPWS_TEST_TYPES
-#define CALCULISTO_IAPWS_TEST_TYPES(NAME)                                     \
-    static_assert (std::is_same_v <decltype (NAME (d {})), d>);               \
-    static_assert (std::is_same_v <decltype (NAME (ld {})), ld>);             \
-    static_assert (std::is_same_v <decltype (NAME (0)), d>);                  \
+#define CALCULISTO_IAPWS_TEST_TYPES(NAME)                                    \
+    static_assert (std::is_same_v <decltype (NAME (d {})), d>);              \
+    static_assert (std::is_same_v <decltype (NAME (ld {})), ld>);            \
+    static_assert (std::is_same_v <decltype (NAME (0)), d>);                 \
     static_assert (noexcept (NAME (d {})));
 CALCULISTO_IAPWS_TEST_TYPES(saturation_pressure_t)
 CALCULISTO_IAPWS_TEST_TYPES(saturation_temperature_p)
@@ -1899,8 +1899,8 @@ TEST_CASE("r7.hpp")
                 }
                     auto const
                 v = 1 / d;
-#define CALCULISTO_IAPWS_PROPERTY(NAME)                                       \
-                    auto const                                                \
+#define CALCULISTO_IAPWS_PROPERTY(NAME)                                      \
+                    auto const                                               \
                 NAME = region == 3 ? r3::NAME##_dt (d, t) : NAME##_pt (p, t);
                 CALCULISTO_IAPWS_PROPERTY(massic_internal_energy)
                 CALCULISTO_IAPWS_PROPERTY(massic_enthalpy)
@@ -1953,7 +1953,7 @@ TEST_CASE("r7.hpp")
                 ));
                 CHECK(speed (speed_of_sound_hs (h, s), w));
                 // The other properties, of each pair.
-#define CALCULISTO_IAPWS_TEST_PAIRS(NAME, ...)                                \
+#define CALCULISTO_IAPWS_TEST_PAIRS(NAME, ...)                               \
                 CHECK(within_relative (NAME##_ph (p, h), NAME, __VA_ARGS__)); \
                 CHECK(within_relative (NAME##_ps (p, s), NAME, __VA_ARGS__)); \
                 CHECK(within_relative (NAME##_hs (h, s), NAME, __VA_ARGS__));
@@ -2040,14 +2040,14 @@ TEST_CASE("r7.hpp")
             vapour_density = region_3
                 ? root (r3::density_pt (p, std::nextafter (t_sat, 1e9)))
                 : r2::density_pt (p, temperature);
-#define CALCULISTO_IAPWS_MIXTURE(NAME)                                        \
-                auto const                                                    \
-            NAME = (1 - fraction) * (region_3                                 \
-                ? r3::NAME##_dt (liquid_density, temperature)                 \
-                : r1::NAME##_pt (p, temperature)                              \
-            ) + fraction * (region_3                                          \
-                ? r3::NAME##_dt (vapour_density, temperature)                 \
-                : r2::NAME##_pt (p, temperature)                              \
+#define CALCULISTO_IAPWS_MIXTURE(NAME)                                       \
+                auto const                                                   \
+            NAME = (1 - fraction) * (region_3                                \
+                ? r3::NAME##_dt (liquid_density, temperature)                \
+                : r1::NAME##_pt (p, temperature)                             \
+            ) + fraction * (region_3                                         \
+                ? r3::NAME##_dt (vapour_density, temperature)                \
+                : r2::NAME##_pt (p, temperature)                             \
             );
             CALCULISTO_IAPWS_MIXTURE(massic_internal_energy)
             CALCULISTO_IAPWS_MIXTURE(massic_enthalpy)

@@ -20,9 +20,9 @@ g12_argument_types_test
     d = double;
         using
     ld = long double;
-#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
-    static_assert (std::is_same_v <decltype (NAME##_tp (d {}, d {})), d>);  \
-    static_assert (std::is_same_v <decltype (NAME##_tp (ld {}, ld {})), ld>);\
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                 \
+    static_assert (std::is_same_v <decltype (NAME##_tp (d {}, d {})), d>);   \
+    static_assert (std::is_same_v <decltype (NAME##_tp (ld {}, ld {})), ld>); \
     static_assert (std::is_same_v <decltype (NAME##_tp (ld {}, d {})), ld>); \
     static_assert (std::is_same_v <decltype (NAME##_tp (d {}, ld {})), ld>); \
     static_assert (std::is_same_v <decltype (NAME##_tp (0, 0)), d>);
@@ -46,7 +46,7 @@ CALCULISTO_IAPWS_TEST_FUNCTION(isentropic_compressibility)
     namespace
 g12_noexcept_test
 {
-#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                 \
     static_assert (noexcept (NAME##_tp (250., 1e5)));                        \
     static_assert (noexcept (NAME##_pt (1e5, 250.)));
 CALCULISTO_IAPWS_TEST_FUNCTION(massic_volume)
@@ -206,7 +206,7 @@ TEST_CASE("g12.hpp")
         })
         {
             INFO("T = ", temperature, ", p = ", pressure);
-#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                 \
             CHECK(                                                           \
                    NAME##_pt (pressure, temperature)                         \
                 == NAME##_tp (temperature, pressure)                         \
@@ -371,7 +371,7 @@ TEST_CASE("g12.hpp")
         })
         {
             INFO("T = ", temperature, ", p = ", pressure);
-#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                  \
+#define CALCULISTO_IAPWS_TEST_FUNCTION(NAME)                                 \
             CHECK(std::isnan (NAME##_tp (temperature, pressure)));
             CALCULISTO_IAPWS_TEST_FUNCTION(massic_volume)
             CALCULISTO_IAPWS_TEST_FUNCTION(density)

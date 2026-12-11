@@ -14,7 +14,7 @@ r14_argument_types_test
     d = double;
         using
     ld = long double;
-#define CALCULISTO_IAPWS_TEST_TYPES(NAME)                                     \
+#define CALCULISTO_IAPWS_TEST_TYPES(NAME)                                    \
     static_assert (std::is_same_v <decltype (NAME (d {})), d>);              \
     static_assert (std::is_same_v <decltype (NAME (ld {})), ld>);            \
     static_assert (std::is_same_v <decltype (NAME (0)), d>);                 \

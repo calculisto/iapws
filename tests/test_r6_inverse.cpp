@@ -23,7 +23,7 @@ r6_inverse_argument_types_test
     d = double;
         using
     ld = long double;
-#define CALCULISTO_IAPWS_TEST_TYPES(NAME, A, B)                               \
+#define CALCULISTO_IAPWS_TEST_TYPES(NAME, A, B)                              \
     static_assert (std::is_same_v <decltype (NAME##_##A##B (d {}, d {})), d>); \
     static_assert (                                                          \
         std::is_same_v <decltype (NAME##_##A##B (ld {}, ld {})), ld>         \
@@ -158,7 +158,7 @@ CALCULISTO_IAPWS_TEST_TYPES(
 #undef CALCULISTO_IAPWS_TEST_TYPES
 // The saturation functions give the pressure or the temperature, and the
 // densities of the liquid and of the vapour.
-#define CALCULISTO_IAPWS_TEST_TYPES(NAME)                                     \
+#define CALCULISTO_IAPWS_TEST_TYPES(NAME)                                    \
     static_assert (std::is_same_v <                                          \
           decltype (NAME (d {}))                                             \
         , std::tuple <d, d, d>                                               \
@@ -236,7 +236,7 @@ optional_arguments_test
         saturation_temperature_p (arguments...);
     };
 
-#define CALCULISTO_IAPWS_TEST_FORMS(ACCEPTS)                                  \
+#define CALCULISTO_IAPWS_TEST_FORMS(ACCEPTS)                                 \
     static_assert (ACCEPTS <d, d>);                                          \
     static_assert (ACCEPTS <d, d, d>);                                       \
     static_assert (ACCEPTS <d, d, options_t>);                               \
@@ -251,7 +251,7 @@ optional_arguments_test
     static_assert (not ACCEPTS <d, d, d, d>);                                \
     static_assert (not ACCEPTS <d, d, int>);                                 \
     static_assert (not ACCEPTS <d, d, saturation_options_t>);                \
-    static_assert (                                                           \
+    static_assert (                                                          \
         not ACCEPTS <d, d, d, options_t, evaluations_tag_t, evaluations_tag_t> \
     );
 CALCULISTO_IAPWS_TEST_FORMS(density_pt_accepts)
@@ -261,7 +261,7 @@ CALCULISTO_IAPWS_TEST_FORMS(temperature_pd_accepts)
 CALCULISTO_IAPWS_TEST_FORMS(massic_entropy_pd_accepts)
 #undef CALCULISTO_IAPWS_TEST_FORMS
 
-#define CALCULISTO_IAPWS_TEST_FORMS(ACCEPTS)                                  \
+#define CALCULISTO_IAPWS_TEST_FORMS(ACCEPTS)                                 \
     static_assert (ACCEPTS <d>);                                             \
     static_assert (ACCEPTS <d, d, d, d>);                                    \
     static_assert (ACCEPTS <d, saturation_options_t>);                       \
@@ -465,14 +465,14 @@ TEST_CASE("r6_inverse.hpp")
             };
                 auto const
             guess = 1.001 * e.D;
-            #define CHECK_PROPERTY(NAME)                                    \
-                INFO(#NAME);                                                \
-                check (                                                     \
-                      r6::NAME##_dt (e.D, e.T)                              \
-                    , NAME##_pt (pressure, e.T)                             \
-                    , NAME##_tp (e.T, pressure)                             \
-                    , NAME##_pt (pressure, e.T, info::evaluations)          \
-                    , NAME##_tp (e.T, pressure, guess, info::none)          \
+            #define CHECK_PROPERTY(NAME)                                     \
+                INFO(#NAME);                                                 \
+                check (                                                      \
+                      r6::NAME##_dt (e.D, e.T)                               \
+                    , NAME##_pt (pressure, e.T)                              \
+                    , NAME##_tp (e.T, pressure)                              \
+                    , NAME##_pt (pressure, e.T, info::evaluations)           \
+                    , NAME##_tp (e.T, pressure, guess, info::none)           \
                 );
             CHECK_PROPERTY(massic_internal_energy)
             CHECK_PROPERTY(massic_entropy)
@@ -528,14 +528,14 @@ TEST_CASE("r6_inverse.hpp")
             };
                 auto const
             guess = 1.01 * e.T;
-            #define CHECK_PROPERTY(NAME)                                    \
-                INFO(#NAME);                                                \
-                check (                                                     \
-                      r6::NAME##_dt (e.D, e.T)                              \
-                    , NAME##_pd (pressure, e.D)                             \
-                    , NAME##_dp (e.D, pressure)                             \
-                    , NAME##_pd (pressure, e.D, info::evaluations)          \
-                    , NAME##_dp (e.D, pressure, guess, info::none)          \
+            #define CHECK_PROPERTY(NAME)                                     \
+                INFO(#NAME);                                                 \
+                check (                                                      \
+                      r6::NAME##_dt (e.D, e.T)                               \
+                    , NAME##_pd (pressure, e.D)                              \
+                    , NAME##_dp (e.D, pressure)                              \
+                    , NAME##_pd (pressure, e.D, info::evaluations)           \
+                    , NAME##_dp (e.D, pressure, guess, info::none)           \
                 );
             CHECK_PROPERTY(massic_internal_energy)
             CHECK_PROPERTY(massic_entropy)

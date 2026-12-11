@@ -19,7 +19,7 @@ r6_argument_types_test
     d = double;
         using
     ld = long double;
-#define CALCULISTO_IAPWS_TEST_TYPES(NAME, A, B)                               \
+#define CALCULISTO_IAPWS_TEST_TYPES(NAME, A, B)                              \
     static_assert (std::is_same_v <decltype (NAME##_##A##B (d {}, d {})), d>); \
     static_assert (                                                          \
         std::is_same_v <decltype (NAME##_##A##B (ld {}, ld {})), ld>         \
@@ -93,7 +93,7 @@ CALCULISTO_IAPWS_TEST_TYPES(
     , d
 )
 #undef CALCULISTO_IAPWS_TEST_TYPES
-#define CALCULISTO_IAPWS_TEST_TYPES(NAME)                                     \
+#define CALCULISTO_IAPWS_TEST_TYPES(NAME)                                    \
     static_assert (std::is_same_v <decltype (NAME (d {})), d>);              \
     static_assert (std::is_same_v <decltype (NAME (ld {})), ld>);            \
     static_assert (std::is_same_v <decltype (NAME (0)), d>);                 \

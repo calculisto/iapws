@@ -36,7 +36,7 @@ r12_optional_arguments_test
         viscosity_tp (arguments...);
     };
 
-#define CALCULISTO_IAPWS_TEST_FORMS(ACCEPTS)                                  \
+#define CALCULISTO_IAPWS_TEST_FORMS(ACCEPTS)                                 \
     static_assert (ACCEPTS <d, d>);                                          \
     static_assert (ACCEPTS <d, d, d>);                                       \
     static_assert (ACCEPTS <d, d, options_t>);                               \
@@ -50,7 +50,7 @@ r12_optional_arguments_test
     static_assert (not ACCEPTS <d, d, evaluations_tag_t, options_t>);        \
     static_assert (not ACCEPTS <d, d, d, d>);                                \
     static_assert (not ACCEPTS <d, d, int>);                                 \
-    static_assert (                                                           \
+    static_assert (                                                          \
         not ACCEPTS <d, d, d, options_t, evaluations_tag_t, evaluations_tag_t> \
     );
 CALCULISTO_IAPWS_TEST_FORMS(viscosity_pt_accepts)
