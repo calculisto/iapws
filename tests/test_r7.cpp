@@ -3555,8 +3555,8 @@ TEST_CASE("r7.hpp")
                 //   are all reproduced by rho = 204.128 kg/m3, whereas the
                 //   exact root of the basic equation is 204.165 kg/m3.
                     auto const
-                near_critical
-                    =   r == 3
+                near_critical =
+                        r == 3
                     and r3::detail::subregion_pt (p, t)
                         >= r3::detail::subregion::u;
                     auto const

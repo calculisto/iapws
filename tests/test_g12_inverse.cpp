@@ -598,9 +598,11 @@ TEST_CASE("g12_inverse.hpp: pressure")
                 }
                 else
                 {
-                    return a.first == b.first
+                    return
+                            a.first == b.first
                         and a.second.evaluation_count
-                         == b.second.evaluation_count;
+                            == b.second.evaluation_count
+                    ;
                 }
             };
             CHECK(same (
