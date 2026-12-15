@@ -94,12 +94,13 @@ test_tools_detail
         // Unequal values: both finite (the tolerance relative to an infinite
         // value is infinite).
             bool const
-        success = value == expected
+        success =
+               value == expected
             or (
-                    isfinite (value)
-                and isfinite (expected)
-                and abs (value - expected) <= tolerance
-            );
+                       isfinite (value)
+                   and isfinite (expected)
+                   and abs (value - expected) <= tolerance
+               );
         return {
               success
             , "value " + printed (value)
