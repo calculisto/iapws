@@ -164,7 +164,7 @@ pressure_td (
     return pressure_vt (1. / density, temperature, optional...);
 }
 
-#define CALCULISTO_IAPWS_G12_INVERSE_GEN(NAME)                               \
+#define CALCULISTO_IAPWS_G12_INVERSE_GENERATE_FUNCTIONS(NAME)                \
     template <class MassicVolume, class Temperature, class... Optional>      \
     requires iapws::detail::newton_arguments <Optional...>                   \
     auto                                                                     \
@@ -222,18 +222,20 @@ NAME##_td (                                                                  \
     return NAME##_vt (1. / density, temperature, optional...);               \
 }
 
-CALCULISTO_IAPWS_G12_INVERSE_GEN(massic_gibbs_free_energy)
-CALCULISTO_IAPWS_G12_INVERSE_GEN(massic_entropy)
-CALCULISTO_IAPWS_G12_INVERSE_GEN(massic_isobaric_heat_capacity)
-CALCULISTO_IAPWS_G12_INVERSE_GEN(massic_isochoric_heat_capacity)
-CALCULISTO_IAPWS_G12_INVERSE_GEN(massic_enthalpy)
-CALCULISTO_IAPWS_G12_INVERSE_GEN(massic_internal_energy)
-CALCULISTO_IAPWS_G12_INVERSE_GEN(massic_helmholtz_free_energy)
-CALCULISTO_IAPWS_G12_INVERSE_GEN(isobaric_cubic_expansion_coefficient)
-CALCULISTO_IAPWS_G12_INVERSE_GEN(isothermal_compressibility)
-CALCULISTO_IAPWS_G12_INVERSE_GEN(isentropic_compressibility)
-CALCULISTO_IAPWS_G12_INVERSE_GEN(speed_of_sound)
-#undef CALCULISTO_IAPWS_G12_INVERSE_GEN
+CALCULISTO_IAPWS_G12_INVERSE_GENERATE_FUNCTIONS(massic_gibbs_free_energy)
+CALCULISTO_IAPWS_G12_INVERSE_GENERATE_FUNCTIONS(massic_entropy)
+CALCULISTO_IAPWS_G12_INVERSE_GENERATE_FUNCTIONS(massic_isobaric_heat_capacity)
+CALCULISTO_IAPWS_G12_INVERSE_GENERATE_FUNCTIONS(massic_isochoric_heat_capacity)
+CALCULISTO_IAPWS_G12_INVERSE_GENERATE_FUNCTIONS(massic_enthalpy)
+CALCULISTO_IAPWS_G12_INVERSE_GENERATE_FUNCTIONS(massic_internal_energy)
+CALCULISTO_IAPWS_G12_INVERSE_GENERATE_FUNCTIONS(massic_helmholtz_free_energy)
+CALCULISTO_IAPWS_G12_INVERSE_GENERATE_FUNCTIONS(
+      isobaric_cubic_expansion_coefficient
+)
+CALCULISTO_IAPWS_G12_INVERSE_GENERATE_FUNCTIONS(isothermal_compressibility)
+CALCULISTO_IAPWS_G12_INVERSE_GENERATE_FUNCTIONS(isentropic_compressibility)
+CALCULISTO_IAPWS_G12_INVERSE_GENERATE_FUNCTIONS(speed_of_sound)
+#undef CALCULISTO_IAPWS_G12_INVERSE_GENERATE_FUNCTIONS
 
 // Homogeneous ice nucleation temperature.
 // The guess of the homogeneous ice nucleation temperature below the

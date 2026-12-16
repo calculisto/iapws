@@ -120,7 +120,7 @@ pressure_td (
     return pressure_vt (1. / density, temperature, optional...);
 }
 
-#define CALCULISTO_IAPWS_R10_INVERSE_GEN(NAME)                               \
+#define CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(NAME)                \
     template <class MassicVolume, class Temperature, class... Optional>      \
     requires iapws::detail::newton_arguments <Optional...>                   \
     auto                                                                     \
@@ -178,17 +178,19 @@ NAME##_td (                                                                  \
     return NAME##_vt (1. / density, temperature, optional...);               \
 }
 
-CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_gibbs_free_energy)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_entropy)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_isobaric_heat_capacity)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_enthalpy)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_internal_energy)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_helmholtz_free_energy)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(isobaric_cubic_expansion_coefficient)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(pressure_coefficient)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(isothermal_compressibility)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(isentropic_compressibility)
-#undef CALCULISTO_IAPWS_R10_INVERSE_GEN
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(massic_gibbs_free_energy)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(massic_entropy)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(massic_isobaric_heat_capacity)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(massic_enthalpy)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(massic_internal_energy)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(massic_helmholtz_free_energy)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(
+      isobaric_cubic_expansion_coefficient
+)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(pressure_coefficient)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(isothermal_compressibility)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(isentropic_compressibility)
+#undef CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS
 
 // Temperature. The massic volume increases with the temperature (alpha > 0
 // over the whole domain of R10), so there is one temperature at most. Newton's
@@ -295,7 +297,7 @@ temperature_dp (
     return temperature_pv (pressure, 1. / density, optional...);
 }
 
-#define CALCULISTO_IAPWS_R10_INVERSE_GEN(NAME)                               \
+#define CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(NAME)                \
     template <class Pressure, class MassicVolume, class... Optional>         \
     requires iapws::detail::newton_arguments <Optional...>                   \
     auto                                                                     \
@@ -353,16 +355,18 @@ NAME##_dp (                                                                  \
     return NAME##_pv (pressure, 1. / density, optional...);                  \
 }
 
-CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_gibbs_free_energy)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_entropy)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_isobaric_heat_capacity)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_enthalpy)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_internal_energy)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(massic_helmholtz_free_energy)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(isobaric_cubic_expansion_coefficient)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(pressure_coefficient)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(isothermal_compressibility)
-CALCULISTO_IAPWS_R10_INVERSE_GEN(isentropic_compressibility)
-#undef CALCULISTO_IAPWS_R10_INVERSE_GEN
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(massic_gibbs_free_energy)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(massic_entropy)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(massic_isobaric_heat_capacity)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(massic_enthalpy)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(massic_internal_energy)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(massic_helmholtz_free_energy)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(
+      isobaric_cubic_expansion_coefficient
+)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(pressure_coefficient)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(isothermal_compressibility)
+CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS(isentropic_compressibility)
+#undef CALCULISTO_IAPWS_R10_INVERSE_GENERATE_FUNCTIONS
 } // namespace r10_06_2009
 } // namespace calculisto::thermodynamics::h2o::iapws::r10_inverse

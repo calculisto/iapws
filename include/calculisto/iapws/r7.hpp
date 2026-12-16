@@ -4762,17 +4762,17 @@ massic_volume_hs (
     namespace
 detail
 {
-#define CALCULISTO_IAPWS_R7_GEN_T3_1(X)    \
-    constexpr auto                         \
-t_3##X##_p (auto const& pressure) noexcept \
-{                                          \
-        using namespace t_3##X;            \
-        auto const                         \
-    pi = pressure / 1e6;                   \
-        using std::pow;                    \
-    return sum (n * pow (pi, I)) * (1);    \
+#define CALCULISTO_IAPWS_R7_GENERATE_T3_1(X) \
+    constexpr auto                           \
+t_3##X##_p (auto const& pressure) noexcept   \
+{                                            \
+        using namespace t_3##X;              \
+        auto const                           \
+    pi = pressure / 1e6;                     \
+        using std::pow;                      \
+    return sum (n * pow (pi, I)) * (1);      \
 }
-#define CALCULISTO_IAPWS_R7_GEN_T3_2(X)       \
+#define CALCULISTO_IAPWS_R7_GENERATE_T3_2(X)  \
     constexpr auto                            \
 t_3##X##_p (auto const& pressure) noexcept    \
 {                                             \
@@ -4804,7 +4804,7 @@ t_3ab
         ,  0.918419702359447e3
     };
 } // namespace t_3ab
-CALCULISTO_IAPWS_R7_GEN_T3_2(ab);
+CALCULISTO_IAPWS_R7_GENERATE_T3_2(ab);
     namespace
 t_3cd
 {
@@ -4825,7 +4825,7 @@ t_3cd
         ,  0.159090746562729e-3
     };
 } // namespace t_3cd
-CALCULISTO_IAPWS_R7_GEN_T3_1(cd);
+CALCULISTO_IAPWS_R7_GENERATE_T3_1(cd);
     constexpr auto
 t_3ef_p (auto const& pressure) noexcept
 {
@@ -4855,7 +4855,7 @@ t_3gh
         , -0.787105249910383e-1
     };
 } // namespace t_3gh
-CALCULISTO_IAPWS_R7_GEN_T3_1(gh);
+CALCULISTO_IAPWS_R7_GENERATE_T3_1(gh);
     namespace
 t_3ij
 {
@@ -4878,7 +4878,7 @@ t_3ij
         ,  0.515308185433082e-4
     };
 } // namespace t_3ij
-CALCULISTO_IAPWS_R7_GEN_T3_1(ij);
+CALCULISTO_IAPWS_R7_GENERATE_T3_1(ij);
     namespace
 t_3jk
 {
@@ -4901,7 +4901,7 @@ t_3jk
         ,  0.137897492684194e-3
     };
 } // namespace t_3jk
-CALCULISTO_IAPWS_R7_GEN_T3_1(jk);
+CALCULISTO_IAPWS_R7_GENERATE_T3_1(jk);
     namespace
 t_3mn
 {
@@ -4922,7 +4922,7 @@ t_3mn
         ,  0.192871054508108e-2
     };
 } // namespace t_3mn
-CALCULISTO_IAPWS_R7_GEN_T3_1(mn);
+CALCULISTO_IAPWS_R7_GENERATE_T3_1(mn);
     namespace
 t_3op
 {
@@ -4945,7 +4945,7 @@ t_3op
         , -0.152313732937084e4
     };
 } // namespace t_3op
-CALCULISTO_IAPWS_R7_GEN_T3_2(op);
+CALCULISTO_IAPWS_R7_GENERATE_T3_2(op);
     namespace
 t_3qu
 {
@@ -4966,7 +4966,7 @@ t_3qu
         ,  0.122240301070145e-2
     };
 } // namespace t_3qu
-CALCULISTO_IAPWS_R7_GEN_T3_1(qu);
+CALCULISTO_IAPWS_R7_GENERATE_T3_1(qu);
     namespace
 t_3rx
 {
@@ -4987,7 +4987,7 @@ t_3rx
         , -0.294905044740799e-2
     };
 } // namespace t_3rx
-CALCULISTO_IAPWS_R7_GEN_T3_1(rx);
+CALCULISTO_IAPWS_R7_GENERATE_T3_1(rx);
     namespace
 t_3uv
 {
@@ -5008,7 +5008,7 @@ t_3uv
         ,  0.286791682263697e-2
     };
 } // namespace t_3uv
-CALCULISTO_IAPWS_R7_GEN_T3_1(uv);
+CALCULISTO_IAPWS_R7_GENERATE_T3_1(uv);
     namespace
 t_3wx
 {
@@ -5031,9 +5031,9 @@ t_3wx
         , 0.873371668682417e3
     };
 } // namespace t_3wx
-CALCULISTO_IAPWS_R7_GEN_T3_2(wx);
-#undef CALCULISTO_IAPWS_R7_GEN_T3_1
-#undef CALCULISTO_IAPWS_R7_GEN_T3_2
+CALCULISTO_IAPWS_R7_GENERATE_T3_2(wx);
+#undef CALCULISTO_IAPWS_R7_GENERATE_T3_1
+#undef CALCULISTO_IAPWS_R7_GENERATE_T3_2
 
     namespace
 v_3a
@@ -8407,7 +8407,7 @@ massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
         using std::pow;
     switch (detail::subregion_pt (pressure, temperature))
     {
-#define CALCULISTO_IAPWS_R7_GEN_V_CASE(X)       \
+#define CALCULISTO_IAPWS_R7_GENERATE_V_CASE(X)  \
         case detail::subregion::X:              \
         {                                       \
                 using namespace detail::v_3##X; \
@@ -8421,19 +8421,19 @@ massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
                 * pow (pow (theta - b, d), J)   \
             ), e) * v_s;                        \
         }
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(a)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(b)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(c)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(d)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(e)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(f)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(g)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(h)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(i)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(j)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(k)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(l)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(m)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(a)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(b)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(c)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(d)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(e)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(f)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(g)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(h)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(i)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(j)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(k)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(l)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(m)
         case detail::subregion::n:
         {
                 using namespace detail::v_3n;
@@ -8444,20 +8444,20 @@ massic_volume_pt (auto const& pressure, auto const& temperature) noexcept
             theta = temperature / t_s;
             return exp (sum (n * pow (pi - a, I) * pow (theta - b, J))) * v_s;
         }
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(o)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(p)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(q)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(r)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(s)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(t)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(u)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(v)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(w)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(x)
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(y)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(o)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(p)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(q)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(r)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(s)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(t)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(u)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(v)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(w)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(x)
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(y)
         default:
-        CALCULISTO_IAPWS_R7_GEN_V_CASE(z)
-#undef CALCULISTO_IAPWS_R7_GEN_V_CASE
+        CALCULISTO_IAPWS_R7_GENERATE_V_CASE(z)
+#undef CALCULISTO_IAPWS_R7_GENERATE_V_CASE
     }
 }
 
@@ -9787,7 +9787,7 @@ detail
 
     // A property of the saturated liquid or vapour, and of their mixture
     // with a vapour fraction x.
-#define CALCULISTO_IAPWS_R7_GEN_SATURATED(NAME)                     \
+#define CALCULISTO_IAPWS_R7_GENERATE_SATURATED(NAME)                \
         constexpr auto                                              \
     saturated_##NAME (auto const& saturation, bool vapour) noexcept \
     {                                                               \
@@ -9817,12 +9817,12 @@ detail
               (1 - x) * saturated_##NAME (saturation, false)        \
             + x * saturated_##NAME (saturation, true);              \
     }
-CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_internal_energy)
-CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_enthalpy)
-CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_entropy)
-CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_gibbs_free_energy)
-CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
-#undef CALCULISTO_IAPWS_R7_GEN_SATURATED
+CALCULISTO_IAPWS_R7_GENERATE_SATURATED(massic_internal_energy)
+CALCULISTO_IAPWS_R7_GENERATE_SATURATED(massic_enthalpy)
+CALCULISTO_IAPWS_R7_GENERATE_SATURATED(massic_entropy)
+CALCULISTO_IAPWS_R7_GENERATE_SATURATED(massic_gibbs_free_energy)
+CALCULISTO_IAPWS_R7_GENERATE_SATURATED(massic_helmholtz_free_energy)
+#undef CALCULISTO_IAPWS_R7_GENERATE_SATURATED
         constexpr auto
     saturated_massic_volume (auto const& saturation, bool vapour) noexcept
     {
@@ -9903,7 +9903,7 @@ CALCULISTO_IAPWS_R7_GEN_SATURATED(massic_helmholtz_free_energy)
 // P-T
 // The general functions give NaN where the region is 0: outside the range
 // of IF97 or of the backward equations, or for NaN arguments.
-#define CALCULISTO_IAPWS_R7_GEN_PT(NAME)                                \
+#define CALCULISTO_IAPWS_R7_GENERATE_PT(NAME)                           \
     constexpr auto                                                      \
 NAME##_pt (auto const& pressure, auto const& temperature) noexcept      \
 {                                                                       \
@@ -9924,21 +9924,21 @@ NAME##_tp (auto const& temperature, auto const& pressure) noexcept      \
 {                                                                       \
     return NAME##_pt (pressure, temperature);                           \
 }
-CALCULISTO_IAPWS_R7_GEN_PT(massic_volume)
-CALCULISTO_IAPWS_R7_GEN_PT(density)
-CALCULISTO_IAPWS_R7_GEN_PT(massic_enthalpy)
-CALCULISTO_IAPWS_R7_GEN_PT(massic_internal_energy)
-CALCULISTO_IAPWS_R7_GEN_PT(massic_entropy)
-CALCULISTO_IAPWS_R7_GEN_PT(massic_isobaric_heat_capacity)
-CALCULISTO_IAPWS_R7_GEN_PT(massic_isochoric_heat_capacity)
-CALCULISTO_IAPWS_R7_GEN_PT(speed_of_sound)
-CALCULISTO_IAPWS_R7_GEN_PT(isobaric_cubic_expansion_coefficient)
-CALCULISTO_IAPWS_R7_GEN_PT(isothermal_compressibility)
-CALCULISTO_IAPWS_R7_GEN_PT(relative_pressure_coefficient)
-CALCULISTO_IAPWS_R7_GEN_PT(isothermal_stress_coefficient)
-CALCULISTO_IAPWS_R7_GEN_PT(massic_gibbs_free_energy)
-CALCULISTO_IAPWS_R7_GEN_PT(massic_helmholtz_free_energy)
-#undef CALCULISTO_IAPWS_R7_GEN_PT
+CALCULISTO_IAPWS_R7_GENERATE_PT(massic_volume)
+CALCULISTO_IAPWS_R7_GENERATE_PT(density)
+CALCULISTO_IAPWS_R7_GENERATE_PT(massic_enthalpy)
+CALCULISTO_IAPWS_R7_GENERATE_PT(massic_internal_energy)
+CALCULISTO_IAPWS_R7_GENERATE_PT(massic_entropy)
+CALCULISTO_IAPWS_R7_GENERATE_PT(massic_isobaric_heat_capacity)
+CALCULISTO_IAPWS_R7_GENERATE_PT(massic_isochoric_heat_capacity)
+CALCULISTO_IAPWS_R7_GENERATE_PT(speed_of_sound)
+CALCULISTO_IAPWS_R7_GENERATE_PT(isobaric_cubic_expansion_coefficient)
+CALCULISTO_IAPWS_R7_GENERATE_PT(isothermal_compressibility)
+CALCULISTO_IAPWS_R7_GENERATE_PT(relative_pressure_coefficient)
+CALCULISTO_IAPWS_R7_GENERATE_PT(isothermal_stress_coefficient)
+CALCULISTO_IAPWS_R7_GENERATE_PT(massic_gibbs_free_energy)
+CALCULISTO_IAPWS_R7_GENERATE_PT(massic_helmholtz_free_energy)
+#undef CALCULISTO_IAPWS_R7_GENERATE_PT
 
 // H-S
     constexpr auto
@@ -9996,7 +9996,7 @@ temperature_sh (
 // The properties at given (h, s) are those of the region of (h, s), at the
 // pressure and temperature of its backward equations, and in region 3, at
 // the density and temperature of its backward equations.
-#define CALCULISTO_IAPWS_R7_GEN_HS(NAME, REGION_4)                           \
+#define CALCULISTO_IAPWS_R7_GENERATE_HS(NAME, REGION_4)                      \
     constexpr auto                                                           \
 NAME##_hs (                                                                  \
       auto const& massic_enthalpy                                            \
@@ -10024,7 +10024,7 @@ NAME##_hs (                                                                  \
                 , r3::temperature_hs (h, s)                                  \
             );                                                               \
         case 4:                                                              \
-            CALCULISTO_IAPWS_R7_REGION_4_##REGION_4 (                        \
+            CALCULISTO_IAPWS_R7_REGION_4_##REGION_4(                         \
                   NAME                                                       \
                 , detail::saturation_hs (h, s)                               \
                 , detail::vapour_fraction_h (saturation, h)                  \
@@ -10043,17 +10043,17 @@ NAME##_sh (                                                                  \
 ) noexcept {                                                                 \
     return NAME##_hs (massic_enthalpy, massic_entropy);                      \
 }
-CALCULISTO_IAPWS_R7_GEN_HS(massic_internal_energy, MIXED)
-CALCULISTO_IAPWS_R7_GEN_HS(massic_isobaric_heat_capacity, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_HS(massic_isochoric_heat_capacity, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_HS(speed_of_sound, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_HS(isobaric_cubic_expansion_coefficient, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_HS(isothermal_compressibility, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_HS(relative_pressure_coefficient, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_HS(isothermal_stress_coefficient, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_HS(massic_gibbs_free_energy, MIXED)
-CALCULISTO_IAPWS_R7_GEN_HS(massic_helmholtz_free_energy, MIXED)
-#undef CALCULISTO_IAPWS_R7_GEN_HS
+CALCULISTO_IAPWS_R7_GENERATE_HS(massic_internal_energy, MIXED)
+CALCULISTO_IAPWS_R7_GENERATE_HS(massic_isobaric_heat_capacity, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_HS(massic_isochoric_heat_capacity, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_HS(speed_of_sound, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_HS(isobaric_cubic_expansion_coefficient, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_HS(isothermal_compressibility, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_HS(relative_pressure_coefficient, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_HS(isothermal_stress_coefficient, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_HS(massic_gibbs_free_energy, MIXED)
+CALCULISTO_IAPWS_R7_GENERATE_HS(massic_helmholtz_free_energy, MIXED)
+#undef CALCULISTO_IAPWS_R7_GENERATE_HS
     constexpr auto
 massic_volume_hs (
       auto const& massic_enthalpy
@@ -10131,7 +10131,7 @@ temperature_hp (auto const& massic_enthalpy, auto const& pressure) noexcept
 // The properties at given (p, h) are those of the region of (p, h), at the
 // temperature of its backward equations, and in region 3, at the density
 // and temperature of its backward equations.
-#define CALCULISTO_IAPWS_R7_GEN_PH(NAME, REGION_4)                            \
+#define CALCULISTO_IAPWS_R7_GENERATE_PH(NAME, REGION_4)                       \
     constexpr auto                                                            \
 NAME##_ph (auto const& pressure, auto const& massic_enthalpy) noexcept        \
 {                                                                             \
@@ -10149,7 +10149,7 @@ NAME##_ph (auto const& pressure, auto const& massic_enthalpy) noexcept        \
                 , r3::temperature_ph (p, h)                                   \
             );                                                                \
         case 4:                                                               \
-            CALCULISTO_IAPWS_R7_REGION_4_##REGION_4 (                         \
+            CALCULISTO_IAPWS_R7_REGION_4_##REGION_4(                          \
                   NAME                                                        \
                 , detail::saturation_p (p)                                    \
                 , detail::vapour_fraction_h (saturation, h)                   \
@@ -10166,18 +10166,18 @@ NAME##_hp (auto const& massic_enthalpy, auto const& pressure) noexcept        \
 {                                                                             \
     return NAME##_ph (pressure, massic_enthalpy);                             \
 }
-CALCULISTO_IAPWS_R7_GEN_PH(massic_internal_energy, MIXED)
-CALCULISTO_IAPWS_R7_GEN_PH(massic_entropy, MIXED)
-CALCULISTO_IAPWS_R7_GEN_PH(massic_isobaric_heat_capacity, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_PH(massic_isochoric_heat_capacity, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_PH(speed_of_sound, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_PH(isobaric_cubic_expansion_coefficient, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_PH(isothermal_compressibility, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_PH(relative_pressure_coefficient, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_PH(isothermal_stress_coefficient, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_PH(massic_gibbs_free_energy, MIXED)
-CALCULISTO_IAPWS_R7_GEN_PH(massic_helmholtz_free_energy, MIXED)
-#undef CALCULISTO_IAPWS_R7_GEN_PH
+CALCULISTO_IAPWS_R7_GENERATE_PH(massic_internal_energy, MIXED)
+CALCULISTO_IAPWS_R7_GENERATE_PH(massic_entropy, MIXED)
+CALCULISTO_IAPWS_R7_GENERATE_PH(massic_isobaric_heat_capacity, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_PH(massic_isochoric_heat_capacity, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_PH(speed_of_sound, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_PH(isobaric_cubic_expansion_coefficient, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_PH(isothermal_compressibility, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_PH(relative_pressure_coefficient, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_PH(isothermal_stress_coefficient, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_PH(massic_gibbs_free_energy, MIXED)
+CALCULISTO_IAPWS_R7_GENERATE_PH(massic_helmholtz_free_energy, MIXED)
+#undef CALCULISTO_IAPWS_R7_GENERATE_PH
     constexpr auto
 massic_volume_ph (auto const& pressure, auto const& massic_enthalpy) noexcept
 {
@@ -10243,7 +10243,7 @@ temperature_sp (auto const& massic_entropy, auto const& pressure) noexcept
 // The properties at given (p, s) are those of the region of (p, s), at the
 // temperature of its backward equations, and in region 3, at the density
 // and temperature of its backward equations.
-#define CALCULISTO_IAPWS_R7_GEN_PS(NAME, REGION_4)                            \
+#define CALCULISTO_IAPWS_R7_GENERATE_PS(NAME, REGION_4)                       \
     constexpr auto                                                            \
 NAME##_ps (auto const& pressure, auto const& massic_entropy) noexcept         \
 {                                                                             \
@@ -10261,7 +10261,7 @@ NAME##_ps (auto const& pressure, auto const& massic_entropy) noexcept         \
                 , r3::temperature_ps (p, s)                                   \
             );                                                                \
         case 4:                                                               \
-            CALCULISTO_IAPWS_R7_REGION_4_##REGION_4 (                         \
+            CALCULISTO_IAPWS_R7_REGION_4_##REGION_4(                          \
                   NAME                                                        \
                 , detail::saturation_p (p)                                    \
                 , detail::vapour_fraction_s (saturation, s)                   \
@@ -10278,18 +10278,18 @@ NAME##_sp (auto const& massic_entropy, auto const& pressure) noexcept         \
 {                                                                             \
     return NAME##_ps (pressure, massic_entropy);                              \
 }
-CALCULISTO_IAPWS_R7_GEN_PS(massic_internal_energy, MIXED)
-CALCULISTO_IAPWS_R7_GEN_PS(massic_enthalpy, MIXED)
-CALCULISTO_IAPWS_R7_GEN_PS(massic_isobaric_heat_capacity, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_PS(massic_isochoric_heat_capacity, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_PS(speed_of_sound, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_PS(isobaric_cubic_expansion_coefficient, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_PS(isothermal_compressibility, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_PS(relative_pressure_coefficient, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_PS(isothermal_stress_coefficient, UNDEFINED)
-CALCULISTO_IAPWS_R7_GEN_PS(massic_gibbs_free_energy, MIXED)
-CALCULISTO_IAPWS_R7_GEN_PS(massic_helmholtz_free_energy, MIXED)
-#undef CALCULISTO_IAPWS_R7_GEN_PS
+CALCULISTO_IAPWS_R7_GENERATE_PS(massic_internal_energy, MIXED)
+CALCULISTO_IAPWS_R7_GENERATE_PS(massic_enthalpy, MIXED)
+CALCULISTO_IAPWS_R7_GENERATE_PS(massic_isobaric_heat_capacity, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_PS(massic_isochoric_heat_capacity, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_PS(speed_of_sound, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_PS(isobaric_cubic_expansion_coefficient, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_PS(isothermal_compressibility, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_PS(relative_pressure_coefficient, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_PS(isothermal_stress_coefficient, UNDEFINED)
+CALCULISTO_IAPWS_R7_GENERATE_PS(massic_gibbs_free_energy, MIXED)
+CALCULISTO_IAPWS_R7_GENERATE_PS(massic_helmholtz_free_energy, MIXED)
+#undef CALCULISTO_IAPWS_R7_GENERATE_PS
     constexpr auto
 massic_volume_ps (auto const& pressure, auto const& massic_entropy) noexcept
 {

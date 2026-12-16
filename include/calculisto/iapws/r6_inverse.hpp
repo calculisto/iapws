@@ -121,7 +121,7 @@ density_tp (
     return density_pt (pressure, temperature, optional...);
 }
 
-#define CALCULISTO_IAPWS_R6_INVERSE_GEN(NAME)                                \
+#define CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(NAME)                 \
     template <class Pressure, class Temperature, class... Optional>          \
     requires iapws::detail::newton_arguments <Optional...>                   \
     auto                                                                     \
@@ -157,32 +157,44 @@ NAME##_tp (                                                                  \
     return NAME##_pt (pressure, temperature, optional...);                   \
 }
 
-CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_internal_energy)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_entropy)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_enthalpy)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_isochoric_heat_capacity)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_isobaric_heat_capacity)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_gibbs_free_energy)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_helmholtz_free_energy)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(speed_of_sound)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(isothermal_stress_coefficient)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(relative_pressure_coefficient)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(isobaric_cubic_expansion_coefficient)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(isothermal_compressibility)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(joule_thomson_coefficient)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(isothermal_throttling_coefficient)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(isentropic_temperature_pressure_coefficient)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(isentropic_compressibility)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(d_pressure_d_density_at_temperature)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(d_density_d_temperature_at_pressure)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(d2_density_d_temperature2_at_pressure)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(massic_internal_energy)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(massic_entropy)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(massic_enthalpy)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(massic_isochoric_heat_capacity)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(massic_isobaric_heat_capacity)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(massic_gibbs_free_energy)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(massic_helmholtz_free_energy)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(speed_of_sound)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(isothermal_stress_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(relative_pressure_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(
+      isobaric_cubic_expansion_coefficient
+)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(isothermal_compressibility)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(joule_thomson_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(
+      isothermal_throttling_coefficient
+)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(
+      isentropic_temperature_pressure_coefficient
+)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(isentropic_compressibility)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(
+      d_pressure_d_density_at_temperature
+)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(
+      d_density_d_temperature_at_pressure
+)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(
+      d2_density_d_temperature2_at_pressure
+)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(
     d_density_d_temperature_at_pressure_d_temperature_at_density
 )
-CALCULISTO_IAPWS_R6_INVERSE_GEN(
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(
     d_density_d_temperature_at_pressure_d_density_at_temperature
 )
-#undef CALCULISTO_IAPWS_R6_INVERSE_GEN
+#undef CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS
 
 // Saturation line
     namespace
@@ -601,7 +613,7 @@ temperature_dp (
     return temperature_pd (pressure, density, optional...);
 }
 
-#define CALCULISTO_IAPWS_R6_INVERSE_GEN(NAME)                                \
+#define CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(NAME)                 \
     template <class Pressure, class Density, class... Optional>              \
     requires iapws::detail::newton_arguments <Optional...>                   \
     auto                                                                     \
@@ -637,32 +649,44 @@ NAME##_dp (                                                                  \
     return NAME##_pd (pressure, density, optional...);                       \
 }
 
-CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_internal_energy)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_entropy)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_enthalpy)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_isochoric_heat_capacity)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_isobaric_heat_capacity)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_gibbs_free_energy)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(massic_helmholtz_free_energy)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(speed_of_sound)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(isothermal_stress_coefficient)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(relative_pressure_coefficient)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(isobaric_cubic_expansion_coefficient)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(isothermal_compressibility)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(joule_thomson_coefficient)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(isothermal_throttling_coefficient)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(isentropic_temperature_pressure_coefficient)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(isentropic_compressibility)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(d_pressure_d_density_at_temperature)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(d_density_d_temperature_at_pressure)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(d2_density_d_temperature2_at_pressure)
-CALCULISTO_IAPWS_R6_INVERSE_GEN(
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(massic_internal_energy)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(massic_entropy)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(massic_enthalpy)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(massic_isochoric_heat_capacity)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(massic_isobaric_heat_capacity)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(massic_gibbs_free_energy)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(massic_helmholtz_free_energy)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(speed_of_sound)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(isothermal_stress_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(relative_pressure_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(
+      isobaric_cubic_expansion_coefficient
+)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(isothermal_compressibility)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(joule_thomson_coefficient)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(
+      isothermal_throttling_coefficient
+)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(
+      isentropic_temperature_pressure_coefficient
+)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(isentropic_compressibility)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(
+      d_pressure_d_density_at_temperature
+)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(
+      d_density_d_temperature_at_pressure
+)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(
+      d2_density_d_temperature2_at_pressure
+)
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(
     d_density_d_temperature_at_pressure_d_temperature_at_density
 )
-CALCULISTO_IAPWS_R6_INVERSE_GEN(
+CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS(
     d_density_d_temperature_at_pressure_d_density_at_temperature
 )
-#undef CALCULISTO_IAPWS_R6_INVERSE_GEN
+#undef CALCULISTO_IAPWS_R6_INVERSE_GENERATE_FUNCTIONS
 
 } // inline namespace r6_95_2018
 } // namespace calculisto::thermodynamics::h2o::iapws::r6_inverse

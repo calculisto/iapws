@@ -16,7 +16,7 @@ calculisto::thermodynamics::h2o::iapws::r8_inverse
     inline namespace
 r8_97
 {
-#define CALCULISTO_IAPWS_R8_INVERSE_GEN(NAME)                                \
+#define CALCULISTO_IAPWS_R8_INVERSE_GENERATE_FUNCTIONS(NAME)                 \
     template <class Pressure, class Temperature, class... Optional>          \
     requires iapws::detail::newton_arguments <Optional...>                   \
     auto                                                                     \
@@ -52,31 +52,31 @@ NAME##_tp (                                                                  \
     return NAME##_pt (pressure, temperature, optional...);                   \
 }
 
-CALCULISTO_IAPWS_R8_INVERSE_GEN(relative_permittivity)
-CALCULISTO_IAPWS_R8_INVERSE_GEN(
+CALCULISTO_IAPWS_R8_INVERSE_GENERATE_FUNCTIONS(relative_permittivity)
+CALCULISTO_IAPWS_R8_INVERSE_GENERATE_FUNCTIONS(
     d_relative_permittivity_d_density_at_temperature
 )
-CALCULISTO_IAPWS_R8_INVERSE_GEN(
+CALCULISTO_IAPWS_R8_INVERSE_GENERATE_FUNCTIONS(
     d2_relative_permittivity_d_density2_at_temperature
 )
-CALCULISTO_IAPWS_R8_INVERSE_GEN(
+CALCULISTO_IAPWS_R8_INVERSE_GENERATE_FUNCTIONS(
     d_relative_permittivity_d_temperature_at_density
 )
-CALCULISTO_IAPWS_R8_INVERSE_GEN(
+CALCULISTO_IAPWS_R8_INVERSE_GENERATE_FUNCTIONS(
     d2_relative_permittivity_d_temperature2_at_density
 )
-CALCULISTO_IAPWS_R8_INVERSE_GEN(
+CALCULISTO_IAPWS_R8_INVERSE_GENERATE_FUNCTIONS(
     d_relative_permittivity_d_density_at_temperature_d_temperature_at_density
 )
-CALCULISTO_IAPWS_R8_INVERSE_GEN(
+CALCULISTO_IAPWS_R8_INVERSE_GENERATE_FUNCTIONS(
     d_relative_permittivity_d_pressure_at_temperature
 )
-CALCULISTO_IAPWS_R8_INVERSE_GEN(
+CALCULISTO_IAPWS_R8_INVERSE_GENERATE_FUNCTIONS(
     d_relative_permittivity_d_temperature_at_pressure
 )
-CALCULISTO_IAPWS_R8_INVERSE_GEN(
+CALCULISTO_IAPWS_R8_INVERSE_GENERATE_FUNCTIONS(
     d2_relative_permittivity_d_temperature2_at_pressure
 )
-#undef CALCULISTO_IAPWS_R8_INVERSE_GEN
+#undef CALCULISTO_IAPWS_R8_INVERSE_GENERATE_FUNCTIONS
 } // namespace r8_97
 } // namespace calculisto::thermodynamics::h2o::iapws::r8_inverse
